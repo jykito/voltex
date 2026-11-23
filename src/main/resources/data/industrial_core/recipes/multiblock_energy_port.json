@@ -1,25 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "AEA"
+    " K ",
+    " F ",
+    " K "
   ],
   "key": {
-    "A": {
-      "item": "industrial_core:emerald_flux_cable"
+    "K": {
+      "item": "industrial_core:copper_cable"
     },
-    "B": {
-      "item": "industrial_core:lithium_battery"
-    },
-    "C": {
-      "item": "industrial_core:armor_sheet"
-    },
-    "D": {
-      "item": "industrial_core:multiblock_casing"
-    },
-    "E": {
-      "item": "industrial_core:superconductor_coil"
+    "F": {
+      "item": "industrial_core:port_frame"
     }
   },
   "result": {

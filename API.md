@@ -1,7 +1,7 @@
 # Voltex API
 
 Voltex 3.0.4 opens a set of extension points for add-ons. Everything below stays compatible within Voltex 3.x.
-The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4).
+The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports).
 
 This is the Forge 1.20.1 edition. The NeoForge 1.21.1 edition is `API.md` on the `neoforge-1.21.1` branch.
 
@@ -83,6 +83,52 @@ missing. Place blocks through `WandBuild.place`.
 - Override `onFormedChanged(level, formed)` in the block entity to hide or show the add-on's own frame blocks.
 - The renderer reads `isFormedForRender()` and `socketPorts()` (the port block id in each socket in schema order, or `""`)
   to draw a matching hatch for each port.
+
+**Ports.** The Voltex multiblock ports are part of the API (version 2): an add-on multiblock can take Voltex ports, and an
+add-on can bring its own port types.
+
+- A port is any `block.custom.MultiblockPortBlock`. Its role is `kind()`: `INPUT`, `OUTPUT`, `ENERGY` or `HEAT`.
+  Item and fluid ports carry a `block.entity.ItemFluidPortBlockEntity` (`isOutput()` tells the direction), energy ports an
+  `EnergyPortBlockEntity` (`getEnergy()`), heat ports a `HeatPortBlockEntity` (`getHeat()`).
+- Finding ports: a late multiblock core gets them from `LateMultiblockPattern.validate(level, corePos, facing)`, whose
+  result lists `inputs()`, `outputs()`, `energy()` and `heat()` positions. A multiblock of its own checks the block at each
+  position with `instanceof MultiblockPortBlock` and `kind()`, then takes the block entity. Call `linkCore(corePos)` on the
+  ports you use (the ME pattern port names its machine in the AE2 terminal with it).
+- Reading an input: `getItems()` with the open slots `0` to `activeSlots() - 1`, and `tanks()`, the open tanks, drained
+  directly. `acceptsItems()` and `acceptsFluids()` follow the mode the player chose.
+- Filling an output: `insertOutput(stack, simulate)` for items and `getFluids().fill(stack, action)` for fluids;
+  simulate first to know the room.
+- Tanks: 1 without an upgrade, 2 with the basic one, 4 with the advanced one (`PortUpgradeItem.tanks(tier)`), each
+  `PortUpgradeItem.fluid(tier)` mB. Each tank holds one fluid: a fluid goes into the tank that already holds it, else into
+  the first empty one, so a port never holds the same fluid in two tanks. Draining by fluid takes from the tank holding
+  it, draining by amount from the first non-empty tank. A recipe input is the sum over all tanks of all input ports.
+
+An own port type extends both classes and gets the window, the upgrade slot, the mode and auto-exchange buttons, saving
+and the item and fluid capabilities from them:
+
+```java
+public class MyPortBlock extends MultiblockPortBlock {
+    public MyPortBlock(Properties props) { super(Kind.INPUT, props); }
+
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new MyPortBlockEntity(pos, state); }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, MY_PORT_BE.get(), ItemFluidPortBlockEntity::serverTick);
+    }
+}
+
+public class MyPortBlockEntity extends ItemFluidPortBlockEntity {
+    public MyPortBlockEntity(BlockPos pos, BlockState state) { super(MY_PORT_BE.get(), pos, state); }
+
+    @Override protected void extraTick(Level level) { /* own work every tick */ }
+}
+```
+
+The extension points are `extraTick(level)`, `initDefaults(mode, auto)` (call it from the constructor), `tierChanged(tier)`,
+`extraFits(tier)` (refuse taking the upgrade out while own contents would not fit) and `tankCount(tier)` (open fewer
+tanks, the ME ports open one per slot row). The block inherits the `dark` and `concealed` block state properties, so its
+blockstate file lists them.
 
 **Guide panel models (client).** `api.client.GuideModels.register("mymod:reactor", coreBlockId, (pose, buffers, ticks) -> ...)`
 and use `"model": "mymod:reactor"` in the structure element of the add-on's guide chapter.

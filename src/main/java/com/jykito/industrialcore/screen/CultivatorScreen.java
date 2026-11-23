@@ -28,6 +28,7 @@ public class CultivatorScreen extends MachineScreen<CultivatorMenu> {
 
     @Override
     protected void renderTooltips(GuiGraphics g, int mx, int my) {
+        Bars.energy(g, font, mx, my, leftPos + ENERGY_X, topPos + ENERGY_Y, 110, BAR_H, menu.getEnergyStored(), menu.getMaxEnergy());   // the energy bar's tooltip, as in the furnace's window
         renderFluidTooltip(g, mx, my);
     }
 

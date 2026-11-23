@@ -171,6 +171,7 @@ public final class ModCreativeTab {
                         output.accept(ModItems.MULTIBLOCK_BLAST_FURNACE_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_FLUID_ENRICHER_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_MAGNET_ITEM.get());
+                        output.accept(ModItems.PORT_FRAME.get());
                         output.accept(ModItems.MULTIBLOCK_INPUT_PORT_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_OUTPUT_PORT_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_ENERGY_PORT_ITEM.get());

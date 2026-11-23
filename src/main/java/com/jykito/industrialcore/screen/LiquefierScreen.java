@@ -29,6 +29,7 @@ public class LiquefierScreen extends MachineScreen<LiquefierMenu> {
 
     @Override
     protected void renderTooltips(GuiGraphics g, int mx, int my) {
+        Bars.energy(g, font, mx, my, leftPos + ENERGY_X, topPos + ENERGY_Y, 110, BAR_H, menu.getEnergyStored(), menu.getMaxEnergy());   // the energy bar's tooltip, as in the furnace's window
         Bars.heat(g, font, mx, my, leftPos + HEAT_X, topPos + HEAT_Y, 110, BAR_H,
                 menu.getHeat(), menu.getMaxHeat());
         renderFluidTooltip(g, mx, my);

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ACA",
+    "LML",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "tag": "forge:plates/electrum"
+    },
+    "C": {
+      "item": "industrial_core:crate_t3"
+    },
+    "L": {
+      "item": "industrial_core:lithium_battery"
+    },
+    "M": {
+      "item": "industrial_core:microcontroller"
+    },
+    "B": {
+      "item": "industrial_core:barrel_t3"
+    }
+  },
+  "result": {
+    "item": "industrial_core:port_upgrade_basic",
+    "count": 1
+  }
+}

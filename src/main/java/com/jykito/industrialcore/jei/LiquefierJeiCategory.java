@@ -135,6 +135,10 @@ public class LiquefierJeiCategory implements IRecipeCategory<LiquefierRecipe> {
     }
 
     private void drawFill(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int frameV) {
+        if (tex.equals(ENERGY_FILL) || tex.equals(HEAT_FILL)) {   // energy and heat flow smoothly, as in the machines' windows
+            com.jykito.industrialcore.screen.FillBar.flow(g, tex, x, y, w, FILL_H);
+            return;
+        }
         int drawn = 0;
         while (drawn < w) {
             int tileW = Math.min(FILL_TEX_W, w - drawn);

@@ -346,6 +346,9 @@
                 () -> new Item(new Item.Properties()));
         public static final RegistryObject<Item> LOGIC_BOARD = ITEMS.register("logic_board",
                 () -> new Item(new Item.Properties()));
+        /** The shared base of every multiblock port (2026-11-23, the simpler port recipes): era 2, the miner's parts. */
+        public static final RegistryObject<Item> PORT_FRAME = ITEMS.register("port_frame",
+                () -> new Item(new Item.Properties()));
         public static final RegistryObject<Item> DATA_TRANSFER_MATRIX = ITEMS.register("data_transfer_matrix",
                 () -> new Item(new Item.Properties()));
 

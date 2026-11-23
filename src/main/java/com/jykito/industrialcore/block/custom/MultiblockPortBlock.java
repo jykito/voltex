@@ -37,6 +37,11 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Next to advanced casing or glass the port switches to the dark texture by itself ({@link #DARK}),
  * on regular casing it stays light. This only affects the look: the core finds ports by block, not by state.
+ * <p>
+ * Part of the add-on API ({@code api.VoltexApi}): any block of this class (or a subclass) counts as a port in a late
+ * multiblock, with the role given by {@link #kind()}. An add-on port type extends this block, returns its own
+ * {@link ItemFluidPortBlockEntity} subclass from {@link #newBlockEntity} (with its own block entity type) and its own ticker
+ * with {@link ItemFluidPortBlockEntity#serverTick}, like the ME ports do.
  */
 public class MultiblockPortBlock extends BaseEntityBlock {
 

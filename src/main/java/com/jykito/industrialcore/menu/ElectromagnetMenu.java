@@ -83,6 +83,9 @@ public class ElectromagnetMenu extends MachineMenu {
         return c.getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getTier() : 0;
     }
 
+    public int getEnergyStored() { return unpack(data.get(2), data.get(3)); }
+    public int getMaxEnergy()    { return unpack(data.get(4), data.get(5)); }
+
     public int getScaledEnergy() {
         int energy = unpack(data.get(2), data.get(3));
         int maxEnergy = unpack(data.get(4), data.get(5));

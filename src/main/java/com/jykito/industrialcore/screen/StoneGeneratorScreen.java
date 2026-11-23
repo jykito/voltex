@@ -65,6 +65,7 @@ public class StoneGeneratorScreen extends MachineScreen<StoneGeneratorMenu> {
 
     @Override
     protected void renderTooltips(GuiGraphics g, int mx, int my) {
+        Bars.energy(g, font, mx, my, leftPos + ENERGY_X, topPos + ENERGY_Y, 110, BAR_H, menu.getEnergyStored(), menu.getMaxEnergy());   // the energy bar's tooltip, as in the furnace's window
         renderTankTooltip(g, mx, my, WATER_X, menu.blockEntity.waterTank.getFluid(), menu.blockEntity.waterTank.getCapacity());
         renderTankTooltip(g, mx, my, LAVA_X,  menu.blockEntity.lavaTank.getFluid(),  menu.blockEntity.lavaTank.getCapacity());
         if (inRect(mx, my, leftPos + MODE_X, topPos + MODE_Y, MODE_SZ, MODE_SZ))

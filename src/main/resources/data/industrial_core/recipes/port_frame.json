@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ALA",
+    "BCB",
+    "ANA"
+  ],
+  "key": {
+    "A": {
+      "tag": "forge:plates/aluminum"
+    },
+    "L": {
+      "item": "industrial_core:logic_board"
+    },
+    "B": {
+      "tag": "forge:plates/bronze"
+    },
+    "C": {
+      "tag": "forge:components/machine_casing"
+    },
+    "N": {
+      "item": "industrial_core:manipulator"
+    }
+  },
+  "result": {
+    "item": "industrial_core:port_frame",
+    "count": 2
+  }
+}

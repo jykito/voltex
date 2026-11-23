@@ -1,25 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "AEA"
+    " P ",
+    " F ",
+    " P "
   ],
   "key": {
-    "A": {
-      "item": "industrial_core:heat_pipe_t2"
+    "P": {
+      "item": "industrial_core:heat_pipe"
     },
-    "B": {
-      "item": "industrial_core:advanced_heat_exchanger"
-    },
-    "C": {
-      "item": "industrial_core:armor_sheet"
-    },
-    "D": {
-      "item": "industrial_core:multiblock_casing_advanced"
-    },
-    "E": {
-      "item": "industrial_core:cryogenic_heat_exchanger"
+    "F": {
+      "item": "industrial_core:port_frame"
     }
   },
   "result": {

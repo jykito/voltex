@@ -10,6 +10,16 @@ package com.jykito.industrialcore.api;
  *   <li>{@link WandAssemblable}: multiblocks the structure wand completes.</li>
  *   <li>{@code LateMachineCoreBlock} / {@code LateMachineCoreBlockEntity} / {@code LateMultiblockPattern}: machines on the
  *       late multiblock logic, with own frame blocks, sockets and concealed (model-drawn) structures.</li>
+ *   <li>Multiblock ports, for add-on multiblocks that accept Voltex ports and for add-on port types:
+ *       {@code block.custom.MultiblockPortBlock} (the role is {@code kind()}: INPUT, OUTPUT, ENERGY, HEAT; {@code CONCEALED}),
+ *       {@code block.entity.ItemFluidPortBlockEntity} (input or output by {@code isOutput()}, {@code mode()},
+ *       {@code getItems()} / {@code activeSlots()}, {@code tanks()} / {@code openTanks()} / {@code getTank(int)},
+ *       {@code getFluids()} with the tank choice rule, {@code insertOutput}, {@code linkCore}, and the protected
+ *       extension points {@code extraTick}, {@code initDefaults}, {@code tierChanged}, {@code extraFits}, {@code tankCount}),
+ *       {@code block.entity.EnergyPortBlockEntity} ({@code getEnergy()}), {@code block.entity.HeatPortBlockEntity}
+ *       ({@code getHeat()}), {@code item.upgrade.PortUpgradeItem} (the numbers per tier). A core finds its ports with
+ *       {@code LateMultiblockPattern.validate}: {@code Result.inputs() / outputs() / energy() / heat()}; a multiblock of
+ *       its own checks {@code MultiblockPortBlock.kind()} on the block and the block entity class at each position.</li>
  *   <li>{@link PowerSuitArmor}: armour drawn with the Voltex power suit model.</li>
  *   <li>{@link com.jykito.industrialcore.api.client.GuideModels}: formed multiblock models in the guide panel (client).</li>
  *   <li>{@code block.custom.cover.Covers} / {@code CoverHolder}: blocks that can hide inside a cover, like cables.</li>
@@ -19,8 +29,12 @@ package com.jykito.industrialcore.api;
  * capability ({@code heat.HeatCapability}), guide chapters from any mod ({@code assets/industrial_core/guide/<lang>/}).
  */
 public final class VoltexApi {
-    /** 1: first public API (Voltex 3.0.4). */
-    public static final int VERSION = 1;
+    /**
+     * 1: first public API (Voltex 3.0.4).
+     * 2: multiblock ports in the API (port block and block entity, input/output role, finding ports) and ports with
+     *    up to four tanks by upgrade, one fluid per tank.
+     */
+    public static final int VERSION = 2;
 
     private VoltexApi() {}
 }

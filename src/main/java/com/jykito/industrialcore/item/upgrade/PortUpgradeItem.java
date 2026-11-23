@@ -18,10 +18,13 @@ import java.util.Locale;
 public class PortUpgradeItem extends MachineUpgradeItem {
 
     private static final int[] SLOTS  = {9, 18, 27};
+    /** Tanks of an input or output port; each holds its own fluid, {@link #fluid} mB each. */
+    private static final int[] TANKS  = {1, 2, 4};
     private static final int[] FLUID  = {16_000, 64_000, 256_000};
     private static final int[] ENERGY = {1_000_000, 10_000_000, 100_000_000};
 
     public static final int MAX_SLOTS = SLOTS[SLOTS.length - 1];
+    public static final int MAX_TANKS = TANKS[TANKS.length - 1];
 
     private final int tier;
 
@@ -35,13 +38,15 @@ public class PortUpgradeItem extends MachineUpgradeItem {
     }
 
     public static int slots(int tier)  { return SLOTS[tier]; }
+    public static int tanks(int tier)  { return TANKS[tier]; }
+    /** Volume of one tank. */
     public static int fluid(int tier)  { return FLUID[tier]; }
     public static int energy(int tier) { return ENERGY[tier]; }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.industrial_core.port_upgrade.slots", slots(tier)).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.industrial_core.port_upgrade.fluid", num(fluid(tier))).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.industrial_core.port_upgrade.tanks", tanks(tier), num(fluid(tier))).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.industrial_core.port_upgrade.energy", num(energy(tier))).withStyle(ChatFormatting.GRAY));
         UpgradeTargets.append(tooltip, ModBlocks.MULTIBLOCK_INPUT_PORT, ModBlocks.MULTIBLOCK_OUTPUT_PORT, ModBlocks.MULTIBLOCK_ENERGY_PORT);
     }

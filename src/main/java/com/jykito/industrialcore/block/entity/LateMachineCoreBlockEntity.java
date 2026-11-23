@@ -406,10 +406,11 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         return n;
     }
 
+    /** Sum of fluid {@code like} over all open tanks of all ports (a port has up to four tanks, each with its own fluid). */
     private static long fluidAmount(List<ItemFluidPortBlockEntity> ports, FluidStack like) {
         long n = 0;
         for (ItemFluidPortBlockEntity port : ports)
-            for (FluidTank tank : port.tanks())   // an ME input and a pattern port have up to three tanks
+            for (FluidTank tank : port.tanks())
                 if (tank.getFluid().isFluidEqual(like)) n += tank.getFluidAmount();
         return n;
     }
@@ -458,22 +459,23 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         return (int) ops;
     }
 
-    /** How many mB of fluid {@code like} fit into the output tanks: empty ones and those with the same fluid. */
+    /**
+     * How many mB of fluid {@code like} fit into the output ports. Each port takes it into its tank holding that fluid,
+     * else into its first empty tank (a port never holds one fluid in two tanks), so the port answers itself.
+     */
     private static long fluidRoom(List<ItemFluidPortBlockEntity> ports, FluidStack like) {
         long n = 0;
         for (ItemFluidPortBlockEntity port : ports)
-            for (FluidTank tank : port.tanks())
-                if (tank.isEmpty() || tank.getFluid().isFluidEqual(like)) n += tank.getCapacity() - tank.getFluidAmount();
+            n += port.getFluids().fill(new FluidStack(like, Integer.MAX_VALUE), IFluidHandler.FluidAction.SIMULATE);
         return n;
     }
 
+    /** Fill the output ports in order, each by its tank choice rule. */
     private static void fill(List<ItemFluidPortBlockEntity> ports, FluidStack like, int amount) {
-        for (ItemFluidPortBlockEntity port : ports)
-            for (FluidTank tank : port.tanks()) {
-                if (amount <= 0) return;
-                if (!tank.isEmpty() && !tank.getFluid().isFluidEqual(like)) continue;
-                amount -= tank.fill(new FluidStack(like, amount), IFluidHandler.FluidAction.EXECUTE);
-            }
+        for (ItemFluidPortBlockEntity port : ports) {
+            if (amount <= 0) return;
+            amount -= port.getFluids().fill(new FluidStack(like, amount), IFluidHandler.FluidAction.EXECUTE);
+        }
     }
 
     /**
