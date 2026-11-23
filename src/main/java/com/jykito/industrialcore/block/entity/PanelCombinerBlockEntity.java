@@ -4,8 +4,7 @@ import com.jykito.industrialcore.capability.Caps;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 
-import com.jykito.industrialcore.block.custom.SolarPanelBlock;
-import com.jykito.industrialcore.block.custom.SolarPanelTier;
+import com.jykito.industrialcore.block.custom.BaseSolarPanel;
 import com.jykito.industrialcore.energy.MachineEnergy;
 import com.jykito.industrialcore.menu.PanelCombinerMenu;
 import net.minecraft.core.BlockPos;
@@ -41,7 +40,7 @@ public class PanelCombinerBlockEntity extends BlockEntity implements Caps.Provid
         @Override protected void onContentsChanged(int slot) { setChanged(); }
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof SolarPanelBlock;
+            return stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof BaseSolarPanel;   // any panel built on BaseSolarPanel: Voltex's and addons' (Voltex: Meka)
         }
         @Override public int getSlotLimit(int slot) { return 64; }
     };
@@ -104,9 +103,8 @@ public class PanelCombinerBlockEntity extends BlockEntity implements Caps.Provid
                 ItemStack stack = itemHandler.getStackInSlot(i);
                 if (stack.isEmpty()) continue;
                 if (!(stack.getItem() instanceof BlockItem bi)) continue;
-                if (!(bi.getBlock() instanceof SolarPanelBlock sp)) continue;
-                SolarPanelTier tier = sp.tier;
-                int gen = isDay ? tier.dayGen : tier.nightGen;
+                if (!(bi.getBlock() instanceof BaseSolarPanel sp)) continue;
+                int gen = isDay ? sp.getDayOutput() : sp.getNightOutput();
                 total += (long) gen * stack.getCount();
             }
         }

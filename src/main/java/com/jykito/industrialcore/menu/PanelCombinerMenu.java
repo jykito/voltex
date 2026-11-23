@@ -1,6 +1,6 @@
 package com.jykito.industrialcore.menu;
 
-import com.jykito.industrialcore.block.custom.SolarPanelBlock;
+import com.jykito.industrialcore.block.custom.BaseSolarPanel;
 import com.jykito.industrialcore.block.entity.PanelCombinerBlockEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -86,7 +86,7 @@ public class PanelCombinerMenu extends MachineMenu {
             if (!this.moveItemStackTo(stack, panelEnd, hotEnd, true)) return ItemStack.EMPTY;
             slot.onQuickCraft(stack, out);
         } else {
-            boolean isPanel = stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof SolarPanelBlock;
+            boolean isPanel = stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof BaseSolarPanel;   // shift-click takes the same panels as the slots
             if (isPanel) {
                 if (!this.moveItemStackTo(stack, 0, panelEnd, false)) return ItemStack.EMPTY;
             } else if (index < invEnd) {

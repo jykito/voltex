@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import com.jykito.industrialcore.capability.Caps;
 import java.util.Optional;
 import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -75,11 +76,25 @@ public final class MachineIO {
         return moved;
     }
 
-    /** Top up the tanks from the neighbour, each as much as fits. Tanks are filled in order. */
+    /**
+     * Top up the tanks from the neighbour, each as much as fits. Tanks are filled in order. Each tank asks
+     * for a fluid it takes, by name: a neighbour holding several (an ME interface with water and lava)
+     * would otherwise hand its first fluid to every tank, and a lava tank would never get any. A neighbour
+     * that names nothing is asked for anything, as before.
+     */
     public static void pullFluid(Level level, BlockPos pos, Direction side, FluidTank... into) {
         neighbor(level, pos, side, Caps.FLUID_HANDLER).ifPresent(src -> {
-            for (FluidTank tank : into)
-                if (tank.getSpace() > 0) FluidUtil.tryFluidTransfer(tank, src, tank.getSpace(), true);
+            for (FluidTank tank : into) {
+                if (tank.getSpace() <= 0) continue;
+                boolean named = false;
+                for (int i = 0; i < src.getTanks() && tank.getSpace() > 0; i++) {
+                    FluidStack there = src.getFluidInTank(i);
+                    if (there.isEmpty() || !tank.isFluidValid(there)) continue;
+                    named = true;
+                    FluidUtil.tryFluidTransfer(tank, src, there.copyWithAmount(tank.getSpace()), true);
+                }
+                if (!named && tank.getSpace() > 0) FluidUtil.tryFluidTransfer(tank, src, tank.getSpace(), true);
+            }
         });
     }
 

@@ -178,7 +178,8 @@ public class StoneGeneratorBlockEntity extends BlockEntity implements Caps.Provi
             progress = 0;
         }
 
-        if (upg.fluidPull() != null) MachineIO.pullFluid(level, pos, upg.fluidPull(), waterTank, lavaTank);
+        // every fluid pull side: water may come from one, lava from another
+        for (Direction side : upg.fluidPulls()) MachineIO.pullFluid(level, pos, side, waterTank, lavaTank);
         if (upg.itemPush() != null) MachineIO.pushItems(level, pos, upg.itemPush(), itemHandler, 0);
 
         MachineLit.tick(this, level, pos, state, StoneGeneratorBlock.LIT, working);setChanged();
