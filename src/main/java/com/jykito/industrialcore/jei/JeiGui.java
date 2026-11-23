@@ -25,6 +25,10 @@ public final class JeiGui {
     }
 
     public static void tileFill(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int frame) {
+        if (tex.equals(ENERGY_FILL) || tex.equals(HEAT_FILL)) {   // energy and heat flow smoothly, as in the machines' windows
+            com.jykito.industrialcore.screen.FillBar.flow(g, tex, x, y, w, FILL_H);
+            return;
+        }
         int v = frame * FILL_H;
         int drawn = 0;
         while (drawn < w) {

@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "industrial_core:block/multiblock_port_glow",
   "textures": {
-    "all": "industrial_core:block/multiblock_heat_port"
+    "all": "industrial_core:block/multiblock_heat_port",
+    "glow": "industrial_core:block/multiblock_heat_port_glow"
   }
 }

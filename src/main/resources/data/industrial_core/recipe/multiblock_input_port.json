@@ -1,25 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "AEA"
+    " H ",
+    " F ",
+    " V "
   ],
   "key": {
-    "A": {
-      "item": "industrial_core:armor_sheet"
-    },
-    "B": {
+    "H": {
       "item": "minecraft:hopper"
     },
-    "C": {
+    "F": {
+      "item": "industrial_core:port_frame"
+    },
+    "V": {
       "item": "industrial_core:fluid_valve"
-    },
-    "D": {
-      "item": "industrial_core:multiblock_casing"
-    },
-    "E": {
-      "item": "industrial_core:control_unit"
     }
   },
   "result": {

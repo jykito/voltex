@@ -117,6 +117,8 @@
     "industrial_core:me_input_port",
     "industrial_core:me_output_port",
     "industrial_core:me_pattern_port",
+    { "id": "industrial_core:chemical_input_port", "required": false },
+    { "id": "industrial_core:chemical_output_port", "required": false },
     "industrial_core:energy_bank_t2",
     "industrial_core:energy_bank_t3",
     "industrial_core:charging_plate",

@@ -83,6 +83,10 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
             case NO_OUTPUT -> tr("no_output");
             case NO_ENERGY -> tr("no_energy");
             case NO_HEAT -> tr("no_heat");
+            case CHEMICAL_PORT -> {
+                BlockPos at = menu.problemPos();
+                yield tr("chemical_port", at.getX(), at.getY(), at.getZ());
+            }
             case NONE -> "";
         };
         drawText(g, detail, x + STATUS_X, y + STATUS_Y + 10, C_VALUE);

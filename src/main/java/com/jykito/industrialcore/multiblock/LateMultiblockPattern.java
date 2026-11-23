@@ -28,13 +28,21 @@ import java.util.List;
  * <p>
  * {@link #advancedTier()}: a tier two machine, advanced casing and advanced glass instead of the regular ones.
  * {@link #requiresHeat()}: the machine needs at least one heat port.
+ * <p>
+ * Chemical ports ({@link MultiblockPortBlock#isChemical()}, with Mekanism) are refused by default: Voltex's own machines
+ * do not work with chemicals, and a chemical port in their structure is {@link Problem#CHEMICAL_PORT}. An add-on machine
+ * that reads chemicals opts in with {@link #acceptsChemicalPorts()}; its chemical ports then come in
+ * {@link Result#inputs()} and {@link Result#outputs()} like any other.
  */
 public final class LateMultiblockPattern {
 
     public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET }
 
-    /** What is wrong with the structure. The ordinal goes to the client GUI. */
-    public enum Problem { NONE, WRONG_BLOCK, NO_INPUT, NO_OUTPUT, NO_ENERGY, NO_HEAT }
+    /**
+     * What is wrong with the structure. The ordinal goes to the client GUI, so new values go at the end.
+     * {@link #CHEMICAL_PORT}: a chemical port stands in a machine that does not opt in to them ({@link Result#at()} is where).
+     */
+    public enum Problem { NONE, WRONG_BLOCK, NO_INPUT, NO_OUTPUT, NO_ENERGY, NO_HEAT, CHEMICAL_PORT }
 
     /** A socket cell in schema order and the port standing in it, or null for a blank plug. */
     public record Socket(BlockPos pos, @org.jetbrains.annotations.Nullable Block port) {}
@@ -47,7 +55,7 @@ public final class LateMultiblockPattern {
 
     private final Cell[][][] cells;   // [layer][d][s]
     private final int coreLayer, coreRow, half;
-    private boolean advanced, needsHeat, concealed;
+    private boolean advanced, needsHeat, concealed, chemical;
     private @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> casingBlock, glassBlock;
 
     /**
@@ -92,6 +100,17 @@ public final class LateMultiblockPattern {
     public LateMultiblockPattern concealed() { concealed = true; return this; }
     public boolean isConcealed() { return concealed; }
 
+    /**
+     * The machine takes chemical ports (API, for add-on machines on Mekanism's chemicals). Without this a chemical port
+     * in the structure keeps it from forming with {@link Problem#CHEMICAL_PORT}. The core reads such a port through
+     * {@code compat.mekanism.ChemicalPortBlockEntity}.
+     */
+    public LateMultiblockPattern acceptsChemicalPorts() { chemical = true; return this; }
+    public boolean takesChemicalPorts() { return chemical; }
+
+    /** A port this pattern does not take: a chemical port without the opt-in. */
+    private boolean refuses(MultiblockPortBlock port) { return port.isChemical() && !chemical; }
+
     private Block casing() { return casingBlock != null ? casingBlock.get() : advanced ? ModBlocks.MULTIBLOCK_CASING_ADVANCED.get() : ModBlocks.MULTIBLOCK_CASING.get(); }
     private Block glass()  { return glassBlock != null ? glassBlock.get() : advanced ? ModBlocks.STRUCTURAL_GLASS_ADVANCED.get() : ModBlocks.STRUCTURAL_GLASS.get(); }
 
@@ -125,6 +144,8 @@ public final class LateMultiblockPattern {
                     if (!level.isLoaded(p)) return fail(want, p);
                     BlockState st = level.getBlockState(p);
                     Block b = st.getBlock();
+                    if (b instanceof MultiblockPortBlock port && refuses(port) && (want == Cell.SOCKET || want == Cell.CASING))
+                        return new Result(Problem.CHEMICAL_PORT, want, p, List.of(), List.of(), List.of(), List.of(), 0, 0, 0, List.of());
                     boolean ok = switch (want) {
                         case SOCKET -> {
                             if (b instanceof MultiblockPortBlock port) {
@@ -222,8 +243,12 @@ public final class LateMultiblockPattern {
         }
     }
 
-    /** The same criterion as {@link #validate}: a port is fine instead of casing, an upgrade instead of a mechanism. */
+    /**
+     * The same criterion as {@link #validate}: a port is fine instead of casing, an upgrade instead of a mechanism.
+     * A refused chemical port does not match, so the wand counts its cell as occupied.
+     */
     private boolean matches(Cell want, Block b) {
+        if (b instanceof MultiblockPortBlock port && refuses(port)) return false;
         return switch (want) {
             case CASING -> (b instanceof MultiblockPortBlock && !concealed) || b == casing();
             case SOCKET -> b instanceof MultiblockPortBlock || b == casing();

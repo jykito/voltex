@@ -92,6 +92,12 @@ repositories {
         url = "https://maven.architectury.dev/"
         content { includeGroup "dev.architectury" }
     }
+    // Mekanism publishes its API jar to ModMaven
+    maven {
+        name = "ModMaven (Mekanism)"
+        url = "https://modmaven.dev/"
+        content { includeGroup "mekanism" }
+    }
     // AE2 and Jade for 1.21.1 come from the Modrinth maven
     exclusiveContent {
         forRepository {
@@ -121,6 +127,10 @@ dependencies {
     // dev runs only (smoke test with the ME port recipes): AE2 needs GuideME at runtime
     localRuntime "maven.modrinth:ae2:${ae2_version}"
     localRuntime "maven.modrinth:guideme:21.1.19"
+
+    // Mekanism: optional, for the chemical multiblock ports. The API jar only; classes using it live in compat/mekanism
+    // and load only when Mekanism is installed.
+    compileOnly "mekanism:Mekanism:${mekanism_version}:api"
 
     // KubeJS: optional, recipe schemas
     compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"

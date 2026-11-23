@@ -86,6 +86,7 @@ public final class Caps {
                 registerBlockEntity(event, cap, holder.get());
         ItemCaps.register(event);
         com.jykito.industrialcore.compat.ae2.MePorts.registerCaps(event);
+        com.jykito.industrialcore.compat.mekanism.ChemicalPorts.registerCaps(event);
     }
 
     private static <T, BE extends BlockEntity> void registerBlockEntity(RegisterCapabilitiesEvent event,

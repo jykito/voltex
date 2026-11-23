@@ -40,6 +40,12 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Next to advanced casing or glass the port switches to the dark texture by itself ({@link #DARK}),
  * on regular casing it stays light. This only affects the look: the core finds ports by block, not by state.
+ * <p>
+ * Part of the add-on API ({@code api.VoltexApi}): any block of this class (or a subclass) counts as a port in a late
+ * multiblock, with the role given by {@link #kind()}. An add-on port type extends this block, returns its own
+ * {@link ItemFluidPortBlockEntity} subclass from {@link #newBlockEntity} (with its own block entity type) and its own ticker
+ * with {@link ItemFluidPortBlockEntity#serverTick}, like the ME ports do. A port type that late patterns should take only
+ * on request overrides {@link #isChemical()}, like the chemical ports do.
  */
 public class MultiblockPortBlock extends BaseEntityBlock {
 
@@ -65,6 +71,13 @@ public class MultiblockPortBlock extends BaseEntityBlock {
     }
 
     public Kind kind() { return kind; }
+
+    /**
+     * Whether the port carries Mekanism chemicals (the chemical ports in {@code compat.mekanism}, API). Voltex's own
+     * machines do not work with chemicals: a {@link com.jykito.industrialcore.multiblock.LateMultiblockPattern} refuses
+     * such a port unless the pattern opts in with {@code acceptsChemicalPorts()}. A multiblock of its own checks this itself.
+     */
+    public boolean isChemical() { return false; }
 
     @Override public RenderShape getRenderShape(BlockState s) { return s.getValue(CONCEALED) ? RenderShape.INVISIBLE : RenderShape.MODEL; }
 

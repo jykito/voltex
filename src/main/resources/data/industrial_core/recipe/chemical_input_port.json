@@ -1,0 +1,22 @@
+{
+  "__comment": "Provisional recipe: a regular input port plus a basic chemical tank of Mekanism. The author picks the final one later.",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "industrial_core:multiblock_input_port"
+    },
+    {
+      "item": "mekanism:basic_chemical_tank"
+    }
+  ],
+  "result": {
+    "id": "industrial_core:chemical_input_port",
+    "count": 1
+  }
+}

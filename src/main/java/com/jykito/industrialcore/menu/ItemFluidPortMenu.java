@@ -52,14 +52,18 @@ public class ItemFluidPortMenu extends MachineMenu {
     }
 
     public boolean isOutput()    { return blockEntity.isOutput(); }
-    /** Fluid only: the slot grid is hidden and the tank takes its place. */
+    /** Fluid only: the slot grid is hidden and the tanks take its place. */
     public boolean isFluidMode() { return data.get(0) == ItemFluidPortBlockEntity.MODE_FLUIDS; }
-    /** Items + fluid: the grid is visible, the fluid volume as a line of text. */
+    /** Items + fluid: the grid is visible, the tanks sit in the row next to the buttons. */
     public boolean isBothMode()  { return data.get(0) == ItemFluidPortBlockEntity.MODE_BOTH; }
     public int getTier()         { return data.get(1); }
     public int activeSlots()     { return PortUpgradeItem.slots(getTier()); }
+    /** Fluid in the first tank; the window draws every tank from the synced block. */
     public int getFluidAmount()  { return unpack(data.get(2), data.get(3)); }
+    /** Volume of one tank. */
     public int getFluidCapacity() { return PortUpgradeItem.fluid(getTier()); }
+    /** Open tanks at the current upgrade, 1 to {@link PortUpgradeItem#MAX_TANKS}. */
+    public int openTanks()       { return Math.max(1, Math.min(PortUpgradeItem.MAX_TANKS, blockEntity.tankCount(getTier()))); }
     public boolean isAuto()      { return data.get(4) == 1; }
 
     @Override

@@ -52,6 +52,7 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
 
     @Override
     protected void renderTooltips(GuiGraphics g, int mouseX, int mouseY) {
+        Bars.energy(g, font, mouseX, mouseY, leftPos + BAR_X, topPos + BAR_Y, 110, BAR_H, menu.getEnergyStored(), menu.getMaxEnergy());   // the energy bar's tooltip, as in the furnace's window
         ElectromagnetCoreBlockEntity be = menu.blockEntity;
         FluidGauge.tooltip(g, font, mouseX, mouseY, leftPos + TANK_A_X, topPos + TANK_Y, TANK_W, TANK_H, be.tankA.getFluid(), be.tankA.getCapacity());
         FluidGauge.tooltip(g, font, mouseX, mouseY, leftPos + TANK_B_X, topPos + TANK_Y, TANK_W, TANK_H, be.tankB.getFluid(), be.tankB.getCapacity());

@@ -90,6 +90,9 @@ public final class ClientSetup {
         event.register(ModMenuTypes.ITEM_FLUID_PORT_MENU.get(), ItemFluidPortScreen::new);
         event.register(ModMenuTypes.ME_PORT_MENU.get(), MePortScreen::new);
         event.register(ModMenuTypes.ENERGY_PORT_MENU.get(), EnergyPortScreen::new);
+        // the chemical port window exists only with Mekanism; its class touches the Mekanism API, so it is not loaded otherwise
+        if (com.jykito.industrialcore.compat.mekanism.ChemicalPorts.MEKANISM)
+            com.jykito.industrialcore.compat.mekanism.client.ChemicalPortScreen.register(event);
         event.register(ModMenuTypes.LATE_MACHINE_CORE_MENU.get(), LateMachineCoreScreen::new);
         event.register(ModMenuTypes.INDUSTRIAL_MINER_MENU.get(), IndustrialMinerScreen::new);
         event.register(ModMenuTypes.DRILL_BEACON_MENU.get(), DrillBeaconScreen::new);

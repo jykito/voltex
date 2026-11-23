@@ -1,7 +1,8 @@
 # Voltex API
 
 Voltex 3.0.4 opens a set of extension points for add-ons. Everything below stays compatible within Voltex 3.x.
-The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4).
+The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports
+and the chemical ports).
 
 This is the NeoForge 1.21.1 edition. The Forge 1.20.1 build of Voltex has the same API with the 1.20.1 calls.
 
@@ -89,6 +90,98 @@ missing. Place blocks through `WandBuild.place`.
 - Override `onFormedChanged(level, formed)` in the block entity to hide or show the add-on's own frame blocks.
 - The renderer reads `isFormedForRender()` and `socketPorts()` (the port block id in each socket in schema order, or `""`)
   to draw a matching hatch for each port.
+
+**Ports.** The Voltex multiblock ports are part of the API (version 2): an add-on multiblock can take Voltex ports, and an
+add-on can bring its own port types.
+
+- A port is any `block.custom.MultiblockPortBlock`. Its role is `kind()`: `INPUT`, `OUTPUT`, `ENERGY` or `HEAT`.
+  Item and fluid ports carry a `block.entity.ItemFluidPortBlockEntity` (`isOutput()` tells the direction), energy ports an
+  `EnergyPortBlockEntity` (`getEnergy()`), heat ports a `HeatPortBlockEntity` (`getHeat()`).
+- Finding ports: a late multiblock core gets them from `LateMultiblockPattern.validate(level, corePos, facing)`, whose
+  result lists `inputs()`, `outputs()`, `energy()` and `heat()` positions. A multiblock of its own checks the block at each
+  position with `instanceof MultiblockPortBlock` and `kind()`, then takes the block entity. Call `linkCore(corePos)` on the
+  ports you use (the ME pattern port names its machine in the AE2 terminal with it).
+- Reading an input: `getItems()` with the open slots `0` to `activeSlots() - 1`, and `tanks()`, the open tanks, drained
+  directly. `acceptsItems()` and `acceptsFluids()` follow the mode the player chose.
+- Filling an output: `insertOutput(stack, simulate)` for items and `getFluids().fill(stack, action)` for fluids;
+  simulate first to know the room.
+- Tanks: 1 without an upgrade, 2 with the basic one, 4 with the advanced one (`PortUpgradeItem.tanks(tier)`), each
+  `PortUpgradeItem.fluid(tier)` mB. Each tank holds one fluid: a fluid goes into the tank that already holds it, else into
+  the first empty one, so a port never holds the same fluid in two tanks. Draining by fluid takes from the tank holding
+  it, draining by amount from the first non-empty tank. A recipe input is the sum over all tanks of all input ports.
+
+An own port type extends both classes and gets the window, the upgrade slot, the mode and auto-exchange buttons, saving
+and what the item and fluid capabilities expose from them (the registration is the add-on's, see below):
+
+```java
+public class MyPortBlock extends MultiblockPortBlock {
+    public MyPortBlock(Properties props) { super(Kind.INPUT, props); }
+
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new MyPortBlockEntity(pos, state); }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, MY_PORT_BE.get(), ItemFluidPortBlockEntity::serverTick);
+    }
+}
+
+public class MyPortBlockEntity extends ItemFluidPortBlockEntity {
+    public MyPortBlockEntity(BlockPos pos, BlockState state) { super(MY_PORT_BE.get(), pos, state); }
+
+    @Override protected void extraTick(Level level) { /* own work every tick */ }
+}
+```
+
+The extension points are `extraTick(level)`, `initDefaults(mode, auto)` (call it from the constructor), `tierChanged(tier)`,
+`extraFits(tier)` (refuse taking the upgrade out while own contents would not fit) and `tankCount(tier)` (open fewer
+tanks, the ME ports open one per slot row). The block inherits the `dark` and `concealed` block state properties, so its
+blockstate file lists them. The block entity decides in `getCap(cap, side)` what pipes see (only its own mode and
+direction); register that for the add-on's block entity type:
+
+```java
+event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MY_PORT_BE.get(), (be, side) -> be.getCap(Capabilities.ItemHandler.BLOCK, side));
+event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MY_PORT_BE.get(), (be, side) -> be.getCap(Capabilities.FluidHandler.BLOCK, side));
+```
+
+**Chemical ports (with Mekanism).** `industrial_core:chemical_input_port` and `industrial_core:chemical_output_port`
+carry Mekanism chemicals. Voltex depends on Mekanism optionally: the ports exist only when Mekanism is installed
+(`compat.mekanism.ChemicalPorts.MEKANISM`), and their classes in `compat.mekanism` use the Mekanism API, so touch them only
+from code that runs with Mekanism (an add-on that requires Mekanism, or a class of yours loaded only when it is present).
+
+- The blocks are `compat.mekanism.ChemicalPortBlock`, a `MultiblockPortBlock` with the role `INPUT` or `OUTPUT` and
+  `isChemical()` true. The block entity is `compat.mekanism.ChemicalPortBlockEntity`, an `ItemFluidPortBlockEntity` whose
+  item and fluid side is closed (`acceptsItems()` and `acceptsFluids()` are false), so a core that reads items and fluids
+  passes it by.
+- Tanks: Mekanism chemical tanks, as many as the regular port has fluid tanks (`openTanks()`: 1, 2 or 4 by the port
+  upgrade), each `PortUpgradeItem.chemical(tier)` mB (16 000, 64 000, 256 000), one chemical per tank with the same choice
+  rule as the fluid tanks. Radioactive chemicals are refused, as in Mekanism's ordinary tanks.
+- Outside, the ports expose Mekanism's chemical block capability (`mekanism:chemical_handler`, the same object as
+  Mekanism's `Capabilities.CHEMICAL.block()`): the input only takes in, the output only gives out and pushes into its
+  neighbours.
+
+Voltex's own machines do not work with chemicals: a chemical port in their structure keeps it from forming, and the core
+window says so (`LateMultiblockPattern.Problem.CHEMICAL_PORT`). An add-on machine opts in on its pattern, then finds the
+chemical ports among its inputs and outputs:
+
+```java
+public static final LateMultiblockPattern MY_REACTOR = new LateMultiblockPattern(1, layers...)
+        .acceptsChemicalPorts();
+
+// in the core, with the formed result of MY_REACTOR.validate(level, corePos, facing)
+for (BlockPos p : result.inputs())
+    if (level.getBlockEntity(p) instanceof ChemicalPortBlockEntity port) {
+        port.linkCore(corePos);
+        for (IChemicalTank tank : port.chemicalTanks()) { /* read tank.getStack(), take with tank.extract(...) */ }
+    }
+for (BlockPos p : result.outputs())
+    if (level.getBlockEntity(p) instanceof ChemicalPortBlockEntity port) {
+        ChemicalStack rest = port.getChemicals().insertChemical(product, Action.SIMULATE);   // room check first
+        if (rest.isEmpty()) port.getChemicals().insertChemical(product, Action.EXECUTE);
+    }
+```
+
+Fill an output through `getChemicals()`, not tank by tank, so the tank rule holds. A multiblock of its own (not on
+`LateMultiblockPattern`) checks `isChemical()` on the port block and decides itself.
 
 **Guide panel models (client).** `api.client.GuideModels.register("mymod:reactor", coreBlockId, (pose, buffers, ticks) -> ...)`
 and use `"model": "mymod:reactor"` in the structure element of the add-on's guide chapter.

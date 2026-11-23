@@ -33,14 +33,22 @@ public final class FluidGauge {
         // water in the world is tinted by biome, a stack has no colour of its own, so take the vanilla one
         int color = stack.getFluid() == Fluids.WATER || stack.getFluid() == Fluids.FLOWING_WATER
                 ? WATER_TINT : ext.getTintColor(stack);
+        fill(g, sprite, color, fluidH, x, y, w, h);
+    }
+
+    /**
+     * Tiles a tinted sprite from the bottom of the box up to {@code fillH} px; an alpha of 0 in the colour counts as opaque.
+     * Shared with the chemical gauges of the chemical ports.
+     */
+    public static void fill(GuiGraphics g, TextureAtlasSprite sprite, int color, int fillH, int x, int y, int w, int h) {
         float a = ((color >> 24) & 0xFF) / 255f;
         if (a == 0f) a = 1f;
 
         RenderSystem.enableBlend();
         g.setColor(((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f, a);
         for (int i = 0; i < w; i += 16) {
-            for (int j = 0; j < fluidH; j += 16) {
-                int dw = Math.min(w - i, 16), dh = Math.min(fluidH - j, 16);
+            for (int j = 0; j < fillH; j += 16) {
+                int dw = Math.min(w - i, 16), dh = Math.min(fillH - j, 16);
                 g.blit(x + i, y + h - j - dh, 0, dw, dh, sprite);
             }
         }

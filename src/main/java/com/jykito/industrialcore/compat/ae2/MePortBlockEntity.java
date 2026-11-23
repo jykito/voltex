@@ -28,18 +28,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Shared by the ME ports: an AE2 grid node (needs a channel), the node life cycle, status for the window and
  * exchange with network storage paid with network energy. The exchange itself is in {@link #meWork}, once every {@link #INTERVAL} ticks.
  * <p>
  * The mode is always "items + fluid", no auto-exchange with neighbours: the port works with the network. Tanks up to {@link #maxTanks()}:
- * as many are open as there are open slot rows (9 slots one tank, 18 two, 27 three), each one's volume from the upgrade.
+ * as many are open as there are open slot rows (9 slots one tank, 18 two, 27 three), each one's volume from the upgrade
+ * (see {@link #tankCount}; the tanks are the base port's).
  */
 abstract class MePortBlockEntity extends ItemFluidPortBlockEntity implements IInWorldGridNodeHost, IActionHost, MePortAccess {
 
@@ -50,10 +48,6 @@ abstract class MePortBlockEntity extends ItemFluidPortBlockEntity implements IIn
     private int timer;
     /** On the client the status arrives with the block: there is no node there. */
     private boolean clientOnline;
-    /** The second and third tanks; the first is the base port's tank. */
-    private final FluidTank[] extra;
-    /** Lists of open tanks by their count, so the core does not build a list every tick. */
-    private final List<List<FluidTank>> views = new ArrayList<>();
 
     protected MePortBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ME_PORT_BE.get(), pos, state);
@@ -64,45 +58,15 @@ abstract class MePortBlockEntity extends ItemFluidPortBlockEntity implements IIn
                 .setVisualRepresentation(state.getBlock())
                 .setTagName("me_node");
         initDefaults(MODE_BOTH, false);
-        extra = new FluidTank[maxTanks() - 1];
-        List<FluidTank> all = new ArrayList<>(List.of(getTank()));
-        for (int i = 0; i < extra.length; i++) {
-            extra[i] = new FluidTank(PortUpgradeItem.fluid(0)) {
-                @Override protected void onContentsChanged() { setChanged(); sync(); }
-            };
-            all.add(extra[i]);
-        }
-        for (int n = 0; n <= all.size(); n++) views.add(List.copyOf(all.subList(0, n)));
     }
 
     protected abstract void meWork(IGrid grid);
 
-    /** Open tanks: one per open slot row. */
-    public int openTanks() { return Math.max(1, Math.min(maxTanks(), activeSlots() / 9)); }
-
-    @Override public List<FluidTank> tanks() { return views.get(openTanks()); }
-
-    @Override
-    protected void tierChanged(int tier) {
-        for (FluidTank t : extra) t.setCapacity(PortUpgradeItem.fluid(tier));
-    }
-
-    /** The upgrade can be removed or changed only if the tanks being closed are empty and the others fit the new volume. */
-    @Override
-    protected boolean extraFits(int t) {
-        int open = Math.max(1, Math.min(maxTanks(), PortUpgradeItem.slots(t) / 9));
-        for (int i = 0; i < extra.length; i++) {
-            if (i + 1 >= open && !extra[i].isEmpty()) return false;
-            if (extra[i].getFluidAmount() > PortUpgradeItem.fluid(t)) return false;
-        }
-        return true;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        for (FluidTank t : extra) if (!t.isEmpty()) return false;
-        return super.isEmpty();
-    }
+    /**
+     * Open tanks: one per open slot row, up to {@link #maxTanks()}. The tanks themselves, their volume, the fill rule and the
+     * "the upgrade comes out only if the closing tanks are empty" check are the base port's.
+     */
+    @Override public int tankCount(int tier) { return Math.max(1, Math.min(maxTanks(), PortUpgradeItem.slots(tier) / 9)); }
 
     /** An ME port's mode is fixed. */
     @Override public boolean toggleMode() { return false; }
@@ -154,13 +118,12 @@ abstract class MePortBlockEntity extends ItemFluidPortBlockEntity implements IIn
     @Override public void setRemoved() { super.setRemoved(); node.destroy(); }
     @Override public void onChunkUnloaded() { super.onChunkUnloaded(); node.destroy(); }
 
-    // ── saving and sync: extra tanks and status ──
+    // ── saving and sync: the status; tanks of old saves ──
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         node.saveToNBT(tag);
-        tag.put("meTanks", writeTanks(registries));
     }
 
     @Override
@@ -169,23 +132,18 @@ abstract class MePortBlockEntity extends ItemFluidPortBlockEntity implements IIn
         node.loadFromNBT(tag);
         clientOnline = tag.getBoolean("meOnline");
         initDefaults(MODE_BOTH, false);   // the mode is fixed, even if the save says otherwise
-        ListTag list = tag.getList("meTanks", Tag.TAG_COMPOUND);
-        for (int i = 0; i < extra.length; i++)
-            extra[i].readFromNBT(registries, i < list.size() ? list.getCompound(i) : new CompoundTag());
+        // ME ports saved before the base port had several tanks kept their second and third tank in "meTanks"
+        if (!tag.contains("extraTanks") && tag.contains("meTanks")) {
+            ListTag list = tag.getList("meTanks", Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size() && i + 1 < PortUpgradeItem.MAX_TANKS; i++) getTank(i + 1).readFromNBT(registries, list.getCompound(i));
+        }
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag t = super.getUpdateTag(registries);
         t.putBoolean("meOnline", node.isActive());
-        t.put("meTanks", writeTanks(registries));
         return t;
-    }
-
-    private ListTag writeTanks(HolderLookup.Provider registries) {
-        ListTag list = new ListTag();
-        for (FluidTank t : extra) list.add(t.writeToNBT(registries, new CompoundTag()));
-        return list;
     }
 
     private static final class Listener implements IGridNodeListener<MePortBlockEntity> {
