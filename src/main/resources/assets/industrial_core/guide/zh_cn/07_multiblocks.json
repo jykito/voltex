@@ -1048,7 +1048,8 @@
                 "CCC",
                 "CCC"
               ]
-            ]
+            ],
+            "model": "multiblock_macerator"
           }
         },
         {
@@ -1079,7 +1080,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_washer",
           "title": "工业洗矿机",
-          "subtitle": "大号洗矿机，5×5×4",
+          "subtitle": "滚筒洗矿机，5×3×4",
           "tags": [
             {
               "text": "水",
@@ -1094,6 +1095,14 @@
         {
           "type": "text",
           "text": "副产物和小机器一样出：整批里每块矿石都各掷一次概率，所以 64 块矿石出的副产物，差不多等于一块一块洗 64 次。"
+        },
+        {
+          "type": "text",
+          "text": "整台洗矿机全部用外壳搭成：底面 5×3，高四格。中间横躺着一个长滚筒，两端各立着一座同样高的小屋。从正面看，核心在第二层，左边小屋正面的脚下。最顶层只有两座小屋的顶冠，两端各三格，滚筒上方是空的。端口只能放在最底层，两侧和背面边缘九格中的任意一格。底座正面滚筒下方的三格不能放端口：那里有一条灯带。洗矿机成形后，外壳会变成机器的机身，端口则藏进底座。"
+        },
+        {
+          "type": "text",
+          "text": "从正面看，左端小屋端墙的中间有三个上下排列的升级槽：上面放并行，中间放速度，下面放无停顿。每个槽只接受自己那一种，空槽用外壳封上。装上的升级会显示在墙上：卡片表示种类，下面的指示灯表示等级。"
         },
         {
           "type": "multiblock",
@@ -1111,38 +1120,35 @@
               [
                 "CCCCC",
                 "CCCCC",
+                "IOECC"
+              ],
+              [
+                "CCCCK",
+                "CCCCC",
+                "CCCCC"
+              ],
+              [
                 "CCCCC",
                 "CCCCC",
                 "CCCCC"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "CMMMG",
-                "CMMMO",
-                "CCCCE"
-              ],
-              [
-                "CCCCC",
-                "CGGGC",
-                "CGGGC",
-                "CGGGC",
-                "CCCCC"
-              ],
-              [
-                "CCCCC",
                 "C...C",
                 "C...C",
-                "C...C",
-                "CCCCC"
+                "C...C"
               ]
-            ]
+            ],
+            "model": "multiblock_washer"
           }
         },
         {
           "type": "links",
           "label": "另见",
           "links": [
+            {
+              "text": "后期多方块",
+              "to": "late_overview"
+            },
             {
               "text": "端口",
               "to": "late_ports"
@@ -1226,7 +1232,8 @@
                 "...C...",
                 "...C..."
               ]
-            ]
+            ],
+            "model": "multiblock_furnace"
           }
         },
         {
@@ -1332,7 +1339,8 @@
                 "CCC",
                 "CCC"
               ]
-            ]
+            ],
+            "model": "multiblock_compressor"
           }
         },
         {
@@ -1437,7 +1445,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_crafter",
           "title": "工业组装机",
-          "subtitle": "后期核心机器，7×7×3",
+          "subtitle": "锯齿屋顶厂房，7×4×4",
           "tags": [
             {
               "text": "组装",
@@ -1451,7 +1459,11 @@
         },
         {
           "type": "text",
-          "text": "后期多方块里最大的一台：玻璃屋顶下面，一圈 16 个机构块。"
+          "text": "整台组装机全部用外壳搭成：底面 7×4，高四格，每一格都是外壳。它是一座长厂房，屋顶是三个齿的锯齿形；从正面看，左边连着一座带顶冠的端屋。核心在第二层，正面中间，厂房两扇卷帘门之间。端口只能放在最底层，边缘十八格中的任意一格。组装机成形后，外壳会变成机器的机身，端口则藏进底座。"
+        },
+        {
+          "type": "text",
+          "text": "从正面看，端屋左墙上从后往前数第二排有三个上下排列的升级槽：上面放并行，中间放速度，下面放无停顿。每个槽只接受自己那一种，空槽用外壳封上。装上的升级会显示在墙上：卡片表示种类，下面的指示灯表示等级。"
         },
         {
           "type": "multiblock",
@@ -1470,30 +1482,28 @@
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
+                "IOECCCC"
+              ],
+              [
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
+              ],
+              [
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC"
               ],
               [
-                "CGGKGGC",
-                "CMMMMMI",
-                "CMCCCMO",
-                "CMCCCME",
-                "CMCCCMC",
-                "CMMMMMC",
-                "CCCCCCC"
-              ],
-              [
                 "CCCCCCC",
-                "CGGGGGC",
-                "CGCCCGC",
-                "CGCCCGC",
-                "CGCCCGC",
-                "CGGGGGC",
+                "CCCCCCC",
+                "CCCCCCC",
                 "CCCCCCC"
               ]
-            ]
+            ],
+            "model": "multiblock_crafter"
           }
         },
         {
@@ -1503,6 +1513,10 @@
             {
               "text": "后期多方块",
               "to": "late_overview"
+            },
+            {
+              "text": "端口",
+              "to": "late_ports"
             },
             {
               "text": "升级块",

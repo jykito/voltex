@@ -1,0 +1,37 @@
+package com.jykito.industrialcore.block.custom;
+
+import com.jykito.industrialcore.block.ModBlocks;
+import com.jykito.industrialcore.multiblock.LateMachines;
+import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
+import com.jykito.industrialcore.multiblock.PieceShapes;
+import com.jykito.industrialcore.multiblock.WasherPieces;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * The frame of the formed Industrial Ore Washer: a place of {@link LateMachines#WASHER} with its piece of the model,
+ * as {@link MaceratorFrameBlock} is for the crusher. The parts past the places are pieces only the core's renderer draws.
+ */
+public class WasherFrameBlock extends LateFrameBlock {
+
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, WasherPieces.PARTS - 1);
+    private static final PieceShapes.Cache SHAPES = new PieceShapes.Cache(WasherPieces.SHAPES);
+
+    public WasherFrameBlock(Properties props) {
+        super(props);
+    }
+
+    @Override
+    protected IntegerProperty part() { return PART; }
+
+    @Override
+    public LateMultiblockPattern pattern() { return LateMachines.WASHER; }
+
+    @Override
+    protected Block coreBlock() { return ModBlocks.MULTIBLOCK_WASHER.get(); }
+
+    @Override
+    protected VoxelShape shape(int part, Direction facing) { return SHAPES.get(part, facing); }
+}

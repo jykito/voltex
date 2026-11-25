@@ -1048,7 +1048,8 @@
                 "CCC",
                 "CCC"
               ]
-            ]
+            ],
+            "model": "multiblock_macerator"
           }
         },
         {
@@ -1079,7 +1080,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_washer",
           "title": "Industrial Ore Washer",
-          "subtitle": "A big ore washer, 5×5×4",
+          "subtitle": "A drum washer, 5×3×4",
           "tags": [
             {
               "text": "Water",
@@ -1094,6 +1095,14 @@
         {
           "type": "text",
           "text": "Byproducts drop just like with the small machine: the chance is rolled for every ore in the batch, so 64 ores give about as many byproducts as washing them one by one."
+        },
+        {
+          "type": "text",
+          "text": "The washer is all casing: 5×3 at the base and four blocks tall. A long drum lies in the middle, with a house of the same height at either end. The core sits in the second layer, on the face of the left house (seen from the front), at its foot. The top layer is only the two houses' crowns, three blocks at each end; nothing goes above the drum. Ports go only into the bottom layer, into any of its nine outer cells on the sides and at the back. The three front blocks of the plinth under the drum take no port: a light line runs along them. Once the washer forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the left end, seen from the front, in the middle of the house's end wall, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1111,38 +1120,35 @@
               [
                 "CCCCC",
                 "CCCCC",
+                "IOECC"
+              ],
+              [
+                "CCCCK",
+                "CCCCC",
+                "CCCCC"
+              ],
+              [
                 "CCCCC",
                 "CCCCC",
                 "CCCCC"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "CMMMG",
-                "CMMMO",
-                "CCCCE"
-              ],
-              [
-                "CCCCC",
-                "CGGGC",
-                "CGGGC",
-                "CGGGC",
-                "CCCCC"
-              ],
-              [
-                "CCCCC",
                 "C...C",
                 "C...C",
-                "C...C",
-                "CCCCC"
+                "C...C"
               ]
-            ]
+            ],
+            "model": "multiblock_washer"
           }
         },
         {
           "type": "links",
           "label": "See also",
           "links": [
+            {
+              "text": "Late multiblocks",
+              "to": "late_overview"
+            },
             {
               "text": "Ports",
               "to": "late_ports"
@@ -1226,7 +1232,8 @@
                 "...C...",
                 "...C..."
               ]
-            ]
+            ],
+            "model": "multiblock_furnace"
           }
         },
         {
@@ -1332,7 +1339,8 @@
                 "CCC",
                 "CCC"
               ]
-            ]
+            ],
+            "model": "multiblock_compressor"
           }
         },
         {
@@ -1437,7 +1445,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_crafter",
           "title": "Industrial Assembler",
-          "subtitle": "The key late-game machine, 7×7×3",
+          "subtitle": "A sawtooth-roof hall, 7×4×4",
           "tags": [
             {
               "text": "Assembling",
@@ -1451,7 +1459,11 @@
         },
         {
           "type": "text",
-          "text": "The largest of the late multiblocks: a ring of 16 mechanism blocks inside under a glass roof."
+          "text": "The assembler is all casing: 7×4 at the base and four blocks tall, with casing in every cell. It is a long hall under a sawtooth roof of three teeth, with a crowned end house on its left, seen from the front. The core sits in the second layer, in the middle of the face, between the hall's two shutters. Ports go only into the bottom layer, into any of its eighteen outer cells. Once the assembler forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the end house's left wall, seen from the front, in the second row from the back, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1470,30 +1482,28 @@
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
+                "IOECCCC"
+              ],
+              [
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
+              ],
+              [
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC"
               ],
               [
-                "CGGKGGC",
-                "CMMMMMI",
-                "CMCCCMO",
-                "CMCCCME",
-                "CMCCCMC",
-                "CMMMMMC",
-                "CCCCCCC"
-              ],
-              [
                 "CCCCCCC",
-                "CGGGGGC",
-                "CGCCCGC",
-                "CGCCCGC",
-                "CGCCCGC",
-                "CGGGGGC",
+                "CCCCCCC",
+                "CCCCCCC",
                 "CCCCCCC"
               ]
-            ]
+            ],
+            "model": "multiblock_crafter"
           }
         },
         {
@@ -1503,6 +1513,10 @@
             {
               "text": "Late multiblocks",
               "to": "late_overview"
+            },
+            {
+              "text": "Ports",
+              "to": "late_ports"
             },
             {
               "text": "Upgrade blocks",

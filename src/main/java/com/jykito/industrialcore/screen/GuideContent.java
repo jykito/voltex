@@ -338,11 +338,14 @@ public final class GuideContent {
     static final class Multiblock extends Element {
         final List<BlockState> states; final List<BlockPos> poss;
         final @Nullable String model; final @Nullable BlockPos anchor;
+        final Map<BlockPos, BlockState> byPos = new HashMap<>();   // the schema by position, for models that read it
         final int sx, sy, sz;
         int boxH = 130;               // structure window height; grows with the content width (the "tablet" panel is wider than before)
         final List<ItemStack> mats;   // icon + count = the required number
         final int[] matX, matYs;      // where the material slots are (for the tooltip); there can be several rows
-        float yaw = -45f, pitch = 30f;
+        // schemas face north (-z) and the view looks from +z, so the start yaw turns the front to the viewer: the front on
+        // the right, the machine's left side (east, where the late machines keep their upgrade bay) on the left
+        float yaw = -135f, pitch = 30f;
         int shownLayers;              // how many layers are shown (1..sy; sy = the full shape)
         boolean dragging = false;
         int lastX, lastY, lastW, matY;
@@ -357,6 +360,7 @@ public final class GuideContent {
             if (core != null) for (int i = 0; i < s.size() && a == null; i++)
                 if (core.equals(String.valueOf(ForgeRegistries.BLOCKS.getKey(s.get(i).getBlock())))) a = p.get(i);
             this.anchor = a; this.model = a == null ? null : model;
+            for (int i = 0; i < s.size(); i++) byPos.put(p.get(i), s.get(i));
             this.shownLayers = sy;
             LinkedHashMap<Item, Integer> cnt = new LinkedHashMap<>();
             for (BlockState st : s) { ItemStack ic = new ItemStack(st.getBlock()); if (!ic.isEmpty()) cnt.merge(ic.getItem(), 1, Integer::sum); }
@@ -455,9 +459,11 @@ public final class GuideContent {
             if (formed) {
                 ps.pushPose();
                 ps.translate(anchor.getX(), anchor.getY(), anchor.getZ());
-                GuideStructureModels.render(model, ps, buf);
+                GuideStructureModels.render(model, ps, buf, rel -> byPos.getOrDefault(anchor.offset(rel), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
                 ps.popPose();
-                Lighting.setupFor3DItems();   // models have normal-based light, flat light washes them out
+                // entity models have normal-based light, flat light washes them out (the framed late machines are drawn in
+                // block render types with their face shading baked in, so neither setup changes them)
+                Lighting.setupFor3DItems();
             }
             buf.endBatch();
             RenderSystem.enableCull();
