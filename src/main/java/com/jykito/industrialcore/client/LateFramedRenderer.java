@@ -12,6 +12,7 @@ import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
+import com.jykito.industrialcore.multiblock.WasherPieces;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -48,9 +49,9 @@ import java.util.Map;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
  * {@link #machineOf} with FORMED; the other late cores share the block entity type and are skipped.
  * <ul>
- *   <li>The moving light (grille glow, light strips, lamps), frame by frame at the mock-up's light tick of 8 a second
- *   while the core is LIT, the stopped frame otherwise. The screen and the status lamps are an animated texture on the
- *   core's own piece instead.</li>
+ *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum), frame by frame at the
+ *   mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The screen and the status
+ *   lamps are an animated texture on the core's own piece instead.</li>
  *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
  *   at rest while the core is not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
@@ -85,7 +86,9 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                     ModBlocks.MULTIBLOCK_FURNACE.get(), new Machine(LateMachines.FURNACE,
                             FurnacePieces.SOCKET_PART, FurnacePieces.CARD_PART, live("furnace"), 3, 5),
                     ModBlocks.MULTIBLOCK_COMPRESSOR.get(), new Machine(LateMachines.COMPRESSOR,
-                            CompressorPieces.SOCKET_PART, CompressorPieces.CARD_PART, live("compressor"), 5, 5));
+                            CompressorPieces.SOCKET_PART, CompressorPieces.CARD_PART, live("compressor"), 5, 5),
+                    ModBlocks.MULTIBLOCK_WASHER.get(), new Machine(LateMachines.WASHER,
+                            WasherPieces.SOCKET_PART, WasherPieces.CARD_PART, live("washer"), 5, 3));
         return machines.get(state.getBlock());
     }
 

@@ -134,8 +134,8 @@ public final class ClientSetup {
                 com.jykito.industrialcore.client.miner.DrillBeaconBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE_NACELLE_BE.get(),
                 com.jykito.industrialcore.client.wind.WindTurbineBER::new);
-        // the moving parts of the formed late machines drawn piece by piece (crusher, furnace, compressor); the other late
-        // cores share the type and draw nothing here
+        // the moving parts of the formed late machines drawn piece by piece (crusher, furnace, compressor, washer); the
+        // other late cores share the type and draw nothing here
         event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateFramedRenderer::new);
     }
 

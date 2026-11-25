@@ -674,6 +674,7 @@
   "tooltip.industrial_core.mechanism_upgrade.place": "在结构中替换机构块",
   "block.industrial_core.multiblock_macerator": "工业粉碎机",
   "block.industrial_core.multiblock_washer": "工业洗矿机",
+  "block.industrial_core.multiblock_washer_frame": "工业洗矿机框架",
   "block.industrial_core.multiblock_compressor": "工业压缩机",
   "block.industrial_core.multiblock_compressor_frame": "工业压缩机框架",
   "block.industrial_core.multiblock_rolling_mill": "工业轧机",

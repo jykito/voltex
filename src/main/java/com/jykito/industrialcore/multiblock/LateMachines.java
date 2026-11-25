@@ -70,15 +70,21 @@ public final class LateMachines {
             new String[]{"CCCCCCC", "CGGGGGC", "CGGGGGC", "CCCCCCC"});
 
     /**
-     * Industrial ore washer "Bath" 5x5x4: 9 mechanisms, glass at the core, a glass strip on top,
-     * a window on one side; the top tier is a rim, open inside (cells not checked).
-     * Shape approved from the render, not captured with the wand yet.
+     * Industrial ore washer «Drum» 5x3x4: a long perforated drum lying between two crowned houses of the same height,
+     * the core on the front of the left house (seen from the front) at its foot. Ports go into the nine outer plinth
+     * cells (P) on the sides and the back; the front of the plinth under the drum carries a light line and stays casing,
+     * as does the buried middle row. A column of three bay slots on the left end of the left house, fixed by kind:
+     * parallel on top (p), speed in the middle (s), no pause at the bottom (n). The top layer is the two crowns alone;
+     * the nine cells over the drum are not part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js washer): the casing turns into {@code multiblock_washer_frame}.
      */
     public static final LateMultiblockPattern WASHER = new LateMultiblockPattern(1,
-            new String[]{"CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC"},
-            new String[]{"CGKGC", "CMMMC", "CMMMG", "CMMMC", "CCCCC"},
-            new String[]{"CCCCC", "CGGGC", "CGGGC", "CGGGC", "CCCCC"},
-            new String[]{"CCCCC", "C...C", "C...C", "C...C", "CCCCC"});
+            new String[]{"PCCCP", "PCCCP", "PPPPP"},
+            new String[]{"CCCCK", "CCCCn", "CCCCC"},
+            new String[]{"CCCCC", "CCCCs", "CCCCC"},
+            new String[]{"C...C", "C...p", "C...C"})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_WASHER_FRAME.get());
 
     /**
      * Industrial assembler "Ring" 7x7x3: 16 mechanisms in a ring around a solid centre,
