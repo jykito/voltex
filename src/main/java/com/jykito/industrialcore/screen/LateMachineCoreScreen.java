@@ -23,7 +23,7 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
 
     private static final int WINDOW_H = 228;
     private static final int STATUS_X = 20, STATUS_Y = 16, STATUS_W = 220;
-    private static final int ENERGY_X = 23, ENERGY_Y = 47, BAR_W = 218, BAR_H = 6;
+    private static final int ENERGY_X = 23, ENERGY_Y = 47, BAR_W = 210, BAR_H = 6;   // 8 px from the panel on both sides
     private static final int PROG_X = 23, PROG_Y = 59;
     /** Progress chevrons run noticeably faster than the energy flickers: their own frame counter. */
     private static final int CHEVRON_FRAME_TICKS = 6;
