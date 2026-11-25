@@ -304,7 +304,7 @@
   "tooltip.industrial_core.basic_catalyst": "Tier I Restructor catalyst",
   "tooltip.industrial_core.activated_catalyst": "Tier II Restructor catalyst",
   "tooltip.industrial_core.resonant_catalyst": "Tier III Restructor catalyst",
-  "tooltip.industrial_core.universal_catalyst": "Tier IV Restructor catalyst — prints the rarest from matter",
+  "tooltip.industrial_core.universal_catalyst": "Tier IV Restructor catalyst",
   "block.industrial_core.miner_casing": "Miner Casing",
   "block.industrial_core.miner_core": "Miner Core",
   "tooltip.industrial_core.miner_core": "Structure: 3×3×3 with the Core in the center.",

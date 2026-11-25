@@ -117,8 +117,6 @@ public final class ClientSetup {
         // Heat pipe: the glow is now static emissive by the blockstate hot (in the chunk mesh), the BER renderer was removed
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTROMAGNET_CORE_BE.get(),
                 ElectromagnetCoreBER::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.DISTANT_CONTROLLER_BE.get(),
-                DistantControllerBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANTIGRAV_COLUMN_BE.get(),
                 AntigravColumnBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INDUSTRIAL_MINER_CORE_BE.get(),

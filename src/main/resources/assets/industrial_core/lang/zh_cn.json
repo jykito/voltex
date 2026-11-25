@@ -303,7 +303,7 @@
   "tooltip.industrial_core.basic_catalyst": "I 级重构机催化剂",
   "tooltip.industrial_core.activated_catalyst": "II 级重构机催化剂",
   "tooltip.industrial_core.resonant_catalyst": "III 级重构机催化剂",
-  "tooltip.industrial_core.universal_catalyst": "IV 级重构机催化剂——用物质合成最稀有之物",
+  "tooltip.industrial_core.universal_catalyst": "IV 级重构机催化剂",
   "block.industrial_core.miner_casing": "采矿机外壳",
   "block.industrial_core.miner_core": "采矿核心",
   "tooltip.industrial_core.miner_core": "结构：3×3×3，中心为采矿核心。",

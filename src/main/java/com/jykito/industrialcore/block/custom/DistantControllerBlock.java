@@ -38,7 +38,7 @@ public class DistantControllerBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     // low console: physics by the base (6px), the tilted screen is decorative
-    private static final VoxelShape SHAPE = box(0, 0, 0, 16, 6, 16);
+    private static final VoxelShape SHAPE = box(0, 0, 1, 16, 13, 15);   // the low desk (2026-11-24)
 
     public DistantControllerBlock(Properties props) {
         super(props);

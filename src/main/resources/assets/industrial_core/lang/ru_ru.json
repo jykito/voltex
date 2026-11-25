@@ -304,7 +304,7 @@
   "tooltip.industrial_core.basic_catalyst": "Катализатор Реструктора I уровня",
   "tooltip.industrial_core.activated_catalyst": "Катализатор Реструктора II уровня",
   "tooltip.industrial_core.resonant_catalyst": "Катализатор Реструктора III уровня",
-  "tooltip.industrial_core.universal_catalyst": "Катализатор Реструктора IV уровня — печать редчайшего из материи",
+  "tooltip.industrial_core.universal_catalyst": "Катализатор Реструктора IV уровня",
   "block.industrial_core.miner_casing": "Корпус шахтёра",
   "block.industrial_core.miner_core": "Ядро шахтёра",
   "tooltip.industrial_core.miner_core": "Структура: 3×3×3, ядро в центре.",
