@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Locale;
@@ -60,8 +61,11 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
 
         ItemStack product = menu.product();
         if (!product.isEmpty()) {
-            g.renderItem(product, x + PRODUCT_X, y + PRODUCT_Y);
-            g.renderItemDecorations(font, product, x + PRODUCT_X, y + PRODUCT_Y, menu.ops() > 1 ? "×" + menu.ops() : null);
+            g.renderItem(product, x + PRODUCT_X, y + PRODUCT_Y);   // no batch count on it: the status line gives it
+        } else {
+            // a recipe with only a fluid result (the liquefier, the enricher): its fluid fills the product cell
+            FluidStack fluid = menu.productFluid();
+            if (!fluid.isEmpty()) FluidGauge.draw(g, fluid, fluid.getAmount(), x + PRODUCT_X, y + PRODUCT_Y, 16, 16);
         }
     }
 
@@ -71,7 +75,7 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
             if (menu.stepOverBuffer()) {
                 // the energy ports are too small for a step: the hint takes the two lines under the status, wrapped by
                 // the font short of the washer's strain cell on every machine, so it breaks at the colon in both
-                // languages (the batch count stays on the product icon)
+                // languages
                 int w = (int) ((LateMachineCoreMenu.NANITE_X - STATUS_X - 2) / 0.9f);
                 java.util.List<net.minecraft.util.FormattedCharSequence> lines =
                         font.split(Component.translatable("gui.industrial_core.late_core.energy_buffer"), w);
@@ -168,6 +172,10 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
             g.renderTooltip(font, Component.literal(menu.progress() + " / " + menu.maxProgress() + " t"), mx, my);
         if (in(mx, my, PRODUCT_X, PRODUCT_Y, 16, 16) && !menu.product().isEmpty())
             g.renderTooltip(font, menu.product(), mx, my);
+        else if (in(mx, my, PRODUCT_X, PRODUCT_Y, 16, 16) && !menu.productFluid().isEmpty()) {
+            FluidStack fluid = menu.productFluid();
+            g.renderTooltip(font, fluid.getFluidType().getDescription(fluid), mx, my);
+        }
         if (menu.nanite && hoveredSlot != null && hoveredSlot.index == 0 && !hoveredSlot.hasItem()) {
             g.renderComponentTooltip(font, List.of(Component.literal(tr("nanite_slot")), Component.literal(tr("nanite_slot_hint"))), mx, my);
             return;
