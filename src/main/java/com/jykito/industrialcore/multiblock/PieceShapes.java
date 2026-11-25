@@ -7,8 +7,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The shapes of the pieces of a framed late machine as their model export writes them (see {@code MaceratorPieces},
- * {@code FurnacePieces}, {@code CompressorPieces}, {@code WasherPieces}, {@code CrafterPieces}): boxes in sixteenths for
- * a machine facing south, "x1,y1,z1,x2,y2,z2" separated by spaces.
+ * {@code FurnacePieces}, {@code CompressorPieces}, {@code WasherPieces}, {@code CrafterPieces},
+ * {@code FluidEnricherPieces}, {@code RollingMillPieces}): boxes in sixteenths for a machine facing south,
+ * "x1,y1,z1,x2,y2,z2" separated by spaces.
  * Copied from the add-on Voltex:Nuclear, which reads its own pieces the same way.
  */
 public final class PieceShapes {

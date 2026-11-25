@@ -162,7 +162,12 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.EXTRUDING_TYPE)),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.ROLLING_TYPE, true))));
-    public static final DeferredHolder<Block, Block> MULTIBLOCK_WASHER = BLOCKS.register("multiblock_washer",
+    /** The formed Industrial Rolling Mill's casing, drawn as its piece of the machine; as the crusher's frame. */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_ROLLING_MILL_FRAME = BLOCKS.register("multiblock_rolling_mill_frame",
+            () -> new com.jykito.industrialcore.block.custom.RollingMillFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_WASHER =BLOCKS.register("multiblock_washer",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),
                     com.jykito.industrialcore.multiblock.LateMachines.WASHER,
@@ -193,6 +198,11 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.enriching()),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.enriching(true))));
+    /** The formed Industrial Fluid Enricher's casing, drawn as its piece of the machine; as the crusher's frame. */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_FLUID_ENRICHER_FRAME = BLOCKS.register("multiblock_fluid_enricher_frame",
+            () -> new com.jykito.industrialcore.block.custom.FluidEnricherFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final DeferredHolder<Block, Block> MULTIBLOCK_MAGNET = BLOCKS.register("multiblock_magnet",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),
