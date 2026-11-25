@@ -677,6 +677,7 @@
   "block.industrial_core.multiblock_compressor": "工业压缩机",
   "block.industrial_core.multiblock_rolling_mill": "工业轧机",
   "block.industrial_core.multiblock_furnace": "工业熔炉",
+  "block.industrial_core.multiblock_furnace_frame": "工业熔炉框架",
   "block.industrial_core.multiblock_liquefier": "工业液化机",
   "block.industrial_core.multiblock_blast_furnace": "工业高炉",
   "block.industrial_core.multiblock_fluid_enricher": "工业流体富集器",

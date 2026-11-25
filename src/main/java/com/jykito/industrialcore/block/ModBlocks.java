@@ -120,6 +120,11 @@ public class ModBlocks {
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),
                     com.jykito.industrialcore.multiblock.LateMachines.FURNACE,
                     com.jykito.industrialcore.multiblock.LateRecipe.smelting()));
+    /** The formed Industrial Furnace's casing, drawn as its piece of the machine; as the crusher's frame. */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_FURNACE_FRAME = BLOCKS.register("multiblock_furnace_frame",
+            () -> new com.jykito.industrialcore.block.custom.FurnaceFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final DeferredHolder<Block, Block> MULTIBLOCK_COMPRESSOR = BLOCKS.register("multiblock_compressor",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),
