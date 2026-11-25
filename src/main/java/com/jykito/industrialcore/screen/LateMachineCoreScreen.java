@@ -68,6 +68,20 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
     private void drawStatus(GuiGraphics g, int x, int y) {
         if (menu.isFormed()) {
             drawText(g, tr("formed"), x + STATUS_X, y + STATUS_Y, C_OK);
+            if (menu.stepOverBuffer()) {
+                // the energy ports are too small for a step: the hint takes the two lines under the status, wrapped by
+                // the font short of the washer's strain cell on every machine, so it breaks at the colon in both
+                // languages (the batch count stays on the product icon)
+                int w = (int) ((LateMachineCoreMenu.NANITE_X - STATUS_X - 2) / 0.9f);
+                java.util.List<net.minecraft.util.FormattedCharSequence> lines =
+                        font.split(Component.translatable("gui.industrial_core.late_core.energy_buffer"), w);
+                for (int k = 0; k < Math.min(2, lines.size()); k++) {
+                    g.pose().pushPose(); g.pose().translate(x + STATUS_X, y + STATUS_Y + 10 + 10 * k, 0); g.pose().scale(0.9f, 0.9f, 1f);
+                    g.drawString(font, lines.get(k), 0, 0, C_HEAT, false);
+                    g.pose().popPose();
+                }
+                return;
+            }
             String state = menu.ops() > 0 ? tr("working", menu.ops())
                     : menu.usesHeat() && menu.heatNeeded() > menu.heat() ? tr("low_heat") : tr("idle");
             drawText(g, state, x + STATUS_X, y + STATUS_Y + 10, C_VALUE);
@@ -87,13 +101,20 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
                 BlockPos at = menu.problemPos();
                 yield tr("chemical_port", at.getX(), at.getY(), at.getZ());
             }
+            case DUPLICATE_UPGRADE -> {
+                BlockPos at = menu.problemPos();
+                yield tr("duplicate_upgrade", at.getX(), at.getY(), at.getZ());
+            }
             case NONE -> "";
         };
         drawText(g, detail, x + STATUS_X, y + STATUS_Y + 10, C_VALUE);
     }
 
     private void drawInfo(GuiGraphics g, int x, int y) {
-        drawText(g, tr("parallel", menu.parallel(), menu.speedPercent()), x + INFO_X, y + INFO_Y, C_LABEL);
+        // the batch's length by the speed block: the recipe's time, a share of it, or a single tick
+        int pct = com.jykito.industrialcore.block.custom.MechanismUpgradeBlock.timePercent(menu.speedTier());
+        String batch = pct >= 100 ? tr("batch.full") : pct == 0 ? tr("batch.tick") : tr("batch.percent", pct);
+        drawText(g, tr("parallel_batch", menu.parallel(), batch), x + INFO_X, y + INFO_Y, C_LABEL);
         drawText(g, tr("energy_use", num(menu.energyPerTick())), x + INFO_X, y + INFO_Y + LINE, C_ENERGY);
         drawText(g, menu.usesHeat()
                 ? tr("ports_heat", menu.inputs(), menu.outputs(), menu.energyPorts(), menu.heatPorts())
@@ -111,6 +132,11 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
             int need = menu.heatNeeded(), hy = menu.modeCount() > 1 ? MODE_Y + LINE : MODE_Y;
             String txt = need > 0 ? tr("heat_need", num(menu.heat()), num(need)) : tr("heat", num(menu.heat()));
             drawText(g, txt, x + INFO_X, y + hy, menu.heat() >= need ? C_HEAT : C_BAD);
+        }
+        // the no-pause block, on the first free line under the mode and the heat
+        if (menu.noPause()) {
+            int ny = MODE_Y + (menu.modeCount() > 1 ? LINE : 0) + (menu.usesHeat() ? LINE : 0);
+            drawText(g, tr("no_pause"), x + INFO_X, y + ny, C_OK);
         }
     }
 

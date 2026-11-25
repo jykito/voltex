@@ -60,6 +60,12 @@ public class LateMachineCoreMenu extends MachineMenu {
     public int heatNeeded()    { return data.get(26); }
     public boolean usesHeat()  { return data.get(27) == 1; }
     public int heatPorts()     { return data.get(28); }
+    /** The speed block's tier, 0 without one. */
+    public int speedTier()     { return data.get(29); }
+    /** Whether the no-pause block stands in the machine. */
+    public boolean noPause()   { return data.get(30) == 1; }
+    /** A step of the current batch costs more than all the energy ports hold, so it is paid over several ticks. */
+    public boolean stepOverBuffer() { return data.get(31) == 1; }
 
     /** Name key of the current mode; the core block exists on the client too, so the mode list comes from it. */
     public String modeKey() {

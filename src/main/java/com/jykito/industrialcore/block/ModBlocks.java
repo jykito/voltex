@@ -64,27 +64,34 @@ public class ModBlocks {
     /** Mechanism block: the insides of a late multiblock; any of them can be swapped for an upgrade block. */
     public static final DeferredHolder<Block, Block> MECHANISM_BLOCK = BLOCKS.register("mechanism_block",
             () -> new Block(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK)));
-    /** Upgrade blocks: they take the place of a mechanism block. Parallel adds up, so does speed. */
+    /**
+     * Upgrade blocks: they go into a mechanism cell or a bay slot of a late machine, at most one of each kind per machine.
+     * Speed and no-pause were "mechanism_speed" and "mechanism_efficiency" (aliases in event.ItemRemaps).
+     */
     public static final DeferredHolder<Block, Block> MECHANISM_PARALLEL_1 = BLOCKS.register("mechanism_parallel_1",
-            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.PARALLEL, 16));
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.PARALLEL, 1));
     public static final DeferredHolder<Block, Block> MECHANISM_PARALLEL_2 = BLOCKS.register("mechanism_parallel_2",
-            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.PARALLEL, 32));
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.PARALLEL, 2));
     public static final DeferredHolder<Block, Block> MECHANISM_PARALLEL_3 = BLOCKS.register("mechanism_parallel_3",
-            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.PARALLEL, 64));
-    public static final DeferredHolder<Block, Block> MECHANISM_SPEED = BLOCKS.register("mechanism_speed",
-            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.SPEED, 0));
-    public static final DeferredHolder<Block, Block> MECHANISM_EFFICIENCY = BLOCKS.register("mechanism_efficiency",
-            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.EFFICIENCY, 0));
-    /** Late multiblock casing: a white recolor of the cryo casing, connects to itself. */
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.PARALLEL, 3));
+    public static final DeferredHolder<Block, Block> MECHANISM_SPEED_1 = BLOCKS.register("mechanism_speed_1",
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.SPEED, 1));
+    public static final DeferredHolder<Block, Block> MECHANISM_SPEED_2 = BLOCKS.register("mechanism_speed_2",
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.SPEED, 2));
+    public static final DeferredHolder<Block, Block> MECHANISM_SPEED_3 = BLOCKS.register("mechanism_speed_3",
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.SPEED, 3));
+    public static final DeferredHolder<Block, Block> MECHANISM_NO_PAUSE = BLOCKS.register("mechanism_no_pause",
+            () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK), MechanismUpgradeBlock.Kind.NO_PAUSE, 1));
+    /** Late multiblock casing: a plain block with one texture (the hall enamel, К1), it no longer joins its neighbours. */
     public static final DeferredHolder<Block, Block> MULTIBLOCK_CASING = BLOCKS.register("multiblock_casing",
-            () -> new com.jykito.industrialcore.block.custom.ConnectedCasingBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
+            () -> new Block(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
     /** Advanced tier 2 casing for late multiblocks (author's art, graphite + red), connects to itself. */
     public static final DeferredHolder<Block, Block> MULTIBLOCK_CASING_ADVANCED = BLOCKS.register("multiblock_casing_advanced",
             () -> new com.jykito.industrialcore.block.custom.ConnectedCasingBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
+    /** Structural glass: one texture (smoked glass in a frame, С1), no joining; faces between glass blocks are not drawn. */
     public static final DeferredHolder<Block, Block> STRUCTURAL_GLASS = BLOCKS.register("structural_glass",
-            () -> new com.jykito.industrialcore.block.custom.StructuralGlassBlock(
+            () -> new net.minecraft.world.level.block.TransparentBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).sound(SoundType.GLASS)
                             .noOcclusion().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
                             .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
@@ -100,6 +107,14 @@ public class ModBlocks {
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),
                     com.jykito.industrialcore.multiblock.LateMachines.MACERATOR,
                     com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.CRUSHING_TYPE)));
+    /**
+     * The formed Industrial Crusher's casing, drawn as its piece of the machine. The core turns casing into it and back;
+     * it has no item, drops the casing and carries the casing's name.
+     */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_MACERATOR_FRAME = BLOCKS.register("multiblock_macerator_frame",
+            () -> new com.jykito.industrialcore.block.custom.MaceratorFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final DeferredHolder<Block, Block> MULTIBLOCK_FURNACE = BLOCKS.register("multiblock_furnace",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),

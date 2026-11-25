@@ -8,12 +8,20 @@ public final class LateMachines {
 
     private LateMachines() {}
 
-    /** Industrial macerator 5x5x4: 9 mechanisms, glass at the core and in the middle of the sides, a funnel ring on top. */
+    /**
+     * Industrial macerator «Tower 4» 3x3x5 (trial on NeoForge): all 45 cells solid. Ports go into the eight outer plinth
+     * cells (P) on any side, the buried centre of the plinth is casing; a column of three bay slots on the left side
+     * (seen from the front), fixed by kind: parallel on top (p), speed in the middle (s), no pause at the bottom (n).
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_crusher.js): the casing turns into {@code multiblock_macerator_frame}.
+     */
     public static final LateMultiblockPattern MACERATOR = new LateMultiblockPattern(1,
-            new String[]{"CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC"},
-            new String[]{"CGKGC", "CMMMC", "GMMMG", "CMMMC", "CCCCC"},
-            new String[]{"CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC"},
-            new String[]{".....", ".CCC.", ".C.C.", ".CCC.", "....."});
+            new String[]{"PPP", "PCP", "PPP"},
+            new String[]{"CKC", "CCn", "CCC"},
+            new String[]{"CCC", "CCs", "CCC"},
+            new String[]{"CCC", "CCp", "CCC"},
+            new String[]{"CCC", "CCC", "CCC"})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_MACERATOR_FRAME.get());
 
     /**
      * Industrial furnace 5x3x5: a tall monolith, 9 mechanisms in a 3x3 column at the back,

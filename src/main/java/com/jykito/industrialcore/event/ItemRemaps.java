@@ -32,6 +32,17 @@ public final class ItemRemaps {
         // The rest of the branch was removed with no replacement: unknown entries are dropped on load.
         vanilla("uranium_ore", "stone");
         vanilla("deepslate_uranium_ore", "deepslate");
+
+        // 2026-11: the upgrade blocks got tiers; speed is speed I, energy efficiency became «no pause»
+        block("mechanism_speed", ModBlocks.MECHANISM_SPEED_1, ModItems.MECHANISM_SPEED_1_ITEM);
+        block("mechanism_efficiency", ModBlocks.MECHANISM_NO_PAUSE, ModItems.MECHANISM_NO_PAUSE_ITEM);
+    }
+
+    /** A renamed block: placed ones and the item both go to the new ID. */
+    private static void block(String oldPath, DeferredHolder<net.minecraft.world.level.block.Block, ? extends net.minecraft.world.level.block.Block> target,
+                              DeferredHolder<Item, ? extends Item> item) {
+        ModBlocks.BLOCKS.addAlias(id(oldPath), target.getId());
+        ModItems.ITEMS.addAlias(id(oldPath), item.getId());
     }
 
     private static void item(String oldPath, DeferredHolder<Item, ? extends Item> target) {

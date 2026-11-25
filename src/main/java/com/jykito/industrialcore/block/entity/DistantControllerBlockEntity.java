@@ -11,7 +11,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -21,9 +20,6 @@ public class DistantControllerBlockEntity extends BlockEntity implements MenuPro
 
     @Nullable private BlockPos linkedCore;
 
-    // client cache for the screen BER (recipe lookup throttle): what is being processed + tick of the last update
-    public ItemStack clientDisplayItem = ItemStack.EMPTY;
-    public long clientDisplayTick = -100L;
 
     public DistantControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DISTANT_CONTROLLER_BE.get(), pos, state);
@@ -33,7 +29,7 @@ public class DistantControllerBlockEntity extends BlockEntity implements MenuPro
         this.linkedCore = core;
         setChanged();
         if (level != null && !level.isClientSide())
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);  // sync the link to the client (for the BER)
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);  // sync the link to the client
     }
     @Nullable public BlockPos getLinkedCore() { return linkedCore; }
 
@@ -63,7 +59,7 @@ public class DistantControllerBlockEntity extends BlockEntity implements MenuPro
         linkedCore = tag.contains("linkedCore") ? BlockPos.of(tag.getLong("linkedCore")) : null;
     }
 
-    // sync to the client: the screen BER resolves the core by linkedCore on the client
+    // sync to the client: the client resolves the core by linkedCore
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
     @Nullable @Override public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
