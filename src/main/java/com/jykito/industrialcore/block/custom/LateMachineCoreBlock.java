@@ -36,6 +36,11 @@ import org.jetbrains.annotations.Nullable;
 public class LateMachineCoreBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /**
+     * The structure is formed and drawn piece by piece (a framed pattern only, {@link LateMultiblockPattern#framed}): the
+     * blockstate then shows the core's own piece of the machine. Other cores never set it.
+     */
+    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
 
     private final LateMultiblockPattern pattern;
     private final java.util.List<LateRecipe.Mode> modes;
@@ -50,7 +55,7 @@ public class LateMachineCoreBlock extends HorizontalDirectionalBlock implements 
         super(props);
         this.pattern = pattern;
         this.modes = java.util.List.of(modes);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(FORMED, false));
     }
 
     public LateMultiblockPattern pattern() { return pattern; }
@@ -60,7 +65,7 @@ public class LateMachineCoreBlock extends HorizontalDirectionalBlock implements 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING, LIT);
+        b.add(FACING, LIT, FORMED);
     }
 
     @Override

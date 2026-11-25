@@ -159,8 +159,10 @@ public final class ModCreativeTab {
                         output.accept(ModItems.MECHANISM_PARALLEL_1_ITEM.get());
                         output.accept(ModItems.MECHANISM_PARALLEL_2_ITEM.get());
                         output.accept(ModItems.MECHANISM_PARALLEL_3_ITEM.get());
-                        output.accept(ModItems.MECHANISM_SPEED_ITEM.get());
-                        output.accept(ModItems.MECHANISM_EFFICIENCY_ITEM.get());
+                        output.accept(ModItems.MECHANISM_SPEED_1_ITEM.get());
+                        output.accept(ModItems.MECHANISM_SPEED_2_ITEM.get());
+                        output.accept(ModItems.MECHANISM_SPEED_3_ITEM.get());
+                        output.accept(ModItems.MECHANISM_NO_PAUSE_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_CRAFTER_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_MACERATOR_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_FURNACE_ITEM.get());

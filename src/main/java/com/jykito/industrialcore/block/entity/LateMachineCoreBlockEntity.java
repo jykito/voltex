@@ -11,6 +11,7 @@ import com.jykito.industrialcore.nanite.NaniteGenome;
 import com.jykito.industrialcore.nanite.NaniteProcessing;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -39,8 +40,14 @@ import java.util.List;
  * The shape and recipes come from the core block.
  * <p>
  * Batch: the first recipe the inputs are enough for, up to {@link #parallel()} operations per cycle,
- * as many as the inputs and output room allow. Time comes from the recipe, energy is the recipe usage times the number of operations;
- * speed blocks inside the structure shorten the cycle and raise usage, energy efficiency blocks lower it.
+ * as many as the inputs and output room allow. Time comes from the recipe, energy is the recipe usage times the number of
+ * operations. Upgrades (at most one of each kind, {@link MechanismUpgradeBlock}): parallel raises the operations; speed
+ * shortens the batch to a share of the recipe's time (tier III: one tick) while the batch's energy is the recipe's times a
+ * surcharge, drawn over the shorter batch; no pause starts the next batch right after a finished one.
+ * <p>
+ * Energy is paid tick by tick: a tick's step of the batch is taken once its share is drawn from the energy ports. When
+ * the ports hold less than a step (a very short batch can cost more than their buffer), the share is gathered over
+ * several ticks, so the batch never stalls; the energy is the same.
  * <p>
  * Heat (liquefier): a recipe with a threshold runs only while the total heat in the heat ports is not below the threshold.
  * Heat is not spent, the ports cool down by themselves without inflow.
@@ -51,7 +58,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     public static final int BASE_PARALLEL = 64;
     private static final int CHECK_INTERVAL = 20, IDLE_INTERVAL = 10;
     /** Number of ContainerData slots; the menu on the client creates the same number. */
-    public static final int DATA_COUNT = 29;
+    public static final int DATA_COUNT = 32;
 
     private LateMultiblockPattern.Result structure;
     private int checkTimer, idleTimer;
@@ -59,7 +66,9 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     // current batch; the recipe is stored by id and looked up again after the world loads
     @Nullable private ResourceLocation jobId;
     @Nullable private LateRecipe job;
-    private int jobOps, progress, maxProgress, energyPerTick;
+    private int jobOps, progress, maxProgress;
+    /** FE a step of the batch costs, and what is already drawn toward the next step. */
+    private long energyPerTick, paid;
 
     // snapshot for the GUI
     private int energyStored, energyCap, heat;
@@ -92,8 +101,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
                 case 14 -> r == null ? 0 : r.inputs().size();
                 case 15 -> r == null ? 0 : r.outputs().size();
                 case 16 -> r == null ? 0 : r.energy().size();
-                case 17 -> energyPerTick & 0xFFFF;
-                case 18 -> (energyPerTick >>> 16) & 0xFFFF;
+                case 17 -> shownEnergy() & 0xFFFF;
+                case 18 -> (shownEnergy() >>> 16) & 0xFFFF;
                 case 19 -> outId & 0xFFFF;
                 case 20 -> (outId >>> 16) & 0xFFFF;
                 case 21 -> 100 - timePercent();
@@ -104,6 +113,10 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
                 case 26 -> job == null ? heatWanted : job.heat();
                 case 27 -> ((LateMachineCoreBlock) getBlockState().getBlock()).pattern().needsHeat() ? 1 : 0;
                 case 28 -> r == null ? 0 : r.heat().size();
+                case 29 -> speedTier();
+                case 30 -> noPause() ? 1 : 0;
+                // a step of the batch costs more than the energy ports can hold: it is paid over several ticks (GUI hint)
+                case 31 -> job != null && energyPerTick > energyCap ? 1 : 0;
                 default -> 0;
             };
         }
@@ -152,9 +165,51 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
      */
     protected void onFormedChanged(Level level, boolean formed) {}
 
+    /** Look at the structure on the next tick: a frame block asks when a block of the machine changed. */
+    public void requestCheck() { checkTimer = CHECK_INTERVAL; }
+
+    /**
+     * A machine drawn piece by piece ({@link LateMultiblockPattern#framed}): formed, the casing of each cell turns into the
+     * frame block with that cell's piece, the ports and the upgrades hide (the renderer draws them) and the core shows its
+     * own piece; not formed, the machine's own frames turn back into casing and everything shows again. Idempotent: it
+     * only changes what differs. Returns the core's state as it is afterwards.
+     */
+    private BlockState syncFrame(Level level, BlockPos pos, BlockState state, LateMultiblockPattern pattern, boolean formed) {
+        Direction facing = state.getValue(LateMachineCoreBlock.FACING);
+        com.jykito.industrialcore.block.custom.LateFrameBlock frame = (com.jykito.industrialcore.block.custom.LateFrameBlock) pattern.frame();
+        for (int place = 0; place < pattern.places(); place++) {
+            LateMultiblockPattern.Cell cell = pattern.cellAt(place);
+            if (cell == LateMultiblockPattern.Cell.ANY || cell == LateMultiblockPattern.Cell.CORE) continue;
+            BlockPos p = pattern.toWorld(pos, facing, place);
+            if (!level.isLoaded(p)) continue;
+            BlockState s = level.getBlockState(p), want = s;
+            if (formed) {
+                if (s.is(pattern.casingBlock())) want = frame.placed(place, facing);
+                else if (s.getBlock() instanceof com.jykito.industrialcore.block.custom.MultiblockPortBlock)
+                    want = s.setValue(com.jykito.industrialcore.block.custom.MultiblockPortBlock.CONCEALED, true);
+                else if (s.getBlock() instanceof MechanismUpgradeBlock) want = s.setValue(MechanismUpgradeBlock.HIDDEN, true);
+            } else {
+                if (s.is(frame) && frame.partOf(s) == place && s.getValue(com.jykito.industrialcore.block.custom.LateFrameBlock.FACING) == facing)
+                    want = frame.casingState(level, p);
+                else if (s.getBlock() instanceof com.jykito.industrialcore.block.custom.MultiblockPortBlock)
+                    want = s.setValue(com.jykito.industrialcore.block.custom.MultiblockPortBlock.CONCEALED, false);
+                else if (s.getBlock() instanceof MechanismUpgradeBlock) want = s.setValue(MechanismUpgradeBlock.HIDDEN, false);
+            }
+            if (want != s) level.setBlock(p, want, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        // the world's state, not the one the tick started with: setting a frame may have updated the core's neighbours
+        BlockState now = level.getBlockState(pos);
+        if (now.getBlock() instanceof LateMachineCoreBlock && now.getValue(LateMachineCoreBlock.FORMED) != formed) {
+            now = now.setValue(LateMachineCoreBlock.FORMED, formed);
+            level.setBlock(pos, now, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+        return now;
+    }
+
     /** The core is gone: show the ports again and let the add-on show its frame. */
     public void dismantle(Level level) {
         LateMachineCoreBlock block = (LateMachineCoreBlock) getBlockState().getBlock();
+        if (block.pattern().isFramed()) syncFrame(level, worldPosition, getBlockState(), block.pattern(), false);
         if (block.pattern().isConcealed())
             for (BlockPos p : block.pattern().socketPositions(worldPosition, getBlockState().getValue(LateMachineCoreBlock.FACING)))
                 setConcealed(level, p, false);
@@ -210,22 +265,30 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         if (pkt.getTag() != null) handleUpdateTag(pkt.getTag());
     }
 
+    /**
+     * The formed Industrial Crusher is drawn around its core ({@code client.LateCrusherRenderer}), so its render box takes
+     * the whole machine; the other late cores draw nothing there. Forge 1.20.1 asks the block entity for this box, NeoForge
+     * 1.21.1 asks the renderer.
+     */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return getBlockState().is(ModBlocks.MULTIBLOCK_MACERATOR.get())
+                ? new net.minecraft.world.phys.AABB(worldPosition).inflate(3, 4, 3)
+                : new net.minecraft.world.phys.AABB(worldPosition);
+    }
+
     public int parallel() { return BASE_PARALLEL + (structure == null ? 0 : structure.parallelBonus()); }
 
-    private int speedBlocks()      { return structure == null ? 0 : structure.speedBlocks(); }
-    private int efficiencyBlocks() { return structure == null ? 0 : structure.efficiencyBlocks(); }
+    /** The speed block's tier, 0 without one. */
+    private int speedTier() { return structure == null ? 0 : structure.speedTier(); }
+    /** Whether the no-pause block stands in the machine. */
+    private boolean noPause() { return structure != null && structure.noPause(); }
 
-    /** Fraction of the base cycle time in percent: each speed block removes its share, down to the cap. */
-    private int timePercent() {
-        return Math.max(MechanismUpgradeBlock.MIN_TIME_PERCENT, 100 - MechanismUpgradeBlock.SPEED_TIME_PERCENT * speedBlocks());
-    }
+    /** A batch's length in percent of the recipe's time (0 = one tick). */
+    private int timePercent() { return MechanismUpgradeBlock.timePercent(speedTier()); }
 
-    /** Fraction of the base FE/t usage in percent: speed adds, energy efficiency removes, as a sum, down to the floor. */
-    private int energyPercent() {
-        return Math.max(MechanismUpgradeBlock.MIN_ENERGY_PERCENT, 100
-                + MechanismUpgradeBlock.SPEED_ENERGY_PERCENT * speedBlocks()
-                - MechanismUpgradeBlock.EFFICIENCY_ENERGY_PERCENT * efficiencyBlocks());
-    }
+    /** FE/t for the GUI: a step's cost, as an int. */
+    private int shownEnergy() { return (int) Math.min(Integer.MAX_VALUE, energyPerTick); }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, LateMachineCoreBlockEntity be) {
         be.tick(level, pos, state);
@@ -242,6 +305,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
                 com.jykito.industrialcore.advancement.VoltexEventTrigger.award(level, pos, 16,
                         com.jykito.industrialcore.advancement.VoltexEventTrigger.LATE_FORMED);
             if (first || wasFormed != structure.formed()) onFormedChanged(level, structure.formed());
+            if (block.pattern().isFramed()) state = syncFrame(level, pos, state, block.pattern(), structure.formed());
             if (block.pattern().isConcealed()) syncConcealed(level, state, block.pattern());
         }
         List<EnergyPortBlockEntity> energy = energyPorts(level);
@@ -263,8 +327,11 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
 
         if (progress < maxProgress) {
             // cooled below the threshold: the cycle stands, energy is not spent
-            boolean powered = heat >= job.heat() && drawEnergy(energy, energyPerTick);
-            if (powered) progress++;
+            boolean powered = false;
+            if (heat >= job.heat()) {
+                paid += drawEnergy(energy, energyPerTick - paid);
+                if (paid >= energyPerTick) { paid -= energyPerTick; progress++; powered = true; }
+            }
             setLit(level, pos, state, powered);
             setChanged();
             return;
@@ -283,6 +350,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
             insert(ports.outputs, job.byproduct(), job.byproduct().getCount() * rolls(level, jobOps, job.byproductChance()));
         if (!job.fluidResult().isEmpty()) fill(ports.fluidOutputs, job.fluidResult(), job.fluidResult().getAmount() * jobOps);
         resetJob();
+        // no pause: the next batch is looked for on the next tick (a failed look still waits, as without the block)
+        if (noPause()) idleTimer = IDLE_INTERVAL;
         setChanged();
     }
 
@@ -300,8 +369,11 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
             job = r; jobId = r.id(); jobOps = ops;
             heatWanted = 0;
             progress = 0;
+            // the batch's energy is the recipe's (FE/t x operations x time) times the speed surcharge, spread over its steps
             maxProgress = Math.max(1, (int) Math.ceil(r.time() * timePercent() / 100.0));
-            energyPerTick = (int) Math.min(Integer.MAX_VALUE, (long) r.energyPerTick() * ops * energyPercent() / 100);
+            long total = (long) r.energyPerTick() * ops * Math.max(1, r.time()) * MechanismUpgradeBlock.energyPermille(speedTier()) / 1000;
+            energyPerTick = (total + maxProgress - 1) / maxProgress;
+            paid = 0;
             return true;
         }
         heatWanted = wanted;
@@ -337,7 +409,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
 
     private void resetJob() {
         job = null; jobId = null;
-        jobOps = 0; progress = 0; maxProgress = 0; energyPerTick = 0;
+        jobOps = 0; progress = 0; maxProgress = 0; energyPerTick = 0; paid = 0;
     }
 
     @Nullable
@@ -533,18 +605,21 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         }
     }
 
-    private static boolean drawEnergy(List<EnergyPortBlockEntity> ports, int need) {
-        long have = 0;
-        for (EnergyPortBlockEntity e : ports) have += e.getEnergy().getEnergyStored();
-        if (have < need) return false;
+    /**
+     * Draws up to {@code need} FE from the energy ports and returns how much it drew. A step that the ports can pay at once
+     * is paid at once; one larger than what they hold is paid in parts over the following ticks.
+     */
+    private static long drawEnergy(List<EnergyPortBlockEntity> ports, long need) {
+        long drawn = 0;
         for (EnergyPortBlockEntity e : ports) {
-            if (need <= 0) break;
-            int take = Math.min(need, e.getEnergy().getEnergyStored());
+            if (need - drawn <= 0) break;
+            int take = (int) Math.min(need - drawn, e.getEnergy().getEnergyStored());
+            if (take <= 0) continue;
             e.getEnergy().consumeEnergy(take);
             e.setChanged();
-            need -= take;
+            drawn += take;
         }
-        return true;
+        return drawn;
     }
 
     private static void setLit(Level level, BlockPos pos, BlockState state, boolean lit) {
@@ -569,7 +644,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         tag.putInt("jobOps", jobOps);
         tag.putInt("progress", progress);
         tag.putInt("maxProgress", maxProgress);
-        tag.putInt("energyPerTick", energyPerTick);
+        tag.putLong("energyPerTick", energyPerTick);
+        tag.putLong("paid", paid);
         tag.putInt("mode", mode);
         if (!nanites.getStackInSlot(0).isEmpty()) tag.put("nanites", nanites.serializeNBT());
     }
@@ -582,7 +658,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         jobOps = tag.getInt("jobOps");
         progress = tag.getInt("progress");
         maxProgress = tag.getInt("maxProgress");
-        energyPerTick = tag.getInt("energyPerTick");
+        energyPerTick = tag.getLong("energyPerTick");   // an older save wrote an int: getLong reads it too
+        paid = tag.getLong("paid");
         mode = tag.getInt("mode");
         if (tag.contains("nanites")) nanites.deserializeNBT(tag.getCompound("nanites"));
     }

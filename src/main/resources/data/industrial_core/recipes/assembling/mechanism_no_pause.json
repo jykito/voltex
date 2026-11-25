@@ -1,0 +1,46 @@
+{
+  "type": "industrial_core:assembling",
+  "inputs": [
+    {
+      "item": "industrial_core:mechanism_block"
+    },
+    {
+      "item": "industrial_core:singularity_core",
+      "count": 2
+    },
+    {
+      "item": "industrial_core:star_shard",
+      "count": 4
+    },
+    {
+      "item": "industrial_core:exotic_matter",
+      "count": 8
+    },
+    {
+      "item": "industrial_core:quantum_capacitor",
+      "count": 6
+    },
+    {
+      "item": "industrial_core:control_unit",
+      "count": 4
+    },
+    {
+      "item": "industrial_core:electric_motor_extended",
+      "count": 4
+    },
+    {
+      "item": "industrial_core:servo_drive",
+      "count": 16
+    }
+  ],
+  "fluid": {
+    "fluid": "industrial_core:photonic_melt",
+    "amount": 8000
+  },
+  "result": {
+    "item": "industrial_core:mechanism_no_pause",
+    "count": 1
+  },
+  "processingTime": 2400,
+  "energyCostPerTick": 16000
+}

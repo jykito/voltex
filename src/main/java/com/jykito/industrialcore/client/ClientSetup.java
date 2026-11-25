@@ -125,6 +125,8 @@ public final class ClientSetup {
                 com.jykito.industrialcore.client.miner.DrillBeaconBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE_NACELLE_BE.get(),
                 com.jykito.industrialcore.client.wind.WindTurbineBER::new);
+        // the formed Industrial Crusher's moving parts; the other late cores share the type and draw nothing here
+        event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateCrusherRenderer::new);
     }
 
     /** The industrial miner and wind turbine models are read from resources once; reread them after a resource reload. */
@@ -133,6 +135,7 @@ public final class ClientSetup {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
             com.jykito.industrialcore.client.miner.IndustrialMinerModel.clear();
             com.jykito.industrialcore.client.wind.WindTurbineModel.clear();
+            MaceratorLive.clear();
         });
     }
 
@@ -155,11 +158,14 @@ public final class ClientSetup {
         event.register(AntigravColumnBER.PILON_CURRENT_MODEL);
     }
 
-    /** Structural glass: frame node in the inner corner of an L-shaped build (see {@link GlassCtmModel}). */
+    /**
+     * Advanced structural glass: frame node in the inner corner of an L-shaped build (see {@link GlassCtmModel}). The
+     * regular structural glass is one texture now and is not wrapped.
+     */
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         for (net.minecraft.world.level.block.Block block : new net.minecraft.world.level.block.Block[]{
-                com.jykito.industrialcore.block.ModBlocks.STRUCTURAL_GLASS.get(), com.jykito.industrialcore.block.ModBlocks.STRUCTURAL_GLASS_ADVANCED.get()}) {
+                com.jykito.industrialcore.block.ModBlocks.STRUCTURAL_GLASS_ADVANCED.get()}) {
             for (net.minecraft.world.level.block.state.BlockState s : block.getStateDefinition().getPossibleStates()) {
                 ResourceLocation key = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(s);
                 net.minecraft.client.resources.model.BakedModel model = event.getModels().get(key);

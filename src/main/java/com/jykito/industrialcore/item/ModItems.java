@@ -687,10 +687,14 @@
                 () -> new BlockItem(ModBlocks.MECHANISM_PARALLEL_2.get(), new Item.Properties()));
         public static final RegistryObject<Item> MECHANISM_PARALLEL_3_ITEM = ITEMS.register("mechanism_parallel_3",
                 () -> new BlockItem(ModBlocks.MECHANISM_PARALLEL_3.get(), new Item.Properties()));
-        public static final RegistryObject<Item> MECHANISM_SPEED_ITEM = ITEMS.register("mechanism_speed",
-                () -> new BlockItem(ModBlocks.MECHANISM_SPEED.get(), new Item.Properties()));
-        public static final RegistryObject<Item> MECHANISM_EFFICIENCY_ITEM = ITEMS.register("mechanism_efficiency",
-                () -> new BlockItem(ModBlocks.MECHANISM_EFFICIENCY.get(), new Item.Properties()));
+        public static final RegistryObject<Item> MECHANISM_SPEED_1_ITEM = ITEMS.register("mechanism_speed_1",
+                () -> new BlockItem(ModBlocks.MECHANISM_SPEED_1.get(), new Item.Properties()));
+        public static final RegistryObject<Item> MECHANISM_SPEED_2_ITEM = ITEMS.register("mechanism_speed_2",
+                () -> new BlockItem(ModBlocks.MECHANISM_SPEED_2.get(), new Item.Properties()));
+        public static final RegistryObject<Item> MECHANISM_SPEED_3_ITEM = ITEMS.register("mechanism_speed_3",
+                () -> new BlockItem(ModBlocks.MECHANISM_SPEED_3.get(), new Item.Properties()));
+        public static final RegistryObject<Item> MECHANISM_NO_PAUSE_ITEM = ITEMS.register("mechanism_no_pause",
+                () -> new BlockItem(ModBlocks.MECHANISM_NO_PAUSE.get(), new Item.Properties()));
         public static final RegistryObject<Item> MULTIBLOCK_CASING_ITEM = ITEMS.register("multiblock_casing",
                 () -> new BlockItem(ModBlocks.MULTIBLOCK_CASING.get(), new Item.Properties()));
         public static final RegistryObject<Item> MULTIBLOCK_CASING_ADVANCED_ITEM = ITEMS.register("multiblock_casing_advanced",

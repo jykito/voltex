@@ -1,6 +1,7 @@
 package com.jykito.industrialcore.event;
 
 import com.jykito.industrialcore.IndustrialCore;
+import com.jykito.industrialcore.block.ModBlocks;
 import com.jykito.industrialcore.item.ModItems;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -38,7 +39,17 @@ public class ItemRemaps {
             // 2026-08: connectors removed, upgrades now go into the hub
             Map.entry("connector_upgrade_t1", ModItems.HUB_UPGRADE_T1),
             Map.entry("connector_upgrade_t2", ModItems.HUB_UPGRADE_T2),
-            Map.entry("connector_upgrade_t3", ModItems.HUB_UPGRADE_T3)
+            Map.entry("connector_upgrade_t3", ModItems.HUB_UPGRADE_T3),
+
+            // 2026-11: the upgrade blocks got tiers; speed is speed I, energy efficiency became "no pause"
+            Map.entry("mechanism_speed",      ModItems.MECHANISM_SPEED_1_ITEM),
+            Map.entry("mechanism_efficiency", ModItems.MECHANISM_NO_PAUSE_ITEM)
+    );
+
+    /** old ID path  ->  new block of this mod: placed blocks go to the new ID (their items are in {@link #REMAP}). */
+    private static final Map<String, RegistryObject<Block>> MOD_BLOCK_REMAP = Map.of(
+            "mechanism_speed",      ModBlocks.MECHANISM_SPEED_1,      // 2026-11, see REMAP
+            "mechanism_efficiency", ModBlocks.MECHANISM_NO_PAUSE
     );
 
     // 2026-09: the nuclear branch was cut (2.1.0). Uranium ore already sits in generated worlds,
@@ -83,6 +94,8 @@ public class ItemRemaps {
         }
         for (var mapping : event.getMappings(ForgeRegistries.Keys.BLOCKS, IndustrialCore.MODID)) {
             String path = mapping.getKey().getPath();
+            RegistryObject<Block> own = MOD_BLOCK_REMAP.get(path);
+            if (own != null) { mapping.remap(own.get()); continue; }
             Supplier<Block> block = BLOCK_REMAP.get(path);
             if (block != null) { mapping.remap(block.get()); continue; }
             if (REMOVED.contains(path)) mapping.ignore();

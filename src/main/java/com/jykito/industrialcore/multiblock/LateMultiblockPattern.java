@@ -19,36 +19,57 @@ import java.util.List;
  * <p>
  * Schema symbols: C casing (any port can stand in its place), G structural glass,
  * M mechanism block (an upgrade block can stand in its place), K core, "." not checked,
- * P socket: a port, or casing as a blank plug. There are no other substitutions: the shape is fixed.
+ * P socket: a port, or casing as a blank plug, U bay slot: an upgrade block, or casing for an empty slot;
+ * p, s, n: a bay slot of one kind (parallel, speed, no pause), that kind of upgrade or casing.
+ * There are no other substitutions: the shape is fixed.
+ * <p>
+ * A machine takes at most one upgrade of each kind ({@link MechanismUpgradeBlock.Kind}), in mechanism cells and bay slots
+ * alike: a second one keeps it from forming ({@link Problem#DUPLICATE_UPGRADE}).
  * <p>
  * Other mods can build their own machines on this pattern (API): {@link #withBlocks} swaps the casing and glass for
  * their own frame blocks, {@link #concealed()} marks a machine that hides its blocks when formed and is drawn by one
  * model from the core. In a concealed machine ports go only into sockets, so the model knows where to draw each one
  * ({@link Result#sockets()}), and the ports in them are hidden too ({@link com.jykito.industrialcore.block.custom.MultiblockPortBlock#CONCEALED}).
  * <p>
+ * {@link #framed}: a concealed machine drawn piece by piece, as the add-on Voltex:Nuclear draws its own. Formed, the core
+ * turns the casing of every C, P and U cell into the machine's frame block, which shows that cell's piece of the model
+ * ({@link com.jykito.industrialcore.block.custom.LateFrameBlock}); the frame block counts as casing in its own cell. Such a
+ * schema is a full grid (every layer and row of the same size), and its cells are numbered by {@link #place}.
+ * <p>
  * {@link #advancedTier()}: a tier two machine, advanced casing and advanced glass instead of the regular ones.
  * {@link #requiresHeat()}: the machine needs at least one heat port.
  */
 public final class LateMultiblockPattern {
 
-    public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET }
+    /**
+     * Schema cells. The ordinal goes to the client GUI, so new values go at the end. {@link #PLAIN} is never in a schema:
+     * it is what a concealed machine reports for a casing cell, where a port does not count.
+     */
+    public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET, BAY, PLAIN, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE }
 
-    /** What is wrong with the structure. The ordinal goes to the client GUI. */
-    public enum Problem { NONE, WRONG_BLOCK, NO_INPUT, NO_OUTPUT, NO_ENERGY, NO_HEAT }
+    /**
+     * What is wrong with the structure. The ordinal goes to the client GUI, so new values go at the end.
+     * {@link #DUPLICATE_UPGRADE}: a second upgrade of one kind ({@link Result#at()} is the second one).
+     */
+    public enum Problem { NONE, WRONG_BLOCK, NO_INPUT, NO_OUTPUT, NO_ENERGY, NO_HEAT, DUPLICATE_UPGRADE }
 
     /** A socket cell in schema order and the port standing in it, or null for a blank plug. */
     public record Socket(BlockPos pos, @org.jetbrains.annotations.Nullable Block port) {}
 
+    /**
+     * The check's outcome. The upgrades: {@code parallelBonus} operations over the base, {@code speedTier} 0 (none) to 3,
+     * {@code noPause} whether the no-pause block stands in the machine.
+     */
     public record Result(Problem problem, Cell expected, BlockPos at,
                          List<BlockPos> inputs, List<BlockPos> outputs, List<BlockPos> energy, List<BlockPos> heat,
-                         int parallelBonus, int speedBlocks, int efficiencyBlocks, List<Socket> sockets) {
+                         int parallelBonus, int speedTier, boolean noPause, List<Socket> sockets) {
         public boolean formed() { return problem == Problem.NONE; }
     }
 
     private final Cell[][][] cells;   // [layer][d][s]
     private final int coreLayer, coreRow, half;
     private boolean advanced, needsHeat, concealed;
-    private @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> casingBlock, glassBlock;
+    private @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> casingBlock, glassBlock, frameBlock;
 
     /**
      * @param coreLayer index of the layer (from the bottom) the core is in
@@ -92,6 +113,46 @@ public final class LateMultiblockPattern {
     public LateMultiblockPattern concealed() { concealed = true; return this; }
     public boolean isConcealed() { return concealed; }
 
+    /**
+     * Concealed and drawn piece by piece: formed, the casing of the C, P and U cells turns into {@code frame}, a
+     * {@link com.jykito.industrialcore.block.custom.LateFrameBlock} whose part is the cell's {@link #place}.
+     */
+    public LateMultiblockPattern framed(java.util.function.Supplier<Block> frame) {
+        for (Cell[][] layer : cells)
+            for (Cell[] row : layer)
+                if (layer.length != cells[0].length || row.length != cells[0][0].length)
+                    throw new IllegalArgumentException("a framed schema is a full grid");
+        this.frameBlock = frame; this.concealed = true; return this;
+    }
+    public boolean isFramed() { return frameBlock != null; }
+    /** The frame block of a framed pattern, else null. */
+    public @org.jetbrains.annotations.Nullable Block frame() { return frameBlock == null ? null : frameBlock.get(); }
+    /** The casing this pattern is built of (the regular, the advanced or an add-on's own). */
+    public Block casingBlock() { return casing(); }
+
+    /** The number of a cell in a framed (full grid) schema: layer by layer, row by row from the face, left to right. */
+    public int place(int h, int d, int s) { return (h * cells[0].length + d) * cells[0][0].length + s; }
+    /** How many places a framed schema has. */
+    public int places() { return cells.length * cells[0].length * cells[0][0].length; }
+    /** {h, d, s} of a place. */
+    public int[] cellOf(int place) {
+        int w = cells[0][0].length, rows = cells[0].length;
+        return new int[]{place / (w * rows), (place / w) % rows, place % w};
+    }
+    /** The schema symbol at a place. */
+    public Cell cellAt(int place) { int[] c = cellOf(place); return cells[c[0]][c[1]][c[2]]; }
+    /** World position of a place. */
+    public BlockPos toWorld(BlockPos core, Direction facing, int place) { int[] c = cellOf(place); return toWorld(core, facing, c[0], c[1], c[2]); }
+    /** Where the core stands for a block at {@code pos} in place {@code place} of a machine facing {@code facing}. */
+    public BlockPos coreOf(BlockPos pos, Direction facing, int place) { return pos.subtract(toWorld(BlockPos.ZERO, facing, place)); }
+
+    /** This pattern's own frame in this very place and facing: a neighbouring machine's frame never counts. */
+    private boolean ownFrame(BlockState st, Direction facing, int place) {
+        return frameBlock != null && st.is(frameBlock.get())
+                && st.getBlock() instanceof com.jykito.industrialcore.block.custom.LateFrameBlock f
+                && f.partOf(st) == place && st.getValue(com.jykito.industrialcore.block.custom.LateFrameBlock.FACING) == facing;
+    }
+
     private Block casing() { return casingBlock != null ? casingBlock.get() : advanced ? ModBlocks.MULTIBLOCK_CASING_ADVANCED.get() : ModBlocks.MULTIBLOCK_CASING.get(); }
     private Block glass()  { return glassBlock != null ? glassBlock.get() : advanced ? ModBlocks.STRUCTURAL_GLASS_ADVANCED.get() : ModBlocks.STRUCTURAL_GLASS.get(); }
 
@@ -103,6 +164,10 @@ public final class LateMultiblockPattern {
             case 'K' -> Cell.CORE;
             case '.' -> Cell.ANY;
             case 'P' -> Cell.SOCKET;
+            case 'U' -> Cell.BAY;
+            case 'p' -> Cell.BAY_PARALLEL;
+            case 's' -> Cell.BAY_SPEED;
+            case 'n' -> Cell.BAY_NO_PAUSE;
             default -> throw new IllegalArgumentException("unknown schema symbol: " + c);
         };
     }
@@ -115,7 +180,9 @@ public final class LateMultiblockPattern {
     public Result validate(Level level, BlockPos core, Direction facing) {
         List<BlockPos> inputs = new ArrayList<>(), outputs = new ArrayList<>(), energy = new ArrayList<>(), heat = new ArrayList<>();
         List<Socket> sockets = new ArrayList<>();
-        int parallelBonus = 0, speedBlocks = 0, efficiencyBlocks = 0;
+        int parallelBonus = 0, speedTier = 0;
+        boolean noPause = false;
+        java.util.EnumSet<MechanismUpgradeBlock.Kind> seen = java.util.EnumSet.noneOf(MechanismUpgradeBlock.Kind.class);
         for (int h = 0; h < cells.length; h++) {
             for (int d = 0; d < cells[h].length; d++) {
                 for (int s = 0; s < cells[h][d].length; s++) {
@@ -125,6 +192,7 @@ public final class LateMultiblockPattern {
                     if (!level.isLoaded(p)) return fail(want, p);
                     BlockState st = level.getBlockState(p);
                     Block b = st.getBlock();
+                    boolean frame = frameBlock != null && ownFrame(st, facing, place(h, d, s));
                     boolean ok = switch (want) {
                         case SOCKET -> {
                             if (b instanceof MultiblockPortBlock port) {
@@ -132,7 +200,7 @@ public final class LateMultiblockPattern {
                                 sockets.add(new Socket(p, b));
                                 yield true;
                             }
-                            if (b != casing()) yield false;
+                            if (b != casing() && !frame) yield false;
                             sockets.add(new Socket(p, null));
                             yield true;
                         }
@@ -146,29 +214,43 @@ public final class LateMultiblockPattern {
                                 }
                                 yield true;
                             }
-                            yield b == casing();
+                            yield b == casing() || frame;
+                        }
+                        case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE -> {
+                            if (b instanceof MechanismUpgradeBlock up) yield slotTakes(want, up.kind());
+                            yield b == casing() || frame;
                         }
                         case GLASS -> b == glass();
-                        case MECHANISM -> {
-                            if (b instanceof MechanismUpgradeBlock up) {
-                                switch (up.kind()) {
-                                    case PARALLEL -> parallelBonus += up.value();
-                                    case SPEED    -> speedBlocks++;
-                                    case EFFICIENCY -> efficiencyBlocks++;
-                                }
-                                yield true;
-                            }
-                            yield b == ModBlocks.MECHANISM_BLOCK.get();
-                        }
+                        case MECHANISM -> b instanceof MechanismUpgradeBlock || b == ModBlocks.MECHANISM_BLOCK.get();
                         default -> true;
                     };
-                    if (!ok) return fail(want, p);
+                    if (!ok) return fail(want == Cell.CASING && concealed ? Cell.PLAIN : want, p);
+                    // an upgrade that stands where it may: one of each kind
+                    if (b instanceof MechanismUpgradeBlock up) {
+                        if (!seen.add(up.kind()))
+                            return new Result(Problem.DUPLICATE_UPGRADE, Cell.ANY, p, List.of(), List.of(), List.of(), List.of(), 0, 0, false, List.of());
+                        switch (up.kind()) {
+                            case PARALLEL -> parallelBonus = up.parallelBonus();
+                            case SPEED -> speedTier = up.tier();
+                            case NO_PAUSE -> noPause = true;
+                        }
+                    }
                 }
             }
         }
         Problem missing = inputs.isEmpty() ? Problem.NO_INPUT : outputs.isEmpty() ? Problem.NO_OUTPUT
                 : energy.isEmpty() ? Problem.NO_ENERGY : needsHeat && heat.isEmpty() ? Problem.NO_HEAT : Problem.NONE;
-        return new Result(missing, Cell.ANY, null, inputs, outputs, energy, heat, parallelBonus, speedBlocks, efficiencyBlocks, sockets);
+        return new Result(missing, Cell.ANY, null, inputs, outputs, energy, heat, parallelBonus, speedTier, noPause, sockets);
+    }
+
+    /** Whether a bay slot takes an upgrade of this kind: a slot of one kind takes only that kind. */
+    private static boolean slotTakes(Cell slot, MechanismUpgradeBlock.Kind kind) {
+        return switch (slot) {
+            case BAY_PARALLEL -> kind == MechanismUpgradeBlock.Kind.PARALLEL;
+            case BAY_SPEED -> kind == MechanismUpgradeBlock.Kind.SPEED;
+            case BAY_NO_PAUSE -> kind == MechanismUpgradeBlock.Kind.NO_PAUSE;
+            default -> true;
+        };
     }
 
     private static void addPort(MultiblockPortBlock port, BlockPos p, List<BlockPos> inputs, List<BlockPos> outputs, List<BlockPos> energy, List<BlockPos> heat) {
@@ -210,7 +292,7 @@ public final class LateMultiblockPattern {
                     if (want == Cell.ANY || want == Cell.CORE) continue;
                     BlockPos p = toWorld(core, facing, h, d, s);
                     if (!level.isLoaded(p)) continue;
-                    if (matches(want, level.getBlockState(p).getBlock())) continue;
+                    if (matches(want, level.getBlockState(p), facing, h, d, s)) continue;
                     Block put = switch (want) {
                         case GLASS -> glass();
                         case MECHANISM -> ModBlocks.MECHANISM_BLOCK.get();
@@ -222,11 +304,17 @@ public final class LateMultiblockPattern {
         }
     }
 
-    /** The same criterion as {@link #validate}: a port is fine instead of casing, an upgrade instead of a mechanism. */
-    private boolean matches(Cell want, Block b) {
+    /**
+     * The same criterion as {@link #validate}: a port is fine instead of casing, an upgrade instead of a mechanism or in a
+     * bay slot, the machine's own frame instead of casing.
+     */
+    private boolean matches(Cell want, BlockState st, Direction facing, int h, int d, int s) {
+        Block b = st.getBlock();
+        boolean frame = frameBlock != null && ownFrame(st, facing, place(h, d, s));
         return switch (want) {
-            case CASING -> (b instanceof MultiblockPortBlock && !concealed) || b == casing();
-            case SOCKET -> b instanceof MultiblockPortBlock || b == casing();
+            case CASING -> (b instanceof MultiblockPortBlock && !concealed) || b == casing() || frame;
+            case SOCKET -> b instanceof MultiblockPortBlock || b == casing() || frame;
+            case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE -> (b instanceof MechanismUpgradeBlock up && slotTakes(want, up.kind())) || b == casing() || frame;
             case GLASS -> b == glass();
             case MECHANISM -> b instanceof MechanismUpgradeBlock || b == ModBlocks.MECHANISM_BLOCK.get();
             default -> true;
@@ -234,6 +322,6 @@ public final class LateMultiblockPattern {
     }
 
     private static Result fail(Cell want, BlockPos p) {
-        return new Result(Problem.WRONG_BLOCK, want, p, List.of(), List.of(), List.of(), List.of(), 0, 0, 0, List.of());
+        return new Result(Problem.WRONG_BLOCK, want, p, List.of(), List.of(), List.of(), List.of(), 0, 0, false, List.of());
     }
 }
