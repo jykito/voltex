@@ -44,7 +44,7 @@
         },
         {
           "type": "text",
-          "text": "The hub window lists all six sides on the left and the settings of the selected one on the right: mode, input or output filter, toggles and the upgrade slot. Right-click a side to cycle its mode."
+          "text": "The hub window lists all six sides on the left and the settings of the selected one on the right: mode, input or output filter and toggles. The upgrade slot there is one for the whole hub. Right-click a side to cycle its mode."
         },
         {
           "type": "items",
@@ -112,7 +112,7 @@
         },
         {
           "type": "text",
-          "text": "They go on a side of a hub. A hub with an upgrade moves things more often and more at a time. There are three tiers, and the third is the fastest."
+          "text": "A hub takes one upgrade, and it speeds up all of its sides at once. A hub with an upgrade moves things more often and more at a time. There are three tiers, and the third is the fastest."
         },
         {
           "type": "items",

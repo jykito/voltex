@@ -13,7 +13,6 @@ import com.jykito.industrialcore.item.custom.LogisticsLinkerItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -108,10 +107,7 @@ public class HubBlock extends BaseEntityBlock {
         if (!state.is(newState.getBlock()) && !level.isClientSide()) {
             if (level.getBlockEntity(pos) instanceof HubBlockEntity be) {
                 be.clearAllLinks(level);
-                for (int i = 0; i < 6; i++) {
-                    ItemStack up = be.upgradeHandler.getStackInSlot(i);
-                    if (!up.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), up);
-                }
+                be.dropUpgrades(level, pos);
             }
         }
         super.onRemove(state, level, pos, newState, moving);
