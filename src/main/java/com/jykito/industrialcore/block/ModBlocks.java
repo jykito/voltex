@@ -143,6 +143,14 @@ public class ModBlocks {
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),
                     com.jykito.industrialcore.multiblock.LateMachines.LIQUEFIER,
                     com.jykito.industrialcore.multiblock.LateRecipe.liquefying()));
+    /**
+     * The formed Industrial Liquefier's casing, drawn as its piece of the machine; as the crusher's frame, but it stands
+     * for the advanced casing (tier two), carries its name and drops it.
+     */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_LIQUEFIER_FRAME = BLOCKS.register("multiblock_liquefier_frame",
+            () -> new com.jykito.industrialcore.block.custom.LiquefierFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final DeferredHolder<Block, Block> MULTIBLOCK_BLAST_FURNACE = BLOCKS.register("multiblock_blast_furnace",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(3.0f),

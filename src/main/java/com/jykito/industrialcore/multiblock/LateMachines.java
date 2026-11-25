@@ -113,17 +113,25 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_CRAFTER_FRAME.get());
 
     /**
-     * Industrial liquefier "Tower and bath" 6x3x6, tier two: advanced casing and glass,
-     * needs a heat port. The core is in the tower front (on the left when looking at the machine), on the right a low bath
-     * with a glass lid. 6 mechanisms. Shape approved from the render, not captured with the wand yet.
+     * Industrial liquefier «Crucible» 6x5x5, tier two: advanced casing, needs a heat port. A wide round crucible of three
+     * layers on a 5x5 plinth, a dark heater collar round its middle, a low domed lid on top with a grilled feed chute,
+     * the core on its front under a narrow grille; a heater column with a crown in the two back cells of the right column
+     * (seen from the front), copper pipes from it into the crucible. Ports go into the seventeen outer plinth cells (P) on
+     * any side (a heat port among them), the buried middle of the plinth is casing; a column of three bay slots on the
+     * right side of the heater column, fixed by kind: parallel on top (p), speed in the middle (s), no pause at the
+     * bottom (n). The four corner cells of the round crucible, the right column in front of the heater column and the top
+     * layer but for the lid and the column's crown are not part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js liquefier): the casing turns into {@code multiblock_liquefier_frame}.
      */
     public static final LateMultiblockPattern LIQUEFIER = new LateMultiblockPattern(1,
-            new String[]{"CCCCCC", "CCCCCC", "CCCCCC"},
-            new String[]{"CGCCKC", "CMMCMC", "CCCCCC"},
-            new String[]{"GGGCGC", "GGGGMG", "GGGCGC"},
-            new String[]{"...CGC", "...CMG", "...CGC"},
-            new String[]{"...CGC", "...CMG", "...CGC"},
-            new String[]{"...CCC", "...CCC", "...CCC"}).advancedTier().requiresHeat();
+            new String[]{".PPPPP", ".PCCCP", ".PCCCP", "PCCCCP", "PPPPPP"},
+            new String[]{"..CKC.", ".CCCCC", ".CCCCC", "nCCCCC", "C.CCC."},
+            new String[]{"..CCC.", ".CCCCC", ".CCCCC", "sCCCCC", "C.CCC."},
+            new String[]{"..CCC.", ".CCCCC", ".CCCCC", "pCCCCC", "C.CCC."},
+            new String[]{"......", "..CCC.", "..CCC.", "C.CCC.", "C....."})
+            .advancedTier().requiresHeat()
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_LIQUEFIER_FRAME.get());
 
     /**
      * Tier 2 blast furnace "Tunnel" 7x5x4: a long furnace, the roof meets at a glass ridge,

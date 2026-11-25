@@ -13,6 +13,7 @@ import com.jykito.industrialcore.multiblock.FluidEnricherPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
+import com.jykito.industrialcore.multiblock.LiquefierPieces;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
 import com.jykito.industrialcore.multiblock.RollingMillPieces;
 import com.jykito.industrialcore.multiblock.WasherPieces;
@@ -53,9 +54,9 @@ import java.util.Map;
  * {@link #machineOf} with FORMED; the other late cores share the block entity type and are skipped.
  * <ul>
  *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
- *   the enricher's level windows, the rolling mill's hot grilles), frame by frame at the mock-up's light tick of 8 a
- *   second while the core is LIT, the stopped frame otherwise. The screen and the status lamps are an animated texture
- *   on the core's own piece instead.</li>
+ *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window),
+ *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
+ *   screen and the status lamps are an animated texture on the core's own piece instead.</li>
  *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
  *   at rest while the core is not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
@@ -98,7 +99,9 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                     ModBlocks.MULTIBLOCK_FLUID_ENRICHER.get(), new Machine(LateMachines.FLUID_ENRICHER,
                             FluidEnricherPieces.SOCKET_PART, FluidEnricherPieces.CARD_PART, live("fluid_enricher"), 5, 4),
                     ModBlocks.MULTIBLOCK_ROLLING_MILL.get(), new Machine(LateMachines.ROLLING_MILL,
-                            RollingMillPieces.SOCKET_PART, RollingMillPieces.CARD_PART, live("rolling_mill"), 4, 4));
+                            RollingMillPieces.SOCKET_PART, RollingMillPieces.CARD_PART, live("rolling_mill"), 4, 4),
+                    ModBlocks.MULTIBLOCK_LIQUEFIER.get(), new Machine(LateMachines.LIQUEFIER,
+                            LiquefierPieces.SOCKET_PART, LiquefierPieces.CARD_PART, live("liquefier"), 5, 4));
         return machines.get(state.getBlock());
     }
 

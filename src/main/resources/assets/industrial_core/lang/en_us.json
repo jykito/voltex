@@ -688,6 +688,7 @@
   "block.industrial_core.multiblock_furnace": "Industrial Furnace",
   "block.industrial_core.multiblock_furnace_frame": "Industrial Furnace Frame",
   "block.industrial_core.multiblock_liquefier": "Industrial Liquefier",
+  "block.industrial_core.multiblock_liquefier_frame": "Industrial Liquefier Frame",
   "block.industrial_core.multiblock_blast_furnace": "Industrial Blast Furnace",
   "block.industrial_core.multiblock_fluid_enricher": "Industrial Fluid Enricher",
   "block.industrial_core.multiblock_fluid_enricher_frame": "Industrial Fluid Enricher Frame",
