@@ -685,6 +685,7 @@
   "block.industrial_core.multiblock_fluid_enricher": "工业流体富集器",
   "block.industrial_core.multiblock_magnet": "工业电磁铁",
   "block.industrial_core.multiblock_crafter": "工业组装机",
+  "block.industrial_core.multiblock_crafter_frame": "工业组装机框架",
   "jei.industrial_core.assembling": "工业组装机",
   "block.industrial_core.multiblock_casing": "多方块外壳",
   "block.industrial_core.multiblock_casing_advanced": "高级多方块外壳",

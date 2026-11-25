@@ -87,13 +87,20 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_WASHER_FRAME.get());
 
     /**
-     * Industrial assembler "Ring" 7x7x3: 16 mechanisms in a ring around a solid centre,
-     * glass along the front at the core and in a ring on the roof. Shape approved from the render, not captured with the wand yet.
+     * Industrial assembler «Sawtooth hall» 7x4x4: a long assembly hall under a sawtooth roof of three teeth, a crowned
+     * end house on its left (seen from the front), the core on the hall's front between the two shutters. Ports go into
+     * the eighteen outer plinth cells (P) on any side, the buried middle of the plinth is casing; a column of three bay
+     * slots on the left end wall of the end house, fixed by kind: parallel on top (p), speed in the middle (s), no pause
+     * at the bottom (n). Every cell of the grid is part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js crafter): the casing turns into {@code multiblock_crafter_frame}.
      */
     public static final LateMultiblockPattern CRAFTER = new LateMultiblockPattern(1,
-            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC"},
-            new String[]{"CGGKGGC", "CMMMMMC", "CMCCCMC", "CMCCCMC", "CMCCCMC", "CMMMMMC", "CCCCCCC"},
-            new String[]{"CCCCCCC", "CGGGGGC", "CGCCCGC", "CGCCCGC", "CGCCCGC", "CGGGGGC", "CCCCCCC"});
+            new String[]{"PPPPPPP", "PCCCCCP", "PCCCCCP", "PPPPPPP"},
+            new String[]{"CCCKCCC", "CCCCCCC", "CCCCCCn", "CCCCCCC"},
+            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCs", "CCCCCCC"},
+            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCp", "CCCCCCC"})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_CRAFTER_FRAME.get());
 
     /**
      * Industrial liquefier "Tower and bath" 6x3x6, tier two: advanced casing and glass,

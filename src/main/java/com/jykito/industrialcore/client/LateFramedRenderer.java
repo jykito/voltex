@@ -8,6 +8,7 @@ import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.CompressorPieces;
+import com.jykito.industrialcore.multiblock.CrafterPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
@@ -49,9 +50,9 @@ import java.util.Map;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
  * {@link #machineOf} with FORMED; the other late cores share the block entity type and are skipped.
  * <ul>
- *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum), frame by frame at the
- *   mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The screen and the status
- *   lamps are an animated texture on the core's own piece instead.</li>
+ *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing),
+ *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
+ *   screen and the status lamps are an animated texture on the core's own piece instead.</li>
  *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
  *   at rest while the core is not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
@@ -88,7 +89,9 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                     ModBlocks.MULTIBLOCK_COMPRESSOR.get(), new Machine(LateMachines.COMPRESSOR,
                             CompressorPieces.SOCKET_PART, CompressorPieces.CARD_PART, live("compressor"), 5, 5),
                     ModBlocks.MULTIBLOCK_WASHER.get(), new Machine(LateMachines.WASHER,
-                            WasherPieces.SOCKET_PART, WasherPieces.CARD_PART, live("washer"), 5, 3));
+                            WasherPieces.SOCKET_PART, WasherPieces.CARD_PART, live("washer"), 5, 3),
+                    ModBlocks.MULTIBLOCK_CRAFTER.get(), new Machine(LateMachines.CRAFTER,
+                            CrafterPieces.SOCKET_PART, CrafterPieces.CARD_PART, live("crafter"), 4, 3));
         return machines.get(state.getBlock());
     }
 

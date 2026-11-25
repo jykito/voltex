@@ -691,6 +691,7 @@
   "block.industrial_core.multiblock_fluid_enricher": "Industrial Fluid Enricher",
   "block.industrial_core.multiblock_magnet": "Industrial Electromagnet",
   "block.industrial_core.multiblock_crafter": "Industrial Assembler",
+  "block.industrial_core.multiblock_crafter_frame": "Industrial Assembler Frame",
   "jei.industrial_core.assembling": "Industrial Assembler",
   "block.industrial_core.multiblock_casing": "Multiblock Casing",
   "block.industrial_core.multiblock_casing_advanced": "Advanced Multiblock Casing",

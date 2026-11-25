@@ -691,6 +691,7 @@
   "block.industrial_core.multiblock_fluid_enricher": "Промышленный обогатитель жидкостей",
   "block.industrial_core.multiblock_magnet": "Промышленный электромагнит",
   "block.industrial_core.multiblock_crafter": "Промышленный сборщик",
+  "block.industrial_core.multiblock_crafter_frame": "Каркас промышленного сборщика",
   "jei.industrial_core.assembling": "Промышленный сборщик",
   "block.industrial_core.multiblock_casing": "Обшивка мультиблока",
   "block.industrial_core.multiblock_casing_advanced": "Продвинутая обшивка мультиблока",
