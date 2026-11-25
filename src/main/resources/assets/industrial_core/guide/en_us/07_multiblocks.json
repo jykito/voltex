@@ -1257,7 +1257,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_compressor",
           "title": "Industrial Compressor",
-          "subtitle": "A big compressor, 3×5×5",
+          "subtitle": "A C-frame press, 3×5×6",
           "tags": [
             {
               "text": "Compressing",
@@ -1267,7 +1267,15 @@
         },
         {
           "type": "text",
-          "text": "Compresses the same things as the regular compressor, just in batches. It is narrow, with the core on the end and a long side window showing a column of mechanism blocks."
+          "text": "Compresses the same things as the regular compressor, just in batches. Put the material into the input port, and after a cycle the output port holds the result for the whole batch at once."
+        },
+        {
+          "type": "text",
+          "text": "The compressor is all casing, shaped like the letter C: 3 wide, 5 deep and six blocks tall. A tall column stands at the back, the upper jaw reaches forward from its top, and the lower jaw lies below. The core sits in the second layer, in the middle of the lower jaw's face. Between the jaws is the open throat where the ram moves: in the fourth layer the two front rows are empty, and in the third row, in both the third and the fourth layer, only the two side cells are casing. Keep the throat clear. Ports go only into the bottom layer, into any of its twelve outer cells. Once the compressor forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the left side, seen from the front, at the back edge of the column, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1287,27 +1295,34 @@
                 "CCC",
                 "CCC",
                 "CCC",
-                "CCC"
+                "IOE"
               ],
               [
                 "CKC",
-                "CMI",
-                "CMO",
-                "CME",
+                "CCC",
+                "CCC",
+                "CCC",
                 "CCC"
               ],
               [
-                "CGC",
-                "GMC",
-                "GMC",
-                "GMC",
+                "CCC",
+                "CCC",
+                "C.C",
+                "CCC",
                 "CCC"
               ],
               [
-                "CGC",
-                "GMC",
-                "GMC",
-                "GMC",
+                "...",
+                "...",
+                "C.C",
+                "CCC",
+                "CCC"
+              ],
+              [
+                "CCC",
+                "CCC",
+                "CCC",
+                "CCC",
                 "CCC"
               ],
               [
@@ -1327,6 +1342,14 @@
             {
               "text": "Late multiblocks",
               "to": "late_overview"
+            },
+            {
+              "text": "Ports",
+              "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }

@@ -42,15 +42,23 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_FURNACE_FRAME.get());
 
     /**
-     * Industrial compressor 3x5x5: a narrow front, 9 mechanisms in a 1x3x3 column at the back,
-     * a long side window on one side. Shape approved from the render, not captured with the wand yet.
+     * Industrial compressor «C-frame» 3x5x6: a tall column at the back, an upper jaw reaching three blocks forward over
+     * an open throat, a lower jaw with the core on its front. Ports go into the twelve outer plinth cells (P) on any
+     * side, the buried middle of the plinth is casing; a column of three bay slots on the left side of the column at its
+     * back edge (seen from the front), fixed by kind: parallel on top (p), speed in the middle (s), no pause at the
+     * bottom (n). The throat is not part of the structure but for the two steel guides at its back corners.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js compressor): the casing turns into
+     * {@code multiblock_compressor_frame}.
      */
     public static final LateMultiblockPattern COMPRESSOR = new LateMultiblockPattern(1,
+            new String[]{"PPP", "PCP", "PCP", "PCP", "PPP"},
+            new String[]{"CKC", "CCC", "CCC", "CCC", "CCn"},
+            new String[]{"CCC", "CCC", "C.C", "CCC", "CCs"},
+            new String[]{"...", "...", "C.C", "CCC", "CCp"},
             new String[]{"CCC", "CCC", "CCC", "CCC", "CCC"},
-            new String[]{"CKC", "CMC", "CMC", "CMC", "CCC"},
-            new String[]{"CGC", "GMC", "GMC", "GMC", "CCC"},
-            new String[]{"CGC", "GMC", "GMC", "GMC", "CCC"},
-            new String[]{"CCC", "CCC", "CCC", "CCC", "CCC"});
+            new String[]{"CCC", "CCC", "CCC", "CCC", "CCC"})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_COMPRESSOR_FRAME.get());
 
     /**
      * Industrial rolling mill 7x4x3: a long low line, 10 mechanisms in two rows,

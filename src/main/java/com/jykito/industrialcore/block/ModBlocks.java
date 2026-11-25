@@ -131,6 +131,11 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.COMPRESSING_TYPE)),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.COMPRESSING_TYPE, true))));
+    /** The formed Industrial Compressor's casing, drawn as its piece of the machine; as the crusher's frame. */
+    public static final RegistryObject<Block> MULTIBLOCK_COMPRESSOR_FRAME = BLOCKS.register("multiblock_compressor_frame",
+            () -> new com.jykito.industrialcore.block.custom.CompressorFrameBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> MULTIBLOCK_LIQUEFIER = BLOCKS.register("multiblock_liquefier",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0f),
