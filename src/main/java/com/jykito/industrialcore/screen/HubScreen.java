@@ -31,7 +31,7 @@ import java.util.Optional;
 
 /**
  * Hub window: all six sides as a list on the left (empty ones grey), the selected one's config on the right: mode, 3x3 filter
- * for input or output, toggles, upgrade slot. Textures hub_item_gui / hub_fluid_gui from tools/gui_gen/build_hub_guis.ps1
+ * for input or output, toggles; the upgrade slot up there is one for the whole hub. Textures hub_item_gui / hub_fluid_gui from tools/gui_gen/build_hub_guis.ps1
  * contain only the static parts; lines, buttons and toggles are drawn here.
  */
 public class HubScreen extends AbstractContainerScreen<HubMenu> {
@@ -236,12 +236,15 @@ public class HubScreen extends AbstractContainerScreen<HubMenu> {
                 return;
             }
         }
+        // the upgrade slot serves the whole hub, so its hint does not need a selected face
+        if (hit(mx, my, leftPos + HubMenu.UP_X, topPos + HubMenu.UP_Y, 16, 16)
+                && menu.getCarried().isEmpty() && menu.be.upgradeHandler.getStackInSlot(0).isEmpty()) {
+            g.renderTooltip(font, tr("upgrade"), mx, my);
+            return;
+        }
         if (menu.selectedFace < 0) return;
         if (hit(mx, my, leftPos + PX, topPos + MODE_Y, MODE_STEP + MODE_W, MODE_H))
             g.renderTooltip(font, tr("shift_both"), mx, my);
-        else if (hoveredSlot == null && hit(mx, my, leftPos + HubMenu.UP_X, topPos + HubMenu.UP_Y, 16, 16)
-                && menu.be.upgradeHandler.getStackInSlot(menu.selectedFace).isEmpty())
-            g.renderTooltip(font, tr("upgrade"), mx, my);
     }
 
     @Override

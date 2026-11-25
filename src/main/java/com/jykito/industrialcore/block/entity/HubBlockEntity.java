@@ -3,13 +3,17 @@ package com.jykito.industrialcore.block.entity;
 import com.jykito.industrialcore.block.custom.logistics.HubFaceMode;
 import com.jykito.industrialcore.item.upgrade.HubUpgradeItem;
 import com.jykito.industrialcore.menu.HubMenu;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +28,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 import java.util.*;
 
@@ -37,13 +42,22 @@ public class HubBlockEntity extends BlockEntity implements MenuProvider {
     /** Links into the logistics network (like the connectors). */
     public final Set<BlockPos> linkedPositions = new HashSet<>();
 
-    /** One upgrade slot per face (slot i = face i). */
-    public final ItemStackHandler upgradeHandler = new ItemStackHandler(6) {
+    /** One upgrade slot for the whole hub: the upgrade in it speeds up every face. */
+    public final ItemStackHandler upgradeHandler = new ItemStackHandler(1) {
         @Override public boolean isItemValid(int slot, ItemStack stack) {
             return stack.getItem() instanceof HubUpgradeItem;
         }
+        @Override public int getSlotLimit(int slot) { return 1; }
         @Override protected void onContentsChanged(int slot) { setChanged(); }
     };
+
+    /**
+     * Upgrades from saves with one slot per face that did not go into the shared slot. They are dropped next to the hub
+     * on the first server tick (the level is not there yet in load) and saved until then, so an unload loses nothing.
+     */
+    private final List<ItemStack> pendingDrops = new ArrayList<>();
+    private static final String TAG_UPGRADES = "upgrades", TAG_PENDING = "upgradesPending";
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     public static final int FILTER_SLOTS = 9; // per face (3x3)
     /** Ghost INPUT filter (what the hub puts in): index = face*9 + slot. */
@@ -137,17 +151,96 @@ public class HubBlockEntity extends BlockEntity implements MenuProvider {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
+    // ---- upgrade ----
+
+    /** The upgrade in the shared slot, null without one. */
+    @Nullable
+    private HubUpgradeItem upgrade() {
+        return upgradeHandler.getStackInSlot(0).getItem() instanceof HubUpgradeItem u ? u : null;
+    }
+
+    /** Leftover upgrades from an old save go next to the hub: into the first free neighbour, else onto the hub itself. */
+    private void dropPending(Level level, BlockPos pos) {
+        BlockPos at = pos;
+        for (Direction d : new Direction[]{Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN})
+            if (level.getBlockState(pos.relative(d)).isAir()) { at = pos.relative(d); break; }
+        for (ItemStack s : pendingDrops) Containers.dropItemStack(level, at.getX(), at.getY(), at.getZ(), s);
+        pendingDrops.clear();
+        setChanged();
+    }
+
+    /** Breaking the hub: the shared upgrade and any not yet dropped leftovers from an old save. */
+    public void dropUpgrades(Level level, BlockPos pos) {
+        ItemStack up = upgradeHandler.getStackInSlot(0);
+        if (!up.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), up.copy());
+        upgradeHandler.setStackInSlot(0, ItemStack.EMPTY);
+        for (ItemStack s : pendingDrops) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), s);
+        pendingDrops.clear();
+    }
+
+    private static boolean stronger(HubUpgradeItem a, HubUpgradeItem b) {
+        if (a.getInterval() != b.getInterval()) return a.getInterval() < b.getInterval();
+        return a.getMaxItems() > b.getMaxItems();
+    }
+
+    private void readUpgrades(CompoundTag tag) {
+        pendingDrops.clear();
+        ListTag pending = tag.getList(TAG_PENDING, Tag.TAG_COMPOUND);
+        for (int i = 0; i < pending.size(); i++) {
+            ItemStack s = ItemStack.of(pending.getCompound(i));
+            if (!s.isEmpty()) pendingDrops.add(s);
+        }
+        if (!tag.contains(TAG_UPGRADES)) return;
+        CompoundTag up = tag.getCompound(TAG_UPGRADES);
+        // deserializeNBT resizes the handler to the saved "Size": only the one-slot layout goes in directly
+        if (up.getInt("Size") == 1) upgradeHandler.deserializeNBT(up);
+        else migrateFaceUpgrades(up);
+    }
+
+    /**
+     * Old saves kept one upgrade per face (a handler of 6). The strongest one (shortest interval) takes the shared slot,
+     * the rest waits in pendingDrops for the first server tick.
+     */
+    private void migrateFaceUpgrades(CompoundTag up) {
+        ItemStackHandler old = new ItemStackHandler(6);
+        old.deserializeNBT(up); // takes the saved size, whatever it is
+        int best = -1;
+        for (int i = 0; i < old.getSlots(); i++)
+            if (old.getStackInSlot(i).getItem() instanceof HubUpgradeItem u
+                    && (best < 0 || stronger(u, (HubUpgradeItem) old.getStackInSlot(best).getItem()))) best = i;
+        ItemStack keep = ItemStack.EMPTY;
+        for (int i = 0; i < old.getSlots(); i++) {
+            ItemStack s = old.getStackInSlot(i).copy();
+            if (s.isEmpty()) continue;
+            if (i == best) keep = s.split(1);
+            if (!s.isEmpty()) pendingDrops.add(s);
+        }
+        upgradeHandler.setStackInSlot(0, keep);
+        if (!pendingDrops.isEmpty())
+            LOGGER.info("Hub at {}: kept one upgrade for the whole hub, {} more from the old per-face slots will drop next to it",
+                    worldPosition.toShortString(), pendingDrops.size());
+    }
+
+    private void writeUpgrades(CompoundTag tag) {
+        tag.put(TAG_UPGRADES, upgradeHandler.serializeNBT());
+        if (pendingDrops.isEmpty()) return;
+        ListTag pending = new ListTag();
+        for (ItemStack s : pendingDrops) pending.add(s.save(new CompoundTag()));
+        tag.put(TAG_PENDING, pending);
+    }
+
     // ---- transfer (stage 1: items only, no filter/limit) ----
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, HubBlockEntity be) {
+        if (!be.pendingDrops.isEmpty()) be.dropPending(level, pos);
         if (be.fluid) { fluidTick(level, pos, be); return; }
+        // the shared upgrade sets the pace of every face; each face still counts its own ticks
+        HubUpgradeItem u = be.upgrade();
+        int interval = u != null ? u.getInterval() : INTERVAL;
+        int maxTransfer = u != null ? u.getMaxItems() : MAX_TRANSFER;
         for (Direction dir : Direction.values()) {
             int fi = dir.get3DDataValue();
             if (!be.faceModes[fi].hasOutput()) continue;
-
-            ItemStack up = be.upgradeHandler.getStackInSlot(fi);
-            int interval = INTERVAL, maxTransfer = MAX_TRANSFER;
-            if (up.getItem() instanceof HubUpgradeItem u) { interval = u.getInterval(); maxTransfer = u.getMaxItems(); }
 
             if (++be.tickCounter[fi] < interval) continue;
             be.tickCounter[fi] = 0;
@@ -339,13 +432,12 @@ public class HubBlockEntity extends BlockEntity implements MenuProvider {
     private interface FluidSink { int fill(FluidStack fluid, boolean sim); }
 
     private static void fluidTick(Level level, BlockPos pos, HubBlockEntity be) {
+        HubUpgradeItem u = be.upgrade();
+        int interval = u != null ? u.getInterval() : INTERVAL;
+        int maxMb = u != null ? u.getMaxMb() : MAX_MB;
         for (Direction dir : Direction.values()) {
             int fi = dir.get3DDataValue();
             if (!be.faceModes[fi].hasOutput()) continue;
-
-            ItemStack up = be.upgradeHandler.getStackInSlot(fi);
-            int interval = INTERVAL, maxMb = MAX_MB;
-            if (up.getItem() instanceof HubUpgradeItem u) { interval = u.getInterval(); maxMb = u.getMaxMb(); }
 
             if (++be.tickCounter[fi] < interval) continue;
             be.tickCounter[fi] = 0;
@@ -492,7 +584,7 @@ public class HubBlockEntity extends BlockEntity implements MenuProvider {
         byte[] modes = new byte[6];
         for (int i = 0; i < 6; i++) modes[i] = (byte) faceModes[i].ordinal();
         tag.putByteArray("modes", modes);
-        tag.put("upgrades", upgradeHandler.serializeNBT());
+        writeUpgrades(tag);
         tag.put("filter", filterHandler.serializeNBT());
         tag.put("filterOut", filterOutHandler.serializeNBT());
         tag.put("ffIn", writeFluidFilters(fluidFilterIn));
@@ -512,7 +604,7 @@ public class HubBlockEntity extends BlockEntity implements MenuProvider {
         if (modes.length == 6)
             for (int i = 0; i < 6; i++) faceModes[i] = HubFaceMode.values()[modes[i]];
         else Arrays.fill(faceModes, HubFaceMode.OFF);
-        if (tag.contains("upgrades")) upgradeHandler.deserializeNBT(tag.getCompound("upgrades"));
+        readUpgrades(tag);
         if (tag.contains("filter")) filterHandler.deserializeNBT(tag.getCompound("filter"));
         if (tag.contains("filterOut")) filterOutHandler.deserializeNBT(tag.getCompound("filterOut"));
         else migrateOutputFilter(); // old save: the OUTPUT face filter lived in filterHandler

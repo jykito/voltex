@@ -543,7 +543,7 @@
   "gui.industrial_core.hub.faces_count": "faces: %s of 6",
   "gui.industrial_core.hub.empty": "empty",
   "gui.industrial_core.hub.shift_both": "Shift-click: in and out together",
-  "gui.industrial_core.hub.upgrade": "Upgrade for this face",
+  "gui.industrial_core.hub.upgrade": "Upgrade for the whole hub",
   "screen.industrial_core.node.hubs": "Hubs: %s",
   "screen.industrial_core.node.faces": "Faces: %s",
   "block.industrial_core.solar_panel_t1": "Silicon Solar Panel",

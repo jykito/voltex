@@ -543,7 +543,7 @@
   "gui.industrial_core.hub.faces_count": "грани: %s из 6",
   "gui.industrial_core.hub.empty": "пусто",
   "gui.industrial_core.hub.shift_both": "Shift + клик: ввод и вывод вместе",
-  "gui.industrial_core.hub.upgrade": "Улучшение этой грани",
+  "gui.industrial_core.hub.upgrade": "Улучшение на весь хаб",
   "screen.industrial_core.node.hubs": "Хабы: %s",
   "screen.industrial_core.node.faces": "Граней: %s",
   "block.industrial_core.solar_panel_t1": "Кремниевая солнечная панель",

@@ -1,10 +1,12 @@
 package com.jykito.industrialcore.menu;
 
 import com.jykito.industrialcore.block.entity.HubBlockEntity;
+import com.jykito.industrialcore.item.upgrade.HubUpgradeItem;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.SlotItemHandler;
@@ -35,19 +37,12 @@ public class HubMenu extends MachineMenu {
     }
 
     private void layout(Inventory inv) {
-        if (be != null) {
-            for (int f = 0; f < 6; f++) {
-                final int face = f;
-                addSlot(new SlotItemHandler(be.upgradeHandler, face, UP_X, UP_Y) {
-                    @Override public boolean isActive() { return selectedFace == face; }
-                    @Override public int getMaxStackSize() { return 1; }
-                });
-            }
-        }
+        // one upgrade slot for the whole hub (menu slot 0), shown whichever face is selected, even with none
+        if (be != null) addSlot(new SlotItemHandler(be.upgradeHandler, 0, UP_X, UP_Y));
         addPlayerInventory(inv, INV_X, INV_Y);
     }
 
-    /** 0..5 cycle; 100+face*3+m set an exclusive mode; 200+face select (206 close);
+    /** 0..5 cycle; 100+face*3+m set an exclusive mode; 200+face select (206 close), the view only;
      *  300+face*3+t toggle; 400+face*2+which shift-toggle input/output. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
@@ -65,7 +60,25 @@ public class HubMenu extends MachineMenu {
         return false;
     }
 
-    @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
+    /** Shift-click: an upgrade from the inventory into the hub slot, and from the hub slot back into the inventory. */
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        if (be == null || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack copy = stack.copy();
+        if (index == 0) {
+            if (!moveItemStackTo(stack, 1, slots.size(), true)) return ItemStack.EMPTY;
+        } else {
+            if (!(stack.getItem() instanceof HubUpgradeItem) || !moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
+        else slot.setChanged();
+        if (stack.getCount() == copy.getCount()) return ItemStack.EMPTY;
+        slot.onTake(player, stack);
+        return copy;
+    }
 
     @Override
     public boolean stillValid(Player player) {

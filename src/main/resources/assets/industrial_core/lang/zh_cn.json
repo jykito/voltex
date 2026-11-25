@@ -543,7 +543,7 @@
   "gui.industrial_core.hub.faces_count": "面：%s / 6",
   "gui.industrial_core.hub.empty": "空",
   "gui.industrial_core.hub.shift_both": "Shift 点击：进出同时切换",
-  "gui.industrial_core.hub.upgrade": "该面的升级",
+  "gui.industrial_core.hub.upgrade": "整个枢纽的升级",
   "screen.industrial_core.node.hubs": "枢纽：%s",
   "screen.industrial_core.node.faces": "面数：%s",
   "block.industrial_core.solar_panel_t1": "硅太阳能板",
