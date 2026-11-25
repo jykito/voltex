@@ -159,6 +159,14 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.blasting()),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.blasting(true))));
+    /**
+     * The formed Industrial Blast Furnace's casing, drawn as its piece of the machine; as the crusher's frame, but it
+     * stands for the advanced casing (tier two), carries its name and drops it.
+     */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_BLAST_FURNACE_FRAME = BLOCKS.register("multiblock_blast_furnace_frame",
+            () -> new com.jykito.industrialcore.block.custom.BlastFurnaceFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     /** Rolling mill: the player picks the mode; in a modpack rolling and drawing may end up with recipes from the same input. */
     public static final DeferredHolder<Block, Block> MULTIBLOCK_ROLLING_MILL = BLOCKS.register("multiblock_rolling_mill",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
@@ -219,6 +227,14 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.accelerating()),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.accelerating(true))));
+    /**
+     * The formed Industrial Electromagnet's (the late magnet's) casing, drawn as its piece of the machine; as the
+     * crusher's frame, but it stands for the advanced casing (tier two), carries its name and drops it.
+     */
+    public static final DeferredHolder<Block, Block> MULTIBLOCK_MAGNET_FRAME = BLOCKS.register("multiblock_magnet_frame",
+            () -> new com.jykito.industrialcore.block.custom.MagnetFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     // Late multiblock ports: all exchange between the structure and the world goes through them
     public static final DeferredHolder<Block, Block> MULTIBLOCK_INPUT_PORT = BLOCKS.register("multiblock_input_port",
             () -> new com.jykito.industrialcore.block.custom.MultiblockPortBlock(

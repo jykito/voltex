@@ -134,15 +134,28 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_LIQUEFIER_FRAME.get());
 
     /**
-     * Tier 2 blast furnace "Tunnel" 7x5x4: a long furnace, the roof meets at a glass ridge,
-     * the core in the front between two glass blocks. 20 mechanisms, advanced casing and glass, needs a heat port.
-     * Shape chosen by the author 2026-10-06 from the render (variant G), not captured with the wand.
+     * Industrial blast furnace «Shaft» 5x5x6, tier two: advanced casing, needs a heat port. A tall round shaft of five
+     * layers in the middle of a 5x5 plinth, four down pipes at its corners and a dark ring round its second layer, a
+     * wide round collar with a ring of round lamps round its fifth layer, a grilled cap with the glow of the charge on
+     * top; the core at the foot of the shaft's front, a covered taphole on the plinth in front of it, so the plinth's
+     * front row stands one block before the core. Ports go into the sixteen outer plinth cells (P) on any side (a heat
+     * port among them), the buried middle of the plinth is casing; a column of three bay slots on the flat left side of
+     * the shaft (seen from the front), fixed by kind: parallel on top (p), speed in the middle (s), no pause at the
+     * bottom (n). Round the shaft the ring of cells over the plinth is not part of the structure, but in the collar's
+     * layer, where only the four corners of the round collar are left out.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js blast_furnace): the casing turns into
+     * {@code multiblock_blast_furnace_frame}.
      */
     public static final LateMultiblockPattern BLAST_FURNACE = new LateMultiblockPattern(1,
-            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC"},
-            new String[]{"CGGKGGC", "CMMMMMC", "CMMMMMC", "CMMMMMC", "CCCCCCC"},
-            new String[]{".......", "CCCCCCC", "CMMMMMC", "CCCCCCC", "......."},
-            new String[]{".......", ".......", "CGGGGGC", ".......", "......."}).advancedTier().requiresHeat();
+            new String[]{"PPPPP", "PCCCP", "PCCCP", "PCCCP", "PPPPP"},
+            new String[]{".....", ".CKC.", ".CCn.", ".CCC.", "....."},
+            new String[]{".....", ".CCC.", ".CCs.", ".CCC.", "....."},
+            new String[]{".....", ".CCC.", ".CCp.", ".CCC.", "....."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".....", ".CCC.", ".CCC.", ".CCC.", "....."})
+            .advancedTier().requiresHeat()
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_BLAST_FURNACE_FRAME.get());
 
     /**
      * Industrial fluid enricher «Two tanks and a mixer» 9x3x5: two round tanks at the ends, four blocks high, a low
@@ -164,19 +177,28 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_FLUID_ENRICHER_FRAME.get());
 
     /**
-     * Late magnet 7x9x7, tier two: a slab with cut corners, on it a plinth with the core and four posts
-     * at the corners, a thin trunk with glass and a spine of mechanisms, a crosspiece, a 3x3 head of mechanisms under a glass
-     * dome, a crown of teeth. The slab sticks out two blocks in front of the core. 13 mechanisms.
-     * The shape is the author's build captured with the wand (2026-10-04), with posts from variant V3.
+     * Late magnet «Coil» 7x7x9, tier two: advanced casing. A 7x7 slab with its four corners cut; on it a 3x3 base of three
+     * layers with the core at the foot of its front, so the slab stands two blocks before the core, and field grilles on
+     * its front and right side; a copper coil post two layers high with a beacon on each corner of the ring round the
+     * base; a cross trunk two layers high with slot lamps up its arms; a wide round head of two layers with a plasma band
+     * running round its rim and round lamps on top and underneath; a spike with a beacon in the middle of the top layer.
+     * Ports go into the twenty outer slab cells (P) on any side, the buried middle of the slab is casing; a column of
+     * three bay slots on the left side of the base (seen from the front), fixed by kind: parallel on top (p), speed in the
+     * middle (s), no pause at the bottom (n). Over the slab only the base, the posts, the trunk, the head (its 5x5 without
+     * the corners) and the spike are part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js magnet): the casing turns into {@code multiblock_magnet_frame}.
      */
     public static final LateMultiblockPattern MAGNET = new LateMultiblockPattern(1,
-            new String[]{".CCCCC.", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", ".CCCCC."},
-            new String[]{".......", ".C...C.", "..CKC..", "..CCC..", "..CCC..", ".C...C.", "......."},
-            new String[]{".......", ".G...G.", "...G...", "..GMG..", "...G...", ".G...G.", "......."},
-            new String[]{".......", ".C...C.", "...G...", "..GMG..", "...G...", ".C...C.", "......."},
-            new String[]{".......", ".......", "...C...", "..CMC..", "...C...", ".......", "......."},
-            new String[]{".......", "...C...", "...C...", ".CCMCC.", "...C...", "...C...", "......."},
-            new String[]{".......", "..CCC..", ".CMMMC.", ".CMMMC.", ".CMMMC.", "..CCC..", "......."},
-            new String[]{".......", "..C.C..", ".CGGGC.", "..GGG..", ".CGGGC.", "..C.C..", "......."},
-            new String[]{".......", "..C.C..", ".C...C.", ".......", ".C...C.", "..C.C..", "......."}).advancedTier();
+            new String[]{".PPPPP.", "PCCCCCP", "PCCCCCP", "PCCCCCP", "PCCCCCP", "PCCCCCP", ".PPPPP."},
+            new String[]{".......", ".C...C.", "..CKC..", "..CCn..", "..CCC..", ".C...C.", "......."},
+            new String[]{".......", ".C...C.", "..CCC..", "..CCs..", "..CCC..", ".C...C.", "......."},
+            new String[]{".......", ".......", "..CCC..", "..CCp..", "..CCC..", ".......", "......."},
+            new String[]{".......", ".......", "...C...", "..CCC..", "...C...", ".......", "......."},
+            new String[]{".......", ".......", "...C...", "..CCC..", "...C...", ".......", "......."},
+            new String[]{".......", "..CCC..", ".CCCCC.", ".CCCCC.", ".CCCCC.", "..CCC..", "......."},
+            new String[]{".......", "..CCC..", ".CCCCC.", ".CCCCC.", ".CCCCC.", "..CCC..", "......."},
+            new String[]{".......", ".......", ".......", "...C...", ".......", ".......", "......."})
+            .advancedTier()
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_MAGNET_FRAME.get());
 }
