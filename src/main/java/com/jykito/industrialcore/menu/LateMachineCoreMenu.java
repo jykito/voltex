@@ -13,6 +13,9 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.fluids.FluidStack;
 
 /** Late multiblock core: status and the player inventory; the ore washer also has a processor strain slot in the display. */
 public class LateMachineCoreMenu extends MachineMenu {
@@ -79,11 +82,22 @@ public class LateMachineCoreMenu extends MachineMenu {
         return id == 0 && blockEntity.cycleMode();
     }
 
+    /** Whether the current product is a fluid (a recipe with only a fluid result): then the id is a fluid's. */
+    private boolean fluidProduct() { return data.get(32) == 1; }
+
     public ItemStack product() {
         int id = unpack(data.get(19), data.get(20));
-        if (id < 0) return ItemStack.EMPTY;
+        if (id < 0 || fluidProduct()) return ItemStack.EMPTY;
         Item item = BuiltInRegistries.ITEM.byId(id);
         return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    /** The current product when it is a fluid, a bucket's worth for drawing and the tooltip; empty otherwise. */
+    public FluidStack productFluid() {
+        int id = unpack(data.get(19), data.get(20));
+        if (id < 0 || !fluidProduct()) return FluidStack.EMPTY;
+        Fluid fluid = BuiltInRegistries.FLUID.byId(id);
+        return fluid == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(fluid, 1000);
     }
 
     public int scaledEnergy(int px)   { return scale(energy(), energyCap(), px); }

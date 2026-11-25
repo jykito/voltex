@@ -58,7 +58,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     public static final int BASE_PARALLEL = 64;
     private static final int CHECK_INTERVAL = 20, IDLE_INTERVAL = 10;
     /** Number of ContainerData slots; the menu on the client creates the same number. */
-    public static final int DATA_COUNT = 32;
+    public static final int DATA_COUNT = 33;
 
     private LateMultiblockPattern.Result structure;
     private int checkTimer, idleTimer;
@@ -82,7 +82,11 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         @Override public int get(int i) {
             LateMultiblockPattern.Result r = structure;
             BlockPos at = r != null && r.at() != null ? r.at().subtract(worldPosition) : BlockPos.ZERO;
-            int outId = job == null || job.result().isEmpty() ? -1 : BuiltInRegistries.ITEM.getId(job.result().getItem());
+            // the product shown in the window: the item result, else the fluid result (slot 32 tells which registry the id is in)
+            boolean fluidOut = job != null && job.result().isEmpty() && !job.fluidResult().isEmpty();
+            int outId = job == null ? -1
+                    : !job.result().isEmpty() ? BuiltInRegistries.ITEM.getId(job.result().getItem())
+                    : fluidOut ? BuiltInRegistries.FLUID.getId(job.fluidResult().getFluid()) : -1;
             return switch (i) {
                 case 0 -> r != null && r.formed() ? 1 : 0;
                 case 1 -> r == null ? 0 : r.problem().ordinal();
@@ -117,6 +121,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
                 case 30 -> noPause() ? 1 : 0;
                 // a step of the batch costs more than the energy ports can hold: it is paid over several ticks (GUI hint)
                 case 31 -> job != null && energyPerTick > energyCap ? 1 : 0;
+                case 32 -> fluidOut ? 1 : 0;
                 default -> 0;
             };
         }
