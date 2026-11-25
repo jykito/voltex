@@ -7,6 +7,7 @@ import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
+import com.jykito.industrialcore.multiblock.CompressorPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
@@ -50,6 +51,8 @@ import java.util.Map;
  *   <li>The moving light (grille glow, light strips, lamps), frame by frame at the mock-up's light tick of 8 a second
  *   while the core is LIT, the stopped frame otherwise. The screen and the status lamps are an animated texture on the
  *   core's own piece instead.</li>
+ *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
+ *   at rest while the core is not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
  *   sides. Where a hidden upgrade stands in a bay cell: the bay piece without its floor and tier lamps, the upgrade's
  *   card (its kind's sign) and, under a parallel or speed card, the three lamps lit by its tier (I the middle one, II the
@@ -80,7 +83,9 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                     ModBlocks.MULTIBLOCK_MACERATOR.get(), new Machine(LateMachines.MACERATOR,
                             MaceratorPieces.SOCKET_PART, MaceratorPieces.CARD_PART, live("macerator"), 3, 4),
                     ModBlocks.MULTIBLOCK_FURNACE.get(), new Machine(LateMachines.FURNACE,
-                            FurnacePieces.SOCKET_PART, FurnacePieces.CARD_PART, live("furnace"), 3, 5));
+                            FurnacePieces.SOCKET_PART, FurnacePieces.CARD_PART, live("furnace"), 3, 5),
+                    ModBlocks.MULTIBLOCK_COMPRESSOR.get(), new Machine(LateMachines.COMPRESSOR,
+                            CompressorPieces.SOCKET_PART, CompressorPieces.CARD_PART, live("compressor"), 5, 5));
         return machines.get(state.getBlock());
     }
 
@@ -142,6 +147,14 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
             if (!g.frames().isEmpty()) {
                 int f = lit ? Math.floorMod(tick, g.period()) : g.period();
                 int[] fr = g.frames().get(Math.min(f, g.frames().size() - 1));
+                if (g.steps().length > 0) {
+                    // a moving part: only the quads of where it stands in this frame
+                    for (int i : g.sets().get(g.steps()[Math.min(f, g.steps().length - 1)])) {
+                        FramedLive.Quad q = g.quads().get(i);
+                        draw(vc, pose, sprite, live, q, fr, level, facing, light(level, pos, lights, q.cell()));
+                    }
+                    continue;
+                }
                 for (FramedLive.Quad q : g.quads()) draw(vc, pose, sprite, live, q, fr, level, facing, light(level, pos, lights, q.cell()));
                 continue;
             }

@@ -539,7 +539,7 @@
         },
         {
           "type": "tip",
-          "text": "Every machine has its own strict shape. Only two swaps are allowed: a **port** in place of any casing, and an **upgrade block** in place of a mechanism block."
+          "text": "Every machine has its own strict shape. Only two swaps are allowed: a **port** in place of casing, and an **upgrade block** in place of a mechanism block or in a bay slot. The machine's entry says where exactly."
         },
         {
           "type": "text",
@@ -778,54 +778,66 @@
           "type": "card",
           "icon": "industrial_core:mechanism_parallel_3",
           "title": "Upgrade Blocks",
-          "subtitle": "Go in place of a mechanism block",
+          "subtitle": "In place of a mechanism block or in a bay slot",
           "tags": [
             {
               "text": "Parallel",
-              "color": "#C86BF0"
+              "color": "#62DCF6"
             },
             {
               "text": "Speed",
-              "color": "#FF8A4A"
+              "color": "#FFB74A"
             },
             {
-              "text": "Efficiency",
-              "color": "#5CF4FF"
+              "text": "No Pause",
+              "color": "#68E270"
             }
           ]
         },
         {
           "type": "text",
-          "text": "Big machines have no upgrade slots. Instead, any **mechanism block** inside can be swapped for an upgrade block. The machine notices the swap by itself, nothing to press."
+          "text": "Big machines have no upgrade slots. Instead, a **mechanism block** inside can be swapped for an upgrade block, and a machine with a bay takes each upgrade in the **bay slot** of its kind. The machine notices the swap by itself, nothing to press."
+        },
+        {
+          "type": "text",
+          "text": "A machine takes at most one block of each kind. A second one of the same kind keeps it from forming, and the core shows where it is."
         },
         {
           "type": "stats",
           "rows": [
             {
               "key": "Parallel I",
-              "value": "16 more items per cycle"
+              "value": "up to 128 items per cycle"
             },
             {
               "key": "Parallel II",
-              "value": "32 more"
+              "value": "up to 192"
             },
             {
               "key": "Parallel III",
-              "value": "64 more"
+              "value": "up to 256"
             },
             {
-              "key": "Speed",
-              "value": "cycle 15% shorter, 15% more energy"
+              "key": "Speed I",
+              "value": "a batch in half the time, 10% more energy"
             },
             {
-              "key": "Efficiency",
-              "value": "10% less energy"
+              "key": "Speed II",
+              "value": "in a fifth of the time, 25% more energy"
+            },
+            {
+              "key": "Speed III",
+              "value": "in a single tick, 50% more energy"
+            },
+            {
+              "key": "No Pause",
+              "value": "the next batch at once, no half-second pause"
             }
           ]
         },
         {
           "type": "tip",
-          "text": "Speed and efficiency work well together. Two speed and three efficiency blocks give a 30% shorter cycle at the same energy use."
+          "text": "The energy of a batch is spent tick by tick. If the energy ports cannot hold a single step of the batch, the core says so and the batch runs slower. Upgrade an energy port or add another one."
         },
         {
           "type": "itemlist",
@@ -843,11 +855,19 @@
               "count": 1
             },
             {
-              "id": "industrial_core:mechanism_speed",
+              "id": "industrial_core:mechanism_speed_1",
               "count": 1
             },
             {
-              "id": "industrial_core:mechanism_efficiency",
+              "id": "industrial_core:mechanism_speed_2",
+              "count": 1
+            },
+            {
+              "id": "industrial_core:mechanism_speed_3",
+              "count": 1
+            },
+            {
+              "id": "industrial_core:mechanism_no_pause",
               "count": 1
             },
             {
@@ -970,7 +990,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_macerator",
           "title": "Industrial Crusher",
-          "subtitle": "A big crusher, 5×5×4",
+          "subtitle": "A crushing tower, 3×3×5",
           "tags": [
             {
               "text": "Crushing",
@@ -984,7 +1004,11 @@
         },
         {
           "type": "text",
-          "text": "The core sits in a glass band, there is a funnel ring on the roof, and nine mechanism blocks form a square inside."
+          "text": "It is a 3×3 tower five blocks tall, all casing. The core sits in the second layer, in the middle of the face. Ports go only into the bottom layer, into any of its eight outer cells. Once the tower forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "In the middle of the left wall, seen from the front, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1000,32 +1024,29 @@
             },
             "layers": [
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCC",
+                "CCC",
+                "IOE"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "GMMMG",
-                "CMMMO",
-                "CCCCE"
+                "CKC",
+                "CCC",
+                "CCC"
               ],
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCC",
+                "CCC",
+                "CCC"
               ],
               [
-                ".....",
-                ".CCC.",
-                ".C.C.",
-                ".CCC.",
-                "....."
+                "CCC",
+                "CCC",
+                "CCC"
+              ],
+              [
+                "CCC",
+                "CCC",
+                "CCC"
               ]
             ]
           }
@@ -1041,6 +1062,10 @@
             {
               "text": "Ports",
               "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }
@@ -1138,7 +1163,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_furnace",
           "title": "Industrial Furnace",
-          "subtitle": "A big electric furnace, 5×3×5",
+          "subtitle": "A two-chamber furnace, 7×3×6",
           "tags": [
             {
               "text": "Smelting",
@@ -1152,7 +1177,11 @@
         },
         {
           "type": "text",
-          "text": "It is a tall tower with a 3×3 window on the front. The core sits in the bottom row of the window, and behind the glass you can see a column of nine mechanism blocks."
+          "text": "The furnace is all casing: 7×3 at the base and six blocks tall. Two round chambers stand either side of a narrow middle block. The core sits in the second layer, in the middle of the face, at the foot of the middle block. The top layer is only the middle block's crown, three blocks down the centre; nothing goes above the chambers. Ports go only into the bottom layer, into any of its sixteen outer cells. Once the furnace forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the left end, seen from the front, in the middle of the chamber's flat side, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1168,29 +1197,34 @@
             },
             "layers": [
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "IOECCCC"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "CCCCO"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CGGGC",
-                "CMMME",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CGGGC",
-                "CMMMC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
+              ],
+              [
+                "...C...",
+                "...C...",
+                "...C..."
               ]
             ]
           }
@@ -1202,6 +1236,14 @@
             {
               "text": "Late multiblocks",
               "to": "late_overview"
+            },
+            {
+              "text": "Ports",
+              "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }

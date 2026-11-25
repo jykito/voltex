@@ -539,7 +539,7 @@
         },
         {
           "type": "tip",
-          "text": "每台机器都有自己严格的形状。只允许两种替换：用 **端口** 顶替任意外壳，用 **升级块** 顶替机构块。"
+          "text": "每台机器都有自己严格的形状。只允许两种替换：用 **端口** 顶替外壳，用 **升级块** 顶替机构块或放进升级槽。具体放在哪，看机器自己的条目。"
         },
         {
           "type": "text",
@@ -778,54 +778,66 @@
           "type": "card",
           "icon": "industrial_core:mechanism_parallel_3",
           "title": "升级块",
-          "subtitle": "可以顶替机构块",
+          "subtitle": "顶替机构块或放进升级槽",
           "tags": [
             {
               "text": "并行",
-              "color": "#C86BF0"
+              "color": "#62DCF6"
             },
             {
               "text": "速度",
-              "color": "#FF8A4A"
+              "color": "#FFB74A"
             },
             {
-              "text": "能效",
-              "color": "#5CF4FF"
+              "text": "无停顿",
+              "color": "#68E270"
             }
           ]
         },
         {
           "type": "text",
-          "text": "大机器没有升级槽。里面的任意 **机构块** 都能换成升级块。机器自己会发现这次替换，不用按键。"
+          "text": "大机器的界面里没有升级格。里面的 **机构块** 可以换成升级块；带升级槽的机器则把每种升级放进对应的 **升级槽**。机器自己会发现这次替换，不用按键。"
+        },
+        {
+          "type": "text",
+          "text": "每台机器每种升级块最多一个。再放一个同种的，机器就无法成形，核心会显示它的位置。"
         },
         {
           "type": "stats",
           "rows": [
             {
               "key": "并行块 I",
-              "value": "每周期 +16 个物品"
+              "value": "每周期最多 128 个物品"
             },
             {
               "key": "并行块 II",
-              "value": "+32 个"
+              "value": "最多 192 个"
             },
             {
               "key": "并行块 III",
-              "value": "+64 个"
+              "value": "最多 256 个"
             },
             {
-              "key": "速度块",
-              "value": "周期缩短 15%，能耗增加 15%"
+              "key": "速度块 I",
+              "value": "一批只用一半时间，能耗多 10%"
             },
             {
-              "key": "能效块",
-              "value": "能耗降低 10%"
+              "key": "速度块 II",
+              "value": "五分之一的时间，能耗多 25%"
+            },
+            {
+              "key": "速度块 III",
+              "value": "只用 1 刻，能耗多 50%"
+            },
+            {
+              "key": "无停顿块",
+              "value": "下一批立刻开始，没有半秒停顿"
             }
           ]
         },
         {
           "type": "tip",
-          "text": "速度和能效搭配起来很好用。两个速度块加三个能效块，周期缩短 30%，耗电不变。"
+          "text": "每批的能量按刻消耗。如果能量端口的缓存装不下批次的一步，核心会提示，批次也会变慢。给能量端口装升级，或者再加一个能量端口。"
         },
         {
           "type": "itemlist",
@@ -843,11 +855,19 @@
               "count": 1
             },
             {
-              "id": "industrial_core:mechanism_speed",
+              "id": "industrial_core:mechanism_speed_1",
               "count": 1
             },
             {
-              "id": "industrial_core:mechanism_efficiency",
+              "id": "industrial_core:mechanism_speed_2",
+              "count": 1
+            },
+            {
+              "id": "industrial_core:mechanism_speed_3",
+              "count": 1
+            },
+            {
+              "id": "industrial_core:mechanism_no_pause",
               "count": 1
             },
             {
@@ -970,7 +990,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_macerator",
           "title": "工业粉碎机",
-          "subtitle": "大号粉碎机，5×5×4",
+          "subtitle": "粉碎塔，3×3×5",
           "tags": [
             {
               "text": "粉碎",
@@ -984,7 +1004,11 @@
         },
         {
           "type": "text",
-          "text": "核心嵌在一圈玻璃里，屋顶有一圈漏斗，内部九个机构块摆成方形。"
+          "text": "这是一座 3×3、五格高的塔，全部用外壳搭成。核心在第二层，正面中间。端口只能放在最底层，边缘八格中的任意一格。塔成形后，外壳会变成机器的机身，端口则藏进底座。"
+        },
+        {
+          "type": "text",
+          "text": "从正面看，左墙中间有三个上下排列的升级槽：上面放并行，中间放速度，下面放无停顿。每个槽只接受自己那一种，空槽用外壳封上。装上的升级会显示在墙上：卡片表示种类，下面的指示灯表示等级。"
         },
         {
           "type": "multiblock",
@@ -1000,32 +1024,29 @@
             },
             "layers": [
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCC",
+                "CCC",
+                "IOE"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "GMMMG",
-                "CMMMO",
-                "CCCCE"
+                "CKC",
+                "CCC",
+                "CCC"
               ],
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCC",
+                "CCC",
+                "CCC"
               ],
               [
-                ".....",
-                ".CCC.",
-                ".C.C.",
-                ".CCC.",
-                "....."
+                "CCC",
+                "CCC",
+                "CCC"
+              ],
+              [
+                "CCC",
+                "CCC",
+                "CCC"
               ]
             ]
           }
@@ -1041,6 +1062,10 @@
             {
               "text": "端口",
               "to": "late_ports"
+            },
+            {
+              "text": "升级块",
+              "to": "late_upgrades"
             }
           ]
         }
@@ -1138,7 +1163,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_furnace",
           "title": "工业电炉",
-          "subtitle": "大号电炉，5×3×5",
+          "subtitle": "双炉膛电炉，7×3×6",
           "tags": [
             {
               "text": "冶炼",
@@ -1152,7 +1177,11 @@
         },
         {
           "type": "text",
-          "text": "这是一座高塔，正面有一扇 3×3 的窗。核心在窗的最下一排，透过玻璃能看到一列九个机构块。"
+          "text": "整座炉子全部用外壳搭成：底面 7×3，高六格。两侧各有一个圆形炉膛，中间是窄窄的中间块。核心在第二层，正面中间，中间块的脚下。最顶层只有中间块的顶冠，居中的三格，炉膛上方是空的。端口只能放在最底层，边缘十六格中的任意一格。炉子成形后，外壳会变成机器的机身，端口则藏进底座。"
+        },
+        {
+          "type": "text",
+          "text": "从正面看，左端炉膛平整的侧壁中间有三个上下排列的升级槽：上面放并行，中间放速度，下面放无停顿。每个槽只接受自己那一种，空槽用外壳封上。装上的升级会显示在墙上：卡片表示种类，下面的指示灯表示等级。"
         },
         {
           "type": "multiblock",
@@ -1168,29 +1197,34 @@
             },
             "layers": [
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "IOECCCC"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "CCCCO"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CGGGC",
-                "CMMME",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CGGGC",
-                "CMMMC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
+              ],
+              [
+                "...C...",
+                "...C...",
+                "...C..."
               ]
             ]
           }
@@ -1202,6 +1236,14 @@
             {
               "text": "后期多方块",
               "to": "late_overview"
+            },
+            {
+              "text": "端口",
+              "to": "late_ports"
+            },
+            {
+              "text": "升级块",
+              "to": "late_upgrades"
             }
           ]
         }

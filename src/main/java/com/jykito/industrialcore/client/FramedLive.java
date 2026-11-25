@@ -27,6 +27,10 @@ import java.util.Set;
  * right, top right as seen from outside), its face direction, the place of the cell it lies in, and its texel
  * rectangle inside the group's tile. A frame is the atlas position of its base tile (drawn in the world's light) and of
  * its glow tile (drawn at full light), -1 for a tile the frame does not have; the two have complementary alpha.
+ * <p>
+ * A moving part (the compressor's ram) is a group with {@code sets} and {@code steps}: each set lists the quads of one
+ * position of the part, all painted on the group's one frame; {@code steps} names the set for each frame of the cycle,
+ * then the one of the stopped part.
  */
 public final class FramedLive {
 
@@ -34,8 +38,11 @@ public final class FramedLive {
 
     public record Quad(int cell, Direction dir, float[] p, float u0, float v0, float u1, float v1) {}
 
-    /** {@code frames}: the working frames in order, then the stopped one; {@code kinds}: the same per block id path. */
-    public record Group(int period, List<int[]> frames, Map<String, List<int[]>> kinds, List<Quad> quads) {}
+    /**
+     * {@code frames}: the working frames in order, then the stopped one; {@code kinds}: the same per block id path;
+     * {@code steps}: for a moving part, the index into {@code sets} (quad indices) for each frame, else empty.
+     */
+    public record Group(int period, List<int[]> frames, Map<String, List<int[]>> kinds, List<Quad> quads, int[] steps, List<int[]> sets) {}
 
     public record Data(ResourceLocation texture, float atlasW, float atlasH, Map<String, Group> groups) {}
 
@@ -79,13 +86,22 @@ public final class FramedLive {
                 Map<String, List<int[]>> kinds = new LinkedHashMap<>();
                 if (g.has("kinds"))
                     for (Map.Entry<String, JsonElement> k : g.getAsJsonObject("kinds").entrySet()) kinds.put(k.getKey(), frames(k.getValue().getAsJsonArray()));
-                groups.put(e.getKey(), new Group(g.get("period").getAsInt(), g.has("frames") ? frames(g.getAsJsonArray("frames")) : List.of(), kinds, quads));
+                int[] steps = g.has("steps") ? ints(g.getAsJsonArray("steps")) : new int[0];
+                List<int[]> sets = new ArrayList<>();
+                if (g.has("sets")) for (JsonElement s : g.getAsJsonArray("sets")) sets.add(ints(s.getAsJsonArray()));
+                groups.put(e.getKey(), new Group(g.get("period").getAsInt(), g.has("frames") ? frames(g.getAsJsonArray("frames")) : List.of(), kinds, quads, steps, sets));
             }
             return new Data(ResourceLocation.parse(root.get("texture").getAsString()), atlas.get(0).getAsFloat(), atlas.get(1).getAsFloat(), groups);
         } catch (Exception e) {
             LOGGER.error("Late machine live model {} not loaded", spec, e);
             return null;
         }
+    }
+
+    private static int[] ints(JsonArray a) {
+        int[] out = new int[a.size()];
+        for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsInt();
+        return out;
     }
 
     private static List<int[]> frames(JsonArray a) {
