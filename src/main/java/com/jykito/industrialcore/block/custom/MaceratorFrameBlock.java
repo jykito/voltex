@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MaceratorFrameBlock extends LateFrameBlock {
 
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, MaceratorPieces.PARTS - 1);
-    private static final VoxelShape[] SHAPES = new VoxelShape[MaceratorPieces.PARTS * 4];
+    private static final PieceShapes.Cache SHAPES = new PieceShapes.Cache(MaceratorPieces.SHAPES);
 
     public MaceratorFrameBlock(Properties props) {
         super(props);
@@ -34,10 +34,5 @@ public class MaceratorFrameBlock extends LateFrameBlock {
     protected Block coreBlock() { return ModBlocks.MULTIBLOCK_MACERATOR.get(); }
 
     @Override
-    protected VoxelShape shape(int part, Direction facing) {
-        int i = part * 4 + facing.get2DDataValue();
-        VoxelShape s = SHAPES[i];
-        if (s == null) SHAPES[i] = s = PieceShapes.parse(MaceratorPieces.SHAPES[part], facing);
-        return s;
-    }
+    protected VoxelShape shape(int part, Direction facing) { return SHAPES.get(part, facing); }
 }

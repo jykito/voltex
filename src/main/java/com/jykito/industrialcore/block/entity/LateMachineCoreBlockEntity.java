@@ -266,15 +266,18 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     }
 
     /**
-     * The formed Industrial Crusher is drawn around its core ({@code client.LateCrusherRenderer}), so its render box takes
-     * the whole machine; the other late cores draw nothing there. Forge 1.20.1 asks the block entity for this box, NeoForge
-     * 1.21.1 asks the renderer.
+     * The formed late machines drawn piece by piece are drawn around their core ({@code client.LateFramedRenderer}), so
+     * the render box takes the whole machine: how far it reaches from the core sideways and up or down, in blocks, the
+     * same for every facing (a machine added to the renderer's {@code machineOf} gets its line here). The other late
+     * cores draw nothing there. Forge 1.20.1 asks the block entity for this box, NeoForge 1.21.1 asks the renderer.
      */
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox() {
-        return getBlockState().is(ModBlocks.MULTIBLOCK_MACERATOR.get())
-                ? new net.minecraft.world.phys.AABB(worldPosition).inflate(3, 4, 3)
-                : new net.minecraft.world.phys.AABB(worldPosition);
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(worldPosition);
+        BlockState s = getBlockState();
+        if (s.is(ModBlocks.MULTIBLOCK_MACERATOR.get())) return box.inflate(3, 4, 3);
+        if (s.is(ModBlocks.MULTIBLOCK_FURNACE.get())) return box.inflate(3, 5, 3);
+        return box;
     }
 
     public int parallel() { return BASE_PARALLEL + (structure == null ? 0 : structure.parallelBonus()); }

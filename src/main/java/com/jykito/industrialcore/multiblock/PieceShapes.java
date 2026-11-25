@@ -6,13 +6,32 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The shapes of the pieces of a framed late machine as their model export writes them (see {@code MaceratorPieces}):
- * boxes in sixteenths for a machine facing south, "x1,y1,z1,x2,y2,z2" separated by spaces. Copied from the add-on
- * Voltex:Nuclear, which reads its own pieces the same way.
+ * The shapes of the pieces of a framed late machine as their model export writes them (see {@code MaceratorPieces},
+ * {@code FurnacePieces}): boxes in sixteenths for a machine facing south, "x1,y1,z1,x2,y2,z2" separated by spaces.
+ * Copied from the add-on Voltex:Nuclear, which reads its own pieces the same way.
  */
 public final class PieceShapes {
 
     private PieceShapes() {}
+
+    /** The shapes of one machine's parts, each parsed on first use for each facing. */
+    public static final class Cache {
+        private final String[] boxes;
+        private final VoxelShape[] shapes;
+
+        public Cache(String[] boxes) {
+            this.boxes = boxes;
+            this.shapes = new VoxelShape[boxes.length * 4];
+        }
+
+        /** The shape of {@code part} in a machine facing {@code facing}. */
+        public VoxelShape get(int part, Direction facing) {
+            int i = part * 4 + facing.get2DDataValue();
+            VoxelShape s = shapes[i];
+            if (s == null) shapes[i] = s = parse(boxes[part], facing);
+            return s;
+        }
+    }
 
     /** The boxes turned the way the blockstates turn the piece models (clockwise seen from above), as one shape. */
     public static VoxelShape parse(String boxes, Direction facing) {

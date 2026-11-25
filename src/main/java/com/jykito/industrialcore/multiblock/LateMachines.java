@@ -24,15 +24,22 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_MACERATOR_FRAME.get());
 
     /**
-     * Industrial furnace 5x3x5: a tall monolith, 9 mechanisms in a 3x3 column at the back,
-     * a 3x3 glass window above the core. Shape approved from the render, not captured with the wand yet.
+     * Industrial furnace «Two chambers» 7x3x6: two round chambers either side of a narrow middle block with the core at
+     * its foot. Ports go into the sixteen outer plinth cells (P) on any side, the buried middle row of the plinth is
+     * casing; a column of three bay slots on the flat left side of the left chamber (seen from the front), fixed by
+     * kind: parallel on top (p), speed in the middle (s), no pause at the bottom (n). The top layer is the middle block's
+     * crown alone; the cells above the chambers are not part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js furnace): the casing turns into {@code multiblock_furnace_frame}.
      */
     public static final LateMultiblockPattern FURNACE = new LateMultiblockPattern(1,
-            new String[]{"CCCCC", "CCCCC", "CCCCC"},
-            new String[]{"CGKGC", "CMMMC", "CCCCC"},
-            new String[]{"CGGGC", "CMMMC", "CCCCC"},
-            new String[]{"CGGGC", "CMMMC", "CCCCC"},
-            new String[]{"CCCCC", "CCCCC", "CCCCC"});
+            new String[]{"PPPPPPP", "PCCCCCP", "PPPPPPP"},
+            new String[]{"CCCKCCC", "CCCCCCn", "CCCCCCC"},
+            new String[]{"CCCCCCC", "CCCCCCs", "CCCCCCC"},
+            new String[]{"CCCCCCC", "CCCCCCp", "CCCCCCC"},
+            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCC"},
+            new String[]{"...C...", "...C...", "...C..."})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_FURNACE_FRAME.get());
 
     /**
      * Industrial compressor 3x5x5: a narrow front, 9 mechanisms in a 1x3x3 column at the back,

@@ -683,6 +683,7 @@
   "block.industrial_core.multiblock_compressor": "Industrial Compressor",
   "block.industrial_core.multiblock_rolling_mill": "Industrial Rolling Mill",
   "block.industrial_core.multiblock_furnace": "Industrial Furnace",
+  "block.industrial_core.multiblock_furnace_frame": "Industrial Furnace Frame",
   "block.industrial_core.multiblock_liquefier": "Industrial Liquefier",
   "block.industrial_core.multiblock_blast_furnace": "Industrial Blast Furnace",
   "block.industrial_core.multiblock_fluid_enricher": "Industrial Fluid Enricher",

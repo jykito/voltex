@@ -125,8 +125,9 @@ public final class ClientSetup {
                 com.jykito.industrialcore.client.miner.DrillBeaconBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE_NACELLE_BE.get(),
                 com.jykito.industrialcore.client.wind.WindTurbineBER::new);
-        // the formed Industrial Crusher's moving parts; the other late cores share the type and draw nothing here
-        event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateCrusherRenderer::new);
+        // the moving parts of the formed late machines drawn piece by piece (crusher, furnace); the other late cores share
+        // the type and draw nothing here
+        event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateFramedRenderer::new);
     }
 
     /** The industrial miner and wind turbine models are read from resources once; reread them after a resource reload. */
@@ -135,7 +136,7 @@ public final class ClientSetup {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
             com.jykito.industrialcore.client.miner.IndustrialMinerModel.clear();
             com.jykito.industrialcore.client.wind.WindTurbineModel.clear();
-            MaceratorLive.clear();
+            FramedLive.clear();
         });
     }
 

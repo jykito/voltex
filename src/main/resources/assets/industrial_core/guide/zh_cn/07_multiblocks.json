@@ -1163,7 +1163,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_furnace",
           "title": "工业电炉",
-          "subtitle": "大号电炉，5×3×5",
+          "subtitle": "双炉膛电炉，7×3×6",
           "tags": [
             {
               "text": "冶炼",
@@ -1177,7 +1177,11 @@
         },
         {
           "type": "text",
-          "text": "这是一座高塔，正面有一扇 3×3 的窗。核心在窗的最下一排，透过玻璃能看到一列九个机构块。"
+          "text": "整座炉子全部用外壳搭成：底面 7×3，高六格。两侧各有一个圆形炉膛，中间是窄窄的中间块。核心在第二层，正面中间，中间块的脚下。最顶层只有中间块的顶冠，居中的三格，炉膛上方是空的。端口只能放在最底层，边缘十六格中的任意一格。炉子成形后，外壳会变成机器的机身，端口则藏进底座。"
+        },
+        {
+          "type": "text",
+          "text": "从正面看，左端炉膛平整的侧壁中间有三个上下排列的升级槽：上面放并行，中间放速度，下面放无停顿。每个槽只接受自己那一种，空槽用外壳封上。装上的升级会显示在墙上：卡片表示种类，下面的指示灯表示等级。"
         },
         {
           "type": "multiblock",
@@ -1193,29 +1197,34 @@
             },
             "layers": [
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "IOECCCC"
               ],
               [
-                "CGKGC",
-                "CMMMI",
-                "CCCCO"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CGGGC",
-                "CMMME",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CGGGC",
-                "CMMMC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "CCCCC",
-                "CCCCC",
-                "CCCCC"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
+              ],
+              [
+                "...C...",
+                "...C...",
+                "...C..."
               ]
             ]
           }
@@ -1227,6 +1236,14 @@
             {
               "text": "后期多方块",
               "to": "late_overview"
+            },
+            {
+              "text": "端口",
+              "to": "late_ports"
+            },
+            {
+              "text": "升级块",
+              "to": "late_upgrades"
             }
           ]
         }

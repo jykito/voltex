@@ -1,11 +1,13 @@
 package com.jykito.industrialcore.client;
 
+import com.jykito.industrialcore.IndustrialCore;
 import com.jykito.industrialcore.block.ModBlocks;
 import com.jykito.industrialcore.block.custom.LateFrameBlock;
 import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
+import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
@@ -26,11 +28,13 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -38,11 +42,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What changes on the formed Industrial Crusher, drawn by its core; everything that stands still is in the frame
- * blocks' pieces, baked into the chunk. Only for the crusher core with FORMED; the other late cores share the block
- * entity type and are skipped.
+ * What changes on a formed late machine drawn piece by piece ({@link LateMultiblockPattern#framed}), drawn by its core;
+ * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
+ * {@link #machineOf} with FORMED; the other late cores share the block entity type and are skipped.
  * <ul>
- *   <li>The moving light (the grille glow, the light strips), frame by frame at the mock-up's light tick of 8 a second
+ *   <li>The moving light (grille glow, light strips, lamps), frame by frame at the mock-up's light tick of 8 a second
  *   while the core is LIT, the stopped frame otherwise. The screen and the status lamps are an animated texture on the
  *   core's own piece instead.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
@@ -55,26 +59,51 @@ import java.util.Map;
  * light. The light of a cell is the brightest of the six around it (a hidden port or upgrade is dark inside).
  * Everything comes from block states and the game time: the server sends nothing per frame.
  * <p>
- * The render box is the block entity's own on Forge 1.20.1 ({@link LateMachineCoreBlockEntity#getRenderBoundingBox()}).
+ * The render box is the block entity's own on Forge 1.20.1 ({@link LateMachineCoreBlockEntity#getRenderBoundingBox()}),
+ * which holds how far each machine reaches from its core.
  */
-public class LateCrusherRenderer implements BlockEntityRenderer<LateMachineCoreBlockEntity> {
+public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBlockEntity> {
 
     private static final Direction[] SIDES = {null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
-    public LateCrusherRenderer(BlockEntityRendererProvider.Context ctx) {}
+    /**
+     * A machine this renderer draws: its schema, the extra pieces of its frame block by place (from its generated
+     * {@code *Pieces} class) and its live data. How far it reaches from the core is in the block entity's render box on
+     * Forge 1.20.1.
+     */
+    public record Machine(LateMultiblockPattern pattern, int[] socketPart, int[] cardPart, ResourceLocation live) {}
 
-    private static boolean isCrusher(BlockState state) {
-        return state.is(ModBlocks.MULTIBLOCK_MACERATOR.get());
+    private static Map<Block, Machine> machines;
+
+    /**
+     * The machines drawn piece by piece, by core block; a new one is added here with its export, and its reach in
+     * {@link LateMachineCoreBlockEntity#getRenderBoundingBox()}.
+     */
+    private static Machine machineOf(BlockState state) {
+        if (machines == null)
+            machines = Map.of(
+                    ModBlocks.MULTIBLOCK_MACERATOR.get(), new Machine(LateMachines.MACERATOR,
+                            MaceratorPieces.SOCKET_PART, MaceratorPieces.CARD_PART, live("macerator")),
+                    ModBlocks.MULTIBLOCK_FURNACE.get(), new Machine(LateMachines.FURNACE,
+                            FurnacePieces.SOCKET_PART, FurnacePieces.CARD_PART, live("furnace")));
+        return machines.get(state.getBlock());
     }
+
+    private static ResourceLocation live(String machine) {
+        return new ResourceLocation(IndustrialCore.MODID, "live/" + machine + ".json");
+    }
+
+    public LateFramedRenderer(BlockEntityRendererProvider.Context ctx) {}
 
     @Override
     public void render(LateMachineCoreBlockEntity be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = be.getBlockState();
         Level level = be.getLevel();
-        if (level == null || !isCrusher(state) || !state.getValue(LateMachineCoreBlock.FORMED)) return;
-        MaceratorLive.Data live = MaceratorLive.get();
+        Machine machine = machineOf(state);
+        if (level == null || machine == null || !state.getValue(LateMachineCoreBlock.FORMED)) return;
+        FramedLive.Data live = FramedLive.get(machine.live());
         if (live == null) return;
-        LateMultiblockPattern pattern = LateMachines.MACERATOR;
+        LateMultiblockPattern pattern = machine.pattern();
         Direction facing = state.getValue(LateMachineCoreBlock.FACING);
         boolean lit = state.getValue(LateMachineCoreBlock.LIT);
         BlockPos core = be.getBlockPos();
@@ -95,8 +124,8 @@ public class LateCrusherRenderer implements BlockEntityRenderer<LateMachineCoreB
         VertexConsumer solid = null;
         for (int p = 0; p < places; p++) {
             int part = -1;
-            if (MaceratorPieces.SOCKET_PART[p] >= 0 && hiddenPort(at[p])) part = MaceratorPieces.SOCKET_PART[p];
-            else if (MaceratorPieces.CARD_PART[p] >= 0 && hiddenUpgrade(at[p])) part = MaceratorPieces.CARD_PART[p];
+            if (machine.socketPart()[p] >= 0 && hiddenPort(at[p])) part = machine.socketPart()[p];
+            else if (machine.cardPart()[p] >= 0 && hiddenUpgrade(at[p])) part = machine.cardPart()[p];
             if (part < 0) continue;
             if (solid == null) solid = buffers.getBuffer(RenderType.solid());
             BlockPos rel = pos[p].subtract(core);
@@ -113,15 +142,15 @@ public class LateCrusherRenderer implements BlockEntityRenderer<LateMachineCoreB
         ps.mulPose(Axis.YP.rotationDegrees(turn(facing)));
         ps.translate(-0.5, 0, -0.5);
         PoseStack.Pose pose = ps.last();
-        for (Map.Entry<String, MaceratorLive.Group> e : live.groups().entrySet()) {
-            MaceratorLive.Group g = e.getValue();
+        for (Map.Entry<String, FramedLive.Group> e : live.groups().entrySet()) {
+            FramedLive.Group g = e.getValue();
             if (!g.frames().isEmpty()) {
                 int f = lit ? Math.floorMod(tick, g.period()) : g.period();
                 int[] fr = g.frames().get(Math.min(f, g.frames().size() - 1));
-                for (MaceratorLive.Quad q : g.quads()) draw(vc, pose, sprite, live, q, fr, level, facing, light(level, pos, lights, q.cell()));
+                for (FramedLive.Quad q : g.quads()) draw(vc, pose, sprite, live, q, fr, level, facing, light(level, pos, lights, q.cell()));
                 continue;
             }
-            for (MaceratorLive.Quad q : g.quads()) {
+            for (FramedLive.Quad q : g.quads()) {
                 BlockState s = at[q.cell()];
                 List<int[]> kf = null;
                 if (s.getBlock() instanceof MechanismUpgradeBlock up && hiddenUpgrade(s)) kf = g.kinds().getOrDefault(idOf(s), g.kinds().get(cardOf(up)));
@@ -197,14 +226,14 @@ public class LateCrusherRenderer implements BlockEntityRenderer<LateMachineCoreB
     }
 
     /** A live quad: its base tile in the cell's light and its glow tile at full light, whichever the frame has. */
-    private static void draw(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, MaceratorLive.Data live,
-                             MaceratorLive.Quad q, int[] frame, Level level, Direction facing, int light) {
+    private static void draw(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, FramedLive.Data live,
+                             FramedLive.Quad q, int[] frame, Level level, Direction facing, int light) {
         if (frame[0] >= 0) quad(vc, pose, sprite, live, q, frame[0], frame[1], level.getShade(turned(q.dir(), facing), true), light);
         if (frame[2] >= 0) quad(vc, pose, sprite, live, q, frame[2], frame[3], 1f, LightTexture.FULL_BRIGHT);
     }
 
-    private static void quad(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, MaceratorLive.Data live,
-                             MaceratorLive.Quad q, int ox, int oy, float shade, int light) {
+    private static void quad(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, FramedLive.Data live,
+                             FramedLive.Quad q, int ox, int oy, float shade, int light) {
         // TextureAtlasSprite.getU/getV take sixteenths on 1.20.1 (fractions on 1.21.1)
         float u0 = sprite.getU(16.0 * (ox + q.u0()) / live.atlasW()), u1 = sprite.getU(16.0 * (ox + q.u1()) / live.atlasW());
         float v0 = sprite.getV(16.0 * (oy + q.v0()) / live.atlasH()), v1 = sprite.getV(16.0 * (oy + q.v1()) / live.atlasH());
@@ -240,12 +269,12 @@ public class LateCrusherRenderer implements BlockEntityRenderer<LateMachineCoreB
     /** The whole machine may be on screen while the core's own section is not. */
     @Override
     public boolean shouldRenderOffScreen(LateMachineCoreBlockEntity be) {
-        return isCrusher(be.getBlockState());
+        return machineOf(be.getBlockState()) != null;
     }
 
     /**
-     * The grille glow, the strips and the hidden ports and upgrades exist only here (the pieces leave their faces out),
-     * so the renderer reaches as far as the machine is seen.
+     * The moving light and the hidden ports and upgrades exist only here (the pieces leave their faces out), so the
+     * renderer reaches as far as the machine is seen.
      */
     @Override
     public int getViewDistance() {
