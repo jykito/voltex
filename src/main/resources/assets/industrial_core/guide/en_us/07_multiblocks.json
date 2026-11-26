@@ -70,7 +70,7 @@
         },
         {
           "type": "text",
-          "text": "It is built from frame blocks, with the core in the middle of the front wall, facing out. The structure wand can build it for you."
+          "text": "It is built from frame blocks, with the core in the middle of the front wall, facing out. The space under the floor between the four legs must stay empty: the drill spins there. The structure wand can build it for you."
         },
         {
           "type": "multiblock",
@@ -307,7 +307,7 @@
         },
         {
           "type": "text",
-          "text": "The largest machine in the mod: a 7×7×8 frame of structural blocks, two coil holders and an electromagnet core."
+          "text": "A huge machine: a 7×7×8 frame of structural blocks, two coil holders and an electromagnet core."
         },
         {
           "type": "multiblock",
@@ -437,7 +437,7 @@
         },
         {
           "type": "text",
-          "text": "Each warm column raises the magnet's safe threshold by 7.5% above the base 50%. Up to eight columns within 16 blocks of the magnet center count."
+          "text": "A column heated all the way, to 4000, raises the magnet's safe threshold by 7.5% above the base 50%. Half the heat gives half the bonus. Up to eight columns within 16 blocks of the magnet center count."
         },
         {
           "type": "stats",
@@ -452,7 +452,7 @@
             },
             {
               "key": "Graviton",
-              "value": "needs 7 columns (100% threshold)"
+              "value": "needs 7 heated columns, with them it never quenches, even at full power"
             }
           ]
         },
@@ -476,7 +476,7 @@
         },
         {
           "type": "text",
-          "text": "A running magnet pulls in everything around it and kills anything right at the core. The field grows with instability, so during a run you should stay away from the core, yet you still need its window."
+          "text": "A running magnet pulls everything around it toward its middle and kills anything at the coil in the center. The field grows with instability, so during a run you should stay away from the magnet, yet you still need the core window."
         },
         {
           "type": "text",
@@ -531,15 +531,15 @@
         },
         {
           "type": "text",
-          "text": "These are the machines you built before, just big. They do the same jobs, but instead of one item at a time they work in batches: up to **64** items per cycle, more with upgrades."
+          "text": "These are the machines you built before, just big. They do the same jobs, but instead of one item at a time they work in batches: one cycle runs the recipe up to **64** times at once, more with upgrades."
         },
         {
           "type": "text",
-          "text": "They are built from **casing**, **structural glass** and **mechanism blocks** around a core. The core has no slots: you put whatever the machine needs into an input port, take the results from an output port, and feed power into an energy port."
+          "text": "They are built from **casing** around a core, advanced casing for the three second-tier machines. The core has no slots for materials: you put whatever the machine needs into an input port, take the results from an output port, and feed power into an energy port."
         },
         {
           "type": "tip",
-          "text": "Every machine has its own strict shape. Only two swaps are allowed: a **port** in place of casing, and an **upgrade block** in place of a mechanism block or in a bay slot. The machine's entry says where exactly."
+          "text": "Every machine has its own strict shape. Only two swaps are allowed: **ports** into the sockets of the bottom layer, and **upgrade blocks** into the three bay slots on the wall. The machine's entry says where they are."
         },
         {
           "type": "text",
@@ -553,11 +553,7 @@
               "count": 1
             },
             {
-              "id": "industrial_core:structural_glass",
-              "count": 1
-            },
-            {
-              "id": "industrial_core:mechanism_block",
+              "id": "industrial_core:multiblock_casing_advanced",
               "count": 1
             },
             {
@@ -595,7 +591,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_input_port",
           "title": "Multiblock Ports",
-          "subtitle": "Go in place of any casing",
+          "subtitle": "Go into the plinth sockets",
           "tags": [
             {
               "text": "Input",
@@ -617,26 +613,26 @@
         },
         {
           "type": "text",
-          "text": "Put whatever the machine should process into the **input port**. Take the results from the **output port**. Run a cable into the **energy port**. You can place as many ports as you like; the machine uses all of them."
+          "text": "Put whatever the machine should process into the **input port**. Take the results from the **output port**. Run a cable into the **energy port**. You can place as many ports as there are sockets in the bottom layer; the machine uses all of them. Once the machine forms, a port sinks into the plinth but keeps working: pipes and cables connect to it the same way."
         },
         {
           "type": "text",
-          "text": "A button in the port window chooses what it takes: items, fluid or both. Another button turns on auto mode: the input then pulls from neighbouring chests and pipes on its own, and the output pushes results out."
+          "text": "A button in the port window chooses what it takes: items, fluid or both. Auto mode is on from the start: the input pulls from neighbouring chests and pipes on its own, and the output pushes results out. Another button turns it off."
         },
         {
           "type": "stats",
           "rows": [
             {
               "key": "No upgrade",
-              "value": "9 slots, 16-bucket tank, 1M FE port"
+              "value": "9 slots, a 16-bucket tank, 1M FE port"
             },
             {
               "key": "Basic upgrade",
-              "value": "18 slots, 64 buckets, 10M FE"
+              "value": "18 slots, 2 tanks of 64 buckets, 10M FE"
             },
             {
               "key": "Advanced upgrade",
-              "value": "27 slots, 256 buckets, 100M FE"
+              "value": "27 slots, 4 tanks of 256 buckets, 100M FE"
             }
           ]
         },
@@ -646,7 +642,7 @@
         },
         {
           "type": "text",
-          "text": "The **heat port** is for machines that run on heat. Run a heat pipe into it and it holds the heat for as long as it keeps coming. Once the supply stops, the port slowly cools down."
+          "text": "The **heat port** is for machines that run on heat. Run a heat pipe into it and it holds the heat for as long as it keeps coming. Once the supply stops, the port slowly cools down. The chemical ports from the Mekanism compat are only for add-on machines. Do not put them into a Voltex machine: with one in place it will not form."
         },
         {
           "type": "itemlist",
@@ -723,7 +719,7 @@
         },
         {
           "type": "text",
-          "text": "If your pack has **Applied Energistics 2**, a late machine can connect straight to the ME network. ME ports go in place of casing like regular ports and take up a channel. Without AE2 these ports do not exist."
+          "text": "If your pack has **Applied Energistics 2**, a late machine can connect straight to the ME network. ME ports go into the plinth sockets like regular ports and take up a channel. Without AE2 these ports do not exist."
         },
         {
           "type": "text",
@@ -778,7 +774,7 @@
           "type": "card",
           "icon": "industrial_core:mechanism_parallel_3",
           "title": "Upgrade Blocks",
-          "subtitle": "In place of a mechanism block or in a bay slot",
+          "subtitle": "In the bay slots on the machine's wall",
           "tags": [
             {
               "text": "Parallel",
@@ -796,18 +792,18 @@
         },
         {
           "type": "text",
-          "text": "Big machines have no upgrade slots. Instead, a **mechanism block** inside can be swapped for an upgrade block, and a machine with a bay takes each upgrade in the **bay slot** of its kind. The machine notices the swap by itself, nothing to press."
+          "text": "Big machines have no upgrade slots. Instead, every machine has three **bay slots** on its wall, one above the other: parallel on top, speed in the middle, No Pause at the bottom. An upgrade block goes into the slot of its kind in place of casing. The machine notices the swap by itself, nothing to press."
         },
         {
           "type": "text",
-          "text": "A machine takes at most one block of each kind. A second one of the same kind keeps it from forming, and the core shows where it is."
+          "text": "Each slot takes only its own kind, so a machine holds at most one block of each kind. A block of the wrong kind keeps it from forming, and the core shows where it is."
         },
         {
           "type": "stats",
           "rows": [
             {
               "key": "Parallel I",
-              "value": "up to 128 items per cycle"
+              "value": "up to 128 operations per cycle"
             },
             {
               "key": "Parallel II",
@@ -869,10 +865,6 @@
             {
               "id": "industrial_core:mechanism_no_pause",
               "count": 1
-            },
-            {
-              "id": "industrial_core:mechanism_block",
-              "count": 1
             }
           ]
         },
@@ -904,7 +896,7 @@
         },
         {
           "type": "text",
-          "text": "Place the core and click it with the wand: it builds out the whole machine. In survival the blocks come from your inventory, and if something is missing the wand tells you in chat what. Grab the rest and click again."
+          "text": "Place the core and click it with the wand: it builds out the whole machine. In survival the blocks come from your inventory, and if something is missing the wand tells you in chat what. Grab the rest and click again. It builds the cryo chamber, the magnet accelerator and the industrial miner the same way."
         },
         {
           "type": "text",
@@ -912,7 +904,7 @@
         },
         {
           "type": "tip",
-          "text": "The wand does not place ports: where each port goes is your call."
+          "text": "The wand does not place ports: where each port goes is your call. It fills empty plinth sockets with casing, so put your ports in before you click."
         },
         {
           "type": "links",
@@ -938,7 +930,7 @@
         },
         {
           "type": "text",
-          "text": "Some big machines are built from **advanced casing** instead of the regular kind, and they use **advanced glass** too. Regular casing will not fit them, and advanced casing will not fit the older machines. The machine's entry shows which one it needs."
+          "text": "Some big machines are built from **advanced casing** instead of the regular kind. Regular casing will not fit them, and advanced casing will not fit the others. The machine's entry shows which one it needs."
         },
         {
           "type": "text",
@@ -949,10 +941,6 @@
           "items": [
             {
               "id": "industrial_core:multiblock_casing_advanced",
-              "count": 1
-            },
-            {
-              "id": "industrial_core:structural_glass_advanced",
               "count": 1
             }
           ],
@@ -1094,7 +1082,11 @@
         },
         {
           "type": "text",
-          "text": "Byproducts drop just like with the small machine: the chance is rolled for every ore in the batch, so 64 ores give about as many byproducts as washing them one by one."
+          "text": "The washer has two modes; click the Mode line in the core window to switch. In Standard mode it washes like the small one. Industrial mode takes only whole ore blocks, but each gives four dust and byproducts drop more often. Wash raw ore in Standard mode."
+        },
+        {
+          "type": "text",
+          "text": "Byproducts drop just like with the small machine: the chance is rolled for every ore in the batch, so 64 ores give about as many byproducts as washing them one by one. The core window has a slot for processor nanites: with them the main product sometimes comes out twice."
         },
         {
           "type": "text",
@@ -1278,6 +1270,10 @@
         },
         {
           "type": "text",
+          "text": "The compressor has two modes; click the Mode line in the core window to switch. In Standard mode it compresses what the small compressor does. Industrial mode runs the recipes the small one does not have, such as clusters."
+        },
+        {
+          "type": "text",
           "text": "The compressor is all casing, shaped like the letter C: 3 wide, 5 deep and six blocks tall. A tall column stands at the back, the upper jaw reaches forward from its top, and the lower jaw lies below. The core sits in the second layer, in the middle of the lower jaw's face. Between the jaws is the open throat where the ram moves: in the fourth layer the two front rows are empty, and in the third row, in both the third and the fourth layer, only the two side cells are casing. Keep the throat clear. Ports go only into the bottom layer, into any of its twelve outer cells. Once the compressor forms, the casing turns into the machine's body and the ports sink into the plinth."
         },
         {
@@ -1385,7 +1381,7 @@
         },
         {
           "type": "text",
-          "text": "Works like the metal former, with the same two modes. **Rolling** turns ingots into plates; **extruding** turns plates into wire, plus rods and fiber."
+          "text": "Works like the metal former, but it has three modes. **Rolling** turns ingots into plates; **extruding** turns plates into wire, plus rods and fiber. **Industrial** mode runs the recipes the metal former does not have, such as voltex plates."
         },
         {
           "type": "text",
@@ -1479,7 +1475,7 @@
         },
         {
           "type": "text",
-          "text": "This is where the cores of the other big machines and other expensive things are made. Put the needed items into the input port, pour in a fluid if the recipe wants one, and pick up the result after a cycle. Sometimes the result is a fluid too."
+          "text": "This is where the cores of the other big machines and other expensive things are made. Put the needed items into the input port, pour in a fluid if the recipe wants one, and pick up the result after a cycle."
         },
         {
           "type": "text",
@@ -1576,7 +1572,7 @@
         },
         {
           "type": "text",
-          "text": "Besides power it needs **heat**. Put a heat port into one of the plinth sockets and run a heat pipe into it. A port hidden in the plinth takes heat just like an open one. While the port holds less heat than the recipe needs, the machine waits. The core window shows how much heat there is and how much is needed. Heat is not used up, it just has to be kept there."
+          "text": "Besides power it needs **heat**. Put a heat port into one of the plinth sockets and run a heat pipe into it. A port hidden in the plinth takes heat just like an open one. While all the heat ports together hold less heat than the recipe needs, the machine waits. The core window shows how much heat there is and how much is needed. Heat is not used up, it just has to be kept there."
         },
         {
           "type": "text",
@@ -1685,7 +1681,11 @@
         },
         {
           "type": "text",
-          "text": "Besides power it needs **heat**. Put a heat port into one of the plinth sockets and run a heat pipe into it. A port hidden in the plinth takes heat just like an open one. While the port holds less heat than the recipe needs, the furnace waits. The core window shows how much there is and how much is needed. Heat is not used up, it just has to be kept there."
+          "text": "The furnace has two modes; click the Mode line in the core window to switch. In Standard mode it smelts what the small blast furnace does. Industrial mode runs the recipes the small one does not have, such as the voltex ingot."
+        },
+        {
+          "type": "text",
+          "text": "Besides power it needs **heat**. Put a heat port into one of the plinth sockets and run a heat pipe into it. A port hidden in the plinth takes heat just like an open one. While all the heat ports together hold less heat than the recipe needs, the furnace waits. The core window shows how much there is and how much is needed. Heat is not used up, it just has to be kept there."
         },
         {
           "type": "text",
@@ -1708,7 +1708,7 @@
             },
             {
               "key": "Smelts per cycle",
-              "value": "up to 64"
+              "value": "up to 64, up to 256 with parallel"
             }
           ]
         },
@@ -1818,6 +1818,10 @@
         },
         {
           "type": "text",
+          "text": "The enricher has two modes; click the Mode line in the core window to switch. In Standard mode it does what the small enricher does. Industrial mode runs the recipes the small one does not have. That is the only way to make **mechanical alloy**, and almost every other big machine needs it. Switching mid-cycle just restarts the current batch."
+        },
+        {
+          "type": "text",
           "text": "The enricher is all casing: 9×3 at the base and five blocks tall. Two round tanks four blocks tall stand at the ends, solid all through, corners included. Between them is a low mixer house of two layers with a hub on its roof, and copper pipes run into the hub from both tanks. The core sits in the second layer, in the middle of the face, under the mixer's grille. Above the house, the fourth layer holds only the middle row with the hub and the pipes, and everything else above the house is empty. Ports go only into the bottom layer, into any of its twenty outer cells. Once the enricher forms, the casing turns into the machine's body and the ports sink into the plinth."
         },
         {
@@ -1909,6 +1913,10 @@
         {
           "type": "text",
           "text": "Makes the same things as the regular electromagnet, but without columns, instability or bands. Put what the recipe needs into the input port, feed it power and collect the result from the output. Works in batches like the other big machines."
+        },
+        {
+          "type": "text",
+          "text": "It has two modes; click the Mode line in the core window to switch. Industrial mode runs the recipes the regular magnet does not have. Such a recipe can need a fluid: then set an input port to fluid or to **items + fluid**."
         },
         {
           "type": "text",

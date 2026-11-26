@@ -50,7 +50,8 @@ public class GuideScreen extends Screen {
         super(Component.translatable("gui.industrial_core.guide.title"));
         this.cats = new ArrayList<>(GuideContent.load());
         this.cats.add(NaniteAtlasPages.build());   // nanite species atlas as the last tab
-        catI = savedCat; entI = savedEnt; scroll = savedScroll; listScroll = savedListScroll; query = savedQuery;
+        // the chapter list may have shrunk since (a resource reload, another language): the tab bar reads cats.get(catI) first
+        catI = Mth.clamp(savedCat, 0, Math.max(0, cats.size() - 1)); entI = savedEnt; scroll = savedScroll; listScroll = savedListScroll; query = savedQuery;
     }
 
     @Override public void removed() {
