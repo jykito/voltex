@@ -1,0 +1,8 @@
+{
+  "parent": "industrial_core:block/barrel_t3",
+  "textures": {
+    "hoop3": "industrial_core:block/barrel/hoop_creative",
+    "hoop3S": "industrial_core:block/barrel/hoop_creative_s",
+    "flange3": "industrial_core:block/barrel/flange_creative"
+  }
+}

@@ -69,6 +69,8 @@ public enum MachineDataProvider implements IServerDataProvider<BlockAccessor>, I
                 break;
             }
         });
+        // its tank reports Integer.MAX_VALUE; the tooltip says "infinite" instead
+        if (be instanceof com.jykito.industrialcore.block.entity.CreativeBarrelBlockEntity) data.putBoolean("fluidInfinite", true);
 
         if (be instanceof com.jykito.industrialcore.block.entity.WindTurbineNacelleBlockEntity
                 || be instanceof com.jykito.industrialcore.block.entity.WindTurbineBaseBlockEntity)
@@ -103,7 +105,10 @@ public enum MachineDataProvider implements IServerDataProvider<BlockAccessor>, I
 
         if (data.contains("fluid")) {
             Fluid fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(data.getString("fluid")));
-            if (fluid != null) {
+            if (fluid != null && data.getBoolean("fluidInfinite")) {
+                tooltip.add(Component.translatable("tooltip.industrial_core.creative_barrel_fluid",
+                        new FluidStack(fluid, 1).getDisplayName()));
+            } else if (fluid != null) {
                 tooltip.add(Component.translatable("jade.industrial_core.fluid",
                         new FluidStack(fluid, 1).getDisplayName(),
                         compact(data.getInt("fluidAmount")), compact(data.getInt("fluidCap"))));

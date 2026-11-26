@@ -636,6 +636,9 @@ public class ModBlocks {
             () -> new com.jykito.industrialcore.block.custom.BarrelBlock(128000, BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(4.0f).requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredHolder<Block, Block> BARREL_T3 = BLOCKS.register("barrel_t3",
             () -> new com.jykito.industrialcore.block.custom.BarrelBlock(512000, BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(5.0f).requiresCorrectToolForDrops().noOcclusion()));
+    /** One fluid without end, a void for anything poured in; creative tab only, no recipe. */
+    public static final DeferredHolder<Block, Block> CREATIVE_BARREL = BLOCKS.register("creative_barrel",
+            () -> new com.jykito.industrialcore.block.custom.CreativeBarrelBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(5.0f).requiresCorrectToolForDrops().noOcclusion()));
 
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);

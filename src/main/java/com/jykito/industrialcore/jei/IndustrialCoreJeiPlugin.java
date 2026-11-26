@@ -175,6 +175,17 @@ public class IndustrialCoreJeiPlugin implements IModPlugin {
                 })
                 .orElse(IIngredientSubtypeInterpreter.NONE)
         );
+        // one creative barrel per fluid, as the creative tab lists them
+        registration.registerSubtypeInterpreter(
+            VanillaTypes.ITEM_STACK,
+            ModItems.CREATIVE_BARREL_ITEM.get(),
+            (stack, context) -> {
+                FluidStack f = com.jykito.industrialcore.item.custom.CreativeBarrelItem.getFluid(stack);
+                if (f.isEmpty()) return "empty";
+                var key = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(f.getFluid());
+                return key != null ? key.toString() : "unknown";
+            }
+        );
     }
 
     @Override
