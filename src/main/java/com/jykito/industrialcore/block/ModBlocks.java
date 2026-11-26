@@ -506,6 +506,15 @@ public class ModBlocks {
             () -> new com.jykito.industrialcore.block.custom.RefrigerationChamberBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.5f)));
 
+    /**
+     * The formed cryo chamber's casing and refrigeration chambers, drawn as their pieces of the chamber; as the
+     * crusher's frame, but it stands for the cryo casing, or the refrigeration chamber at a tower's foot, and drops it.
+     */
+    public static final DeferredHolder<Block, Block> CRYO_FRAME = BLOCKS.register("cryo_frame",
+            () -> new com.jykito.industrialcore.block.custom.CryoFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     public static final DeferredHolder<Block, Block> CRYO_GLASS = BLOCKS.register("cryo_glass",
             () -> new com.jykito.industrialcore.block.custom.CryoGlassBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.GLASS).noOcclusion()));

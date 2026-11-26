@@ -1,15 +1,11 @@
 package com.jykito.industrialcore.block.entity;
 import com.jykito.industrialcore.block.ModBlocks;
 import net.minecraft.core.HolderLookup;
-import com.jykito.industrialcore.capability.Caps;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.BlockCapability;
 
-import com.jykito.industrialcore.block.custom.CryoCasingBlock;
 import com.jykito.industrialcore.block.custom.CryoCoreBlock;
-import com.jykito.industrialcore.block.custom.CryoGlassBlock;
-import com.jykito.industrialcore.block.custom.RefrigerationChamberBlock;
-import com.jykito.industrialcore.multiblock.WandBuild;
+import com.jykito.industrialcore.block.custom.LateFrameBlock;
+import com.jykito.industrialcore.multiblock.LateMachines;
+import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.energy.MachineEnergy;
 import com.jykito.industrialcore.fluid.ModFluids;
 import com.jykito.industrialcore.item.ModItems;
@@ -19,9 +15,9 @@ import com.jykito.industrialcore.recipe.CachedRecipe;
 import com.jykito.industrialcore.recipe.CryoRecipe;
 import com.jykito.industrialcore.recipe.ModRecipes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -34,12 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -56,13 +49,20 @@ import org.jetbrains.annotations.Nullable;
  * That is why the chamber is never switched off.
  *
  * <h2>How depth is computed</h2>
- * Every tick the heat buffer is zeroed and its contents are read as the inflow for that tick. Inflow
+ * Every tick the heat ports are emptied and what they held is read as the inflow for that tick. Inflow
  * above the current depth makes depth grow, below makes it fall. Equilibrium is exactly where
  * depth equals inflow, so the stage table reads directly in "heat per tick".
  * <p>
- * Zeroing the buffer also keeps it empty, and a heat pipe pumps into a consumer by free
- * space; if the buffer stayed full, the supply would choke.
+ * Emptying the ports also keeps them empty, and a heat pipe pumps into a consumer by free
+ * space; if a port stayed full, the supply would choke.
  *
+ * <h2>Ports</h2>
+ * The shape is {@link LateMachines#CRYO_CHAMBER}, checked by the shared late multiblock pattern and drawn piece by piece
+ * once formed, like the late machines ({@link LateMultiblockPattern#syncFrame}). Everything goes in and out through the
+ * port blocks in its plinth sockets; neither the core nor the casing exposes anything. Each tick of a formed chamber:
+ * heat from all heat ports, energy from the energy ports into the core's buffer, items from the input ports into the
+ * slots by the slot rules (input, rods, depth module), coolant from them into the coolant tank; the output slot and
+ * both out tanks (product first, then spent coolant) into the output ports.
  *
  * <h2>No failure on purpose</h2>
  * A supply drop just pauses the work, progress is kept. A penalty for interruption
@@ -70,17 +70,16 @@ import org.jetbrains.annotations.Nullable;
  * quench, and a second failure of the same kind would make all the mod's multiblocks feel alike.
  * Do not bring it back.
  */
-public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, MenuProvider {
+public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, LateFrameBlock.FramedCore {
 
-    // ---- structure (tier 2 differs only in these numbers) ----
-    private static final int DEPTH_D = 4, HEIGHT = 4, HALF_WIDTH = 2;
-    private static final int FRIDGE_D = 2, FRIDGE_S = 0;
     private static final int CHECK_INTERVAL = 20;
 
     // ---- slots ----
     private static final int SLOT_INPUT = 0, SLOT_OUTPUT = 1, SLOT_ROD_FIRST = 2, SLOT_ROD_LAST = 4;
     /** Depth module: permission to go deeper. Not consumed, a higher one overrides a lower one. */
     private static final int SLOT_MODULE = 5;
+    /** The slots the input ports fill, in the order an item tries them: every slot but the output. */
+    private static final int[] PORT_SLOTS = {SLOT_INPUT, 2, 3, 4, SLOT_MODULE};
 
     // ---- stages: depth threshold and coolant usage per tick ----
     /**
@@ -98,6 +97,7 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
 
     private static final int TANK_CAP = 8000;
     private static final int ENERGY_CAPACITY = 200_000;
+    /** The most heat the chamber takes in one tick, from all its heat ports together. */
     private static final int MAX_HEAT = 20_000;
 
     /**
@@ -114,8 +114,8 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             // Output is ALLOWED here on purpose: the machine puts the result through this same storage, and blocking
-            // it at the storage level would silently eat the finished item. Hands and automation cannot
-            // put into it; that is caught in the menu (mayPlace) and in automationHandler.
+            // it at the storage level would silently eat the finished item. Hands and the input ports cannot
+            // put into it; that is caught in the menu (mayPlace) and in the port pump (PORT_SLOTS).
             return switch (slot) {
                 case SLOT_INPUT, SLOT_OUTPUT -> !isRod(stack) && !(stack.getItem() instanceof DepthModuleItem);
                 case SLOT_MODULE             -> stack.getItem() instanceof DepthModuleItem;
@@ -137,22 +137,6 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
         if (s.getItem() == ModItems.CRYO_ROD.get())    return 0.25f;
         return 0f;
     }
-
-    private final IItemHandlerModifiable automationHandler = new IItemHandlerModifiable() {
-        @Override public void setStackInSlot(int slot, @NotNull ItemStack stack) { itemHandler.setStackInSlot(slot, stack); }
-        @Override public int getSlots() { return itemHandler.getSlots(); }
-        @Override public @NotNull ItemStack getStackInSlot(int slot) { return itemHandler.getStackInSlot(slot); }
-        @Override public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-            if (slot == SLOT_OUTPUT) return stack;
-            return itemHandler.insertItem(slot, stack, simulate);
-        }
-        @Override public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (slot != SLOT_OUTPUT) return ItemStack.EMPTY;
-            return itemHandler.extractItem(slot, amount, simulate);
-        }
-        @Override public int getSlotLimit(int slot) { return itemHandler.getSlotLimit(slot); }
-        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) { return itemHandler.isItemValid(slot, stack); }
-    };
 
     public ItemStackHandler getItemHandler() { return itemHandler; }
 
@@ -179,42 +163,13 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
-    /** From outside: we accept coolant, give out spent coolant and product. */
-    private final IFluidHandler combinedFluid = new IFluidHandler() {
-        @Override public int getTanks() { return 3; }
-        @Override public @NotNull FluidStack getFluidInTank(int t) {
-            return t == 0 ? coolantTank.getFluid() : t == 1 ? hotTank.getFluid() : productTank.getFluid();
-        }
-        @Override public int getTankCapacity(int t) { return TANK_CAP; }
-        @Override public boolean isFluidValid(int t, @NotNull FluidStack fs) { return t == 0 && coolantTank.isFluidValid(fs); }
-        @Override public int fill(FluidStack resource, FluidAction action) { return coolantTank.fill(resource, action); }
-        @Override public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-            FluidStack out = productTank.drain(resource, action);
-            return out.isEmpty() ? hotTank.drain(resource, action) : out;
-        }
-        @Override public @NotNull FluidStack drain(int max, FluidAction action) {
-            FluidStack out = productTank.drain(max, action);
-            return out.isEmpty() ? hotTank.drain(max, action) : out;
-        }
-    };
-
     // ---- heat ----
-    /** Inflow buffer per tick. Zeroed every tick, so the pipe always pumps at full rate. */
-    private int heatAccum = 0;
     /** Inflow of the previous tick: what the player sees and what sets the depth. */
     private int heatInflow = 0;
 
-    private final com.jykito.industrialcore.heat.IHeatHandler heatHandler = new com.jykito.industrialcore.heat.IHeatHandler() {
-        @Override public int getHeat() { return heatAccum; }
-        @Override public int getMaxHeat() { return MAX_HEAT; }
-        @Override public int receiveHeat(int amount, boolean simulate) {
-            int accepted = Math.min(Math.max(0, amount), MAX_HEAT - heatAccum);
-            if (!simulate && accepted > 0) { heatAccum += accepted; setChanged(); }
-            return accepted;
-        }
-    };
-
     // ---- state ----
+    /** The last structure check (null until the first one after loading): whether formed, and where the ports stand. */
+    @Nullable private LateMultiblockPattern.Result structure;
     private int checkTimer = 0;
     private boolean formed = false;
     /** Stage of the previous tick, only for the advancement (not saved). */
@@ -264,7 +219,10 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
     public int getDepth()      { return depth; }
     public int getHeatInflow() { return heatInflow; }
 
-    /** Stage by current depth: 0 means the chamber cannot do anything yet. */
+    /**
+     * Stage by current depth: 0 means the chamber cannot do anything yet. On the client it is the depth of the last
+     * update (sent with every tank change, so every working tick): the towers of the formed chamber light up by it.
+     */
     public int getStage() { return stageFor(depth); }
 
     /** Up to which stage the inserted module allows. Without a module, only the first. */
@@ -288,24 +246,30 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
         return stage >= 1 && stage <= STAGE_COOLANT.length ? STAGE_COOLANT[stage - 1] : STAGE_COOLANT[0];
     }
 
+    /** Look at the structure on the next tick: a frame block asks when a block of the chamber changed. */
+    @Override
+    public void requestCheck() { checkTimer = CHECK_INTERVAL; }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, CryoCoreBlockEntity be) {
         be.tick(level, pos, state);
     }
 
     private void tick(Level level, BlockPos pos, BlockState state) {
-        // Inflow per tick and zeroing the buffer: keep the space free, otherwise the pipe stops pumping.
-        heatInflow = heatAccum;
-        heatAccum = 0;
-
-        if (++checkTimer >= CHECK_INTERVAL) {
+        // the structure: on the first tick after loading (the ports must be known at once), then once a second or when
+        // a frame asks; formed, the chamber is drawn piece by piece (its frames), else it shows its blocks again
+        if (structure == null || ++checkTimer >= CHECK_INTERVAL) {
             checkTimer = 0;
-            boolean nowFormed = checkStructure(level, pos, state) == null;
+            structure = LateMachines.CRYO_CHAMBER.validate(level, pos, state.getValue(CryoCoreBlock.FACING));
+            boolean nowFormed = structure.formed();
             if (nowFormed && !formed)
                 com.jykito.industrialcore.advancement.VoltexEventTrigger.award(level, pos, 16,
                         com.jykito.industrialcore.advancement.VoltexEventTrigger.CRYO_FORMED);
             if (nowFormed != formed) { formed = nowFormed; setChanged(); }
-            linkCasings(level, pos, state, nowFormed);
+            state = LateMachines.CRYO_CHAMBER.syncFrame(level, pos, state, nowFormed);
         }
+
+        // Inflow per tick, the heat ports emptied: keep their space free, otherwise the pipes stop pumping.
+        heatInflow = formed ? takeHeat(level) : 0;
 
         // An unformed chamber loses depth at once: there is nothing to hold it.
         if (!formed) {
@@ -314,6 +278,7 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
             setRunning(level, pos, state, false);
             return;
         }
+        pumpPorts(level);
 
         // Depth follows inflow but stops at the module cap: without permission the chamber does not go deeper
         // however much heat you pour in. That is exactly what cannot be bypassed by adding more boilers.
@@ -360,6 +325,96 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
         setChanged();
     }
 
+    // ---- ports ----
+
+    /** Empties the heat ports of the chamber, at most {@link #MAX_HEAT} in all, and returns what it took. */
+    private int takeHeat(Level level) {
+        int taken = 0;
+        if (structure != null)
+            for (BlockPos p : structure.heat()) {
+                if (taken >= MAX_HEAT) break;
+                if (level.getBlockEntity(p) instanceof HeatPortBlockEntity port) taken += port.take(MAX_HEAT - taken);
+            }
+        return taken;
+    }
+
+    /**
+     * The exchange with the ports of a formed chamber, once a tick: energy into the core's buffer, items and coolant from
+     * the input ports, the result and both out tanks into the output ports.
+     */
+    private void pumpPorts(Level level) {
+        if (structure == null) return;
+        // energy: the core keeps its own buffer, the window shows it
+        for (BlockPos p : structure.energy()) {
+            int room = energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored();
+            if (room <= 0) break;
+            if (!(level.getBlockEntity(p) instanceof EnergyPortBlockEntity port)) continue;
+            int take = Math.min(room, port.getEnergy().getEnergyStored());
+            if (take <= 0) continue;
+            port.getEnergy().consumeEnergy(take);
+            port.setChanged();
+            energyStorage.addEnergy(take);
+            setChanged();
+        }
+        for (BlockPos p : structure.inputs()) {
+            if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
+            port.linkCore(worldPosition);   // the pattern port is labelled in the AE2 terminal with this chamber's name
+            if (port.acceptsItems()) pullItems(port);
+            if (port.acceptsFluids()) pullCoolant(port);
+        }
+        for (BlockPos p : structure.outputs()) {
+            if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
+            port.linkCore(worldPosition);
+            if (port.acceptsItems()) pushOutput(port);
+            if (port.acceptsFluids()) {
+                // the product first, then the spent coolant, as the chamber always gave them out
+                pushFluid(productTank, port);
+                pushFluid(hotTank, port);
+            }
+        }
+    }
+
+    /** Items of an input port into the chamber's slots, each by the slot rules: input, rods, depth module. */
+    private void pullItems(ItemFluidPortBlockEntity port) {
+        ItemStackHandler from = port.getItems();
+        for (int i = 0; i < port.activeSlots(); i++) {
+            for (int slot : PORT_SLOTS) {
+                ItemStack s = from.getStackInSlot(i);
+                if (s.isEmpty()) break;
+                int moved = s.getCount() - itemHandler.insertItem(slot, s.copy(), true).getCount();
+                if (moved <= 0) continue;
+                itemHandler.insertItem(slot, from.extractItem(i, moved, false), false);
+            }
+        }
+    }
+
+    /** Coolant from the tanks of an input port into the coolant tank (it takes nothing else). */
+    private void pullCoolant(ItemFluidPortBlockEntity port) {
+        for (FluidTank tank : port.tanks()) {
+            if (tank.isEmpty() || !coolantTank.isFluidValid(tank.getFluid())) continue;
+            int room = coolantTank.fill(tank.getFluid().copy(), IFluidHandler.FluidAction.SIMULATE);
+            if (room <= 0) return;
+            coolantTank.fill(tank.drain(room, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    /** The output slot into an output port, as much as fits. */
+    private void pushOutput(ItemFluidPortBlockEntity port) {
+        ItemStack out = itemHandler.getStackInSlot(SLOT_OUTPUT);
+        if (out.isEmpty()) return;
+        int moved = out.getCount() - port.insertOutput(out.copy(), true).getCount();
+        if (moved > 0) port.insertOutput(itemHandler.extractItem(SLOT_OUTPUT, moved, false), false);
+    }
+
+    /** A tank of the chamber into an output port, as much as fits (the port picks its own tank for the fluid). */
+    private static void pushFluid(FluidTank tank, ItemFluidPortBlockEntity port) {
+        if (tank.isEmpty()) return;
+        int room = port.getFluids().fill(tank.getFluid().copy(), IFluidHandler.FluidAction.SIMULATE);
+        if (room > 0) port.getFluids().fill(tank.drain(room, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+    }
+
+    // ---- work ----
+
     /** Coolant passes through the chamber and leaves hot; the enricher refreshes it. */
     private void cycleCoolant(int amount) {
         coolantTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
@@ -390,9 +445,12 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
         }
     }
 
+    /**
+     * LIT while the chamber works (with the shared grace against flicker). The towers' light comes from it: the core's
+     * renderer lights each tower's slots while LIT and the stage has reached that tower.
+     */
     private void setRunning(Level level, BlockPos pos, BlockState state, boolean running) {
-        boolean lit = MachineLit.tick(this, level, pos, state, CryoCoreBlock.LIT, running);
-        lightFridges(level, pos, state.getValue(CryoCoreBlock.FACING), lit);
+        MachineLit.tick(this, level, pos, state, CryoCoreBlock.LIT, running);
     }
 
     @Nullable
@@ -429,16 +487,9 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
             productTank.fill(recipe.makeFluidResult(), IFluidHandler.FluidAction.EXECUTE);
     }
 
-    /**
-     * Tells the casing where the core is, so heat can be fed into any floor or ceiling block.
-     * <p>
-     * That is about fifty faces outside instead of the core's six, and a deep stage needs several pipe
-     * lines at once. Only two casing layers are visited, once every {@link #CHECK_INTERVAL} ticks; the link
-     * is rewritten every time, so a replaced block is picked up by itself.
-     */
-    /** The core block is being broken: the casings stop exposing it. */
-    public void unlinkCasings() {
-        if (level != null && !level.isClientSide()) linkCasings(level, worldPosition, getBlockState(), false);
+    /** The core is being broken: the chamber's frames turn back into its blocks and the hidden ports show again. */
+    public void dismantle(Level level) {
+        LateMachines.CRYO_CHAMBER.syncFrame(level, worldPosition, getBlockState(), false);
     }
 
     /** Broken core: rods, depth module, input and output fall out; the tanks are lost, as with the other machines. */
@@ -450,132 +501,31 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
         }
     }
 
-    private void linkCasings(Level level, BlockPos pos, BlockState state, boolean formedNow) {
-        Direction facing = state.getValue(CryoCoreBlock.FACING);
-        for (int h : new int[]{0, HEIGHT}) {
-            for (int d = 0; d <= DEPTH_D; d++) {
-                for (int s = -HALF_WIDTH; s <= HALF_WIDTH; s++) {
-                    if (h == 0 && d == 0 && s == 0) continue;              // the core itself
-                    BlockEntity be = level.getBlockEntity(local(pos, facing, d, s, h));
-                    if (!(be instanceof CryoCasingBlockEntity casing)) continue;
-                    if (formedNow) casing.setCore(pos); else casing.clearCore();
-                }
-            }
-        }
-    }
-
     // Panel frosting by stage was removed. Tinting was tried and did not and will not work:
     // tint MULTIPLIES the colour, so it can only darken, and frost has to make the glass whiter.
     // If we come back to it, only as a layer over the panel with a separate frost texture.
 
-    /** The refrigerator column lights up together with the core. */
-    private void lightFridges(Level level, BlockPos pos, Direction facing, boolean lit) {
-        for (int h = 1; h < HEIGHT; h++) {
-            BlockPos p = local(pos, facing, FRIDGE_D, FRIDGE_S, h);
-            BlockState st = level.getBlockState(p);
-            if (st.getBlock() instanceof RefrigerationChamberBlock
-                    && st.getValue(RefrigerationChamberBlock.LIT) != lit)
-                level.setBlock(p, st.setValue(RefrigerationChamberBlock.LIT, lit), 3);
-        }
-    }
-
-    /** The first mismatch with the structure description, or null if everything is in place. */
-    @Nullable
-    public Component firstMismatch(Level level, BlockPos pos, BlockState state) {
-        return checkStructure(level, pos, state);
-    }
-
-    /** Position in the core's local axes: d inwards, s sideways, h up. */
-    private static BlockPos local(BlockPos core, Direction facing, int d, int s, int h) {
-        Direction back  = facing.getOpposite();
-        Direction right = facing.getClockWise();
-        return core.relative(back, d).relative(right, s).above(h);
-    }
-
-    @Nullable
-    private Component checkStructure(Level level, BlockPos pos, BlockState state) {
-        Direction facing = state.getValue(CryoCoreBlock.FACING);
-
-        for (int h = 0; h <= HEIGHT; h++) {
-            for (int d = 0; d <= DEPTH_D; d++) {
-                for (int s = -HALF_WIDTH; s <= HALF_WIDTH; s++) {
-                    if (h == 0 && d == 0 && s == 0) continue;              // the core itself
-
-                    BlockPos p = local(pos, facing, d, s, h);
-                    Part want = partAt(d, s, h);
-                    if (!fits(want, level.getBlockState(p)))
-                        return Component.empty().append(want.label()).append(" @ " + p.getX() + ", " + p.getY() + ", " + p.getZ());
-                }
-            }
-        }
-        return null;
-    }
-
-    /** What must stand in this cell. One layout description for both the check and the wand build. */
-    private enum Part {
-        CASING, GLASS, FRIDGE, AIR;
-
-        /** Name shown to the player in the "Missing: ..." message. */
-        Component label() {
-            return switch (this) {
-                case CASING -> ModBlocks.CRYO_CASING.get().getName();
-                case GLASS  -> ModBlocks.CRYO_GLASS.get().getName();
-                case FRIDGE -> ModBlocks.REFRIGERATION_CHAMBER.get().getName();
-                case AIR    -> Component.translatable("msg.industrial_core.cryo.empty_space");
-            };
-        }
-    }
-
-    /** Whether the block fits the cell. A shared criterion for the check and for the wand build. */
-    private static boolean fits(Part want, BlockState st) {
-        return switch (want) {
-            case CASING -> st.getBlock() instanceof CryoCasingBlock;
-            case GLASS  -> st.getBlock() instanceof CryoGlassBlock;
-            case FRIDGE -> st.getBlock() instanceof RefrigerationChamberBlock;
-            case AIR    -> st.isAir();
-        };
-    }
-
-    private static Part partAt(int d, int s, int h) {
-        if (h == 0 || h == HEIGHT) return Part.CASING;
-        if (d == 0 || d == DEPTH_D || s == -HALF_WIDTH || s == HALF_WIDTH) return Part.GLASS;
-        if (d == FRIDGE_D && s == FRIDGE_S) return Part.FRIDGE;
-        return Part.AIR;
-    }
-
     /**
-     * Builds the chamber around the core with the structure wand: in creative for free and over everything, in survival from the inventory and only into empty cells.
-     * <p>
-     * The layout comes from {@link #partAt}, the same one the check uses. Otherwise the build and
-     * the validator would drift apart over time, and the wand would place what the chamber does not accept.
+     * What keeps the chamber from forming, as a chat line, or null if it is formed: the first block out of place
+     * ("Missing: <block> @ x, y, z"), else the kind of port it still lacks. A fresh check, not the last one of the tick.
      */
-    public static void buildStructure(Level level, BlockPos corePos, Direction facing, WandBuild wb) {
-        for (int h = 0; h <= HEIGHT; h++) {
-            for (int d = 0; d <= DEPTH_D; d++) {
-                for (int s = -HALF_WIDTH; s <= HALF_WIDTH; s++) {
-                    if (h == 0 && d == 0 && s == 0) continue;              // the core itself
-                    BlockPos p = local(corePos, facing, d, s, h);
-                    Part part = partAt(d, s, h);
-                    if (fits(part, level.getBlockState(p))) continue;
-                    // in creative the wand clears and overwrites everything, as before;
-                    // in survival it does not break other blocks: it only places into empty cells and from the inventory
-                    if (part == Part.AIR) {
-                        if (wb.free()) wb.overwrite(level, p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                        else wb.markBlocked();
-                        continue;
-                    }
-                    BlockState put = switch (part) {
-                        case CASING -> com.jykito.industrialcore.block.ModBlocks.CRYO_CASING.get().defaultBlockState();
-                        case GLASS  -> com.jykito.industrialcore.block.ModBlocks.CRYO_GLASS.get().defaultBlockState();
-                        default     -> com.jykito.industrialcore.block.ModBlocks.REFRIGERATION_CHAMBER.get().defaultBlockState();
-                    };
-                    // flag 3 inside: neighbours get an update, so panel and casing connections
-                    // come together by themselves, without a second pass
-                    if (wb.free()) wb.overwrite(level, p, put);
-                    else wb.place(level, p, put);
-                }
-            }
-        }
+    @Nullable
+    public MutableComponent firstMismatch(Level level, BlockPos pos, BlockState state) {
+        LateMultiblockPattern.Result r = LateMachines.CRYO_CHAMBER.validate(level, pos, state.getValue(CryoCoreBlock.FACING));
+        BlockPos at = r.at();
+        return switch (r.problem()) {
+            case NONE -> null;
+            case WRONG_BLOCK -> Component.translatable("msg.industrial_core.cryo.missing", Component.empty()
+                    .append(r.expected() == LateMultiblockPattern.Cell.FIXED ? ModBlocks.REFRIGERATION_CHAMBER.get().getName()
+                            : ModBlocks.CRYO_CASING.get().getName())
+                    .append(" @ " + at.getX() + ", " + at.getY() + ", " + at.getZ()));
+            case NO_INPUT -> Component.translatable("gui.industrial_core.late_core.no_input");
+            case NO_OUTPUT -> Component.translatable("gui.industrial_core.late_core.no_output");
+            case NO_ENERGY -> Component.translatable("gui.industrial_core.late_core.no_energy");
+            case NO_HEAT -> Component.translatable("gui.industrial_core.late_core.no_heat");
+            case CHEMICAL_PORT -> Component.translatable("gui.industrial_core.late_core.chemical_port", at.getX(), at.getY(), at.getZ());
+            case DUPLICATE_UPGRADE -> Component.translatable("gui.industrial_core.late_core.duplicate_upgrade", at.getX(), at.getY(), at.getZ());
+        };
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
@@ -591,17 +541,6 @@ public class CryoCoreBlockEntity extends BlockEntity implements Caps.Provider, M
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
         return new CryoChamberMenu(id, inv, this, this.data);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    @Nullable
-    public <T> T getCap(BlockCapability<T, Direction> cap, @Nullable Direction side) {
-        if (cap == Capabilities.EnergyStorage.BLOCK)        return (T) energyStorage;
-        if (cap == Capabilities.ItemHandler.BLOCK)  return (T) automationHandler;
-        if (cap == Capabilities.FluidHandler.BLOCK) return (T) combinedFluid;
-        if (cap == com.jykito.industrialcore.heat.HeatCapability.HEAT) return (T) heatHandler;
-        return null;
     }
 
     @Override

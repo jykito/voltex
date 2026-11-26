@@ -1,6 +1,5 @@
 package com.jykito.industrialcore.block.custom;
 
-import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -9,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -32,15 +32,25 @@ import org.jetbrains.annotations.Nullable;
  * comes apart; the player never holds one. The part is the cell's place in the schema (its piece of the model and the
  * way to the core), FACING the machine's.
  * <p>
- * To the player it is the casing: its name, the casing from a middle click, the casing dropped when broken (its loot
+ * To the player it is the block it stands for ({@link LateMultiblockPattern#standsFor}: the casing, or the machine's
+ * fixed block in an F cell): the casing's name, that block from a middle click and dropped when broken (its loot
  * table). Its shape is its piece, so nothing invisible is in the way, and it hides no faces of its neighbours. Broken,
  * or a neighbour changed (a port or an upgrade pulled out gives no word of its own), it asks the core for a check; a
- * frame whose core is gone turns back into casing. A click with an empty hand opens the core; with an item in hand the
- * item does its own thing (a block is placed against the machine).
+ * frame whose core is gone turns back into what it stands for. A click with an empty hand opens the core's window; with
+ * an item in hand the item does its own thing (a block is placed against the machine).
+ * <p>
+ * The core is the late machine core or another core on the same pipeline (the cryo chamber's): a {@link FramedCore}
+ * block entity that is a {@link MenuProvider}.
  */
 public abstract class LateFrameBlock extends Block {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    /** The block entity of a core whose machine is drawn piece by piece: its frames ask it for a check. */
+    public interface FramedCore {
+        /** Look at the structure on the next tick: a block of the machine changed. */
+        void requestCheck();
+    }
 
     protected LateFrameBlock(Properties props) {
         super(props);
@@ -87,7 +97,12 @@ public abstract class LateFrameBlock extends Block {
 
     private void requestCheck(Level level, BlockPos pos, BlockState state) {
         BlockPos c = core(level, pos, state);
-        if (c != null && level.getBlockEntity(c) instanceof LateMachineCoreBlockEntity be) be.requestCheck();
+        if (c != null && level.getBlockEntity(c) instanceof FramedCore be) be.requestCheck();
+    }
+
+    /** The block this frame stands for in its place: the casing, or the machine's fixed block in an F cell. */
+    public Block standsFor(BlockState state) {
+        return pattern().standsFor(partOf(state));
     }
 
     /** Its piece cut to its cell: the aim and the feet go by the model, not by the block. */
@@ -110,7 +125,7 @@ public abstract class LateFrameBlock extends Block {
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return new ItemStack(pattern().casingBlock());
+        return new ItemStack(standsFor(state));
     }
 
     /** With an item in hand the item acts (placing a block against the machine), not the core's window. */
@@ -123,29 +138,32 @@ public abstract class LateFrameBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         BlockPos c = core(level, pos, state);
         if (c == null) return InteractionResult.PASS;
-        if (!level.isClientSide && level.getBlockEntity(c) instanceof LateMachineCoreBlockEntity be)
+        if (!level.isClientSide && level.getBlockEntity(c) instanceof MenuProvider be)
             ((ServerPlayer) player).openMenu(be, c);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Taken out by anything but the core turning it back into casing: the machine comes apart. */
+    /** Taken out by anything but the core turning it back into what it stands for: the machine comes apart. */
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        if (!level.isClientSide && !newState.is(this) && !newState.is(pattern().casingBlock())) requestCheck(level, pos, state);
+        if (!level.isClientSide && !newState.is(this) && !newState.is(standsFor(state))) requestCheck(level, pos, state);
         super.onRemove(state, level, pos, newState, moving);
     }
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         if (!level.isClientSide) {
-            if (core(level, pos, state) == null) level.setBlock(pos, casingState(level, pos), Block.UPDATE_ALL);
+            if (core(level, pos, state) == null) level.setBlock(pos, casingState(level, pos, partOf(state)), Block.UPDATE_ALL);
             else requestCheck(level, pos, state);
         }
         super.neighborChanged(state, level, pos, block, from, moving);
     }
 
-    /** The casing that stands here again, its state worked out from its neighbours as if placed by hand. */
-    public BlockState casingState(Level level, BlockPos pos) {
-        return Block.updateFromNeighbourShapes(pattern().casingBlock().defaultBlockState(), level, pos);
+    /**
+     * The block that stands in {@code place} again ({@link LateMultiblockPattern#standsFor}: the casing, or the fixed
+     * block), its state worked out from its neighbours as if placed by hand.
+     */
+    public BlockState casingState(Level level, BlockPos pos, int place) {
+        return Block.updateFromNeighbourShapes(pattern().standsFor(place).defaultBlockState(), level, pos);
     }
 }

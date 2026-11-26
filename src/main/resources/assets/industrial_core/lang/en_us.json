@@ -639,6 +639,7 @@
   "block.industrial_core.cryo_casing": "Cryo Casing",
   "block.industrial_core.cryo_core": "Cryo Chamber Core",
   "block.industrial_core.refrigeration_chamber": "Refrigeration Chamber",
+  "block.industrial_core.cryo_frame": "Cryo Chamber Frame",
   "msg.industrial_core.wand.corner_a": "Corner set: %s, %s, %s",
   "msg.industrial_core.wand.size": "Region: %s × %s × %s, blocks: %s",
   "msg.industrial_core.wand.cleared": "Selection cleared",

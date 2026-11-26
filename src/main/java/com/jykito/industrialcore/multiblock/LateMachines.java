@@ -201,4 +201,28 @@ public final class LateMachines {
             new String[]{".......", ".......", ".......", "...C...", ".......", ".......", "......."})
             .advancedTier()
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_MAGNET_FRAME.get());
+
+    /**
+     * Cryo chamber «Three refrigerators» 7x5x5, of cryo casing; not a late machine: its own core
+     * ({@link com.jykito.industrialcore.block.entity.CryoCoreBlockEntity}) with its own slots, tanks and depth only asks
+     * this pattern. A long low vessel of two layers on a 7x5 plinth, the core in the middle of its front, frost grilles
+     * along it and in its lid; three refrigerator towers on the lid, one cell each in the middle row, two layers high:
+     * the lower block of each is a refrigeration chamber (F, one per stage of depth), the upper one casing. Ports go into
+     * the twenty outer plinth cells (P) on any side; the chamber needs an input, an output, an energy and a heat port,
+     * and takes everything through them (several heat ports add up); the buried middle of the plinth is casing. No bay:
+     * the chamber takes no upgrade blocks. Over the lid only the towers are part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js cryo): the casing and the refrigeration chambers turn into
+     * {@code cryo_frame}.
+     */
+    public static final LateMultiblockPattern CRYO_CHAMBER = new LateMultiblockPattern(1,
+            new String[]{"PPPPPPP", "PCCCCCP", "PCCCCCP", "PCCCCCP", "PPPPPPP"},
+            new String[]{"CCCKCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC"},
+            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC"},
+            new String[]{".......", ".......", ".F.F.F.", ".......", "......."},
+            new String[]{".......", ".......", ".C.C.C.", ".......", "......."})
+            .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.CRYO_CASING.get(), null)
+            .fixed(() -> com.jykito.industrialcore.block.ModBlocks.REFRIGERATION_CHAMBER.get())
+            .requiresHeat()
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.CRYO_FRAME.get());
 }

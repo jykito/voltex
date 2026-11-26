@@ -20,7 +20,8 @@ import java.util.List;
  * Schema symbols: C casing (any port can stand in its place), G structural glass,
  * M mechanism block (an upgrade block can stand in its place), K core, "." not checked,
  * P socket: a port, or casing as a blank plug, U bay slot: an upgrade block, or casing for an empty slot;
- * p, s, n: a bay slot of one kind (parallel, speed, no pause), that kind of upgrade or casing.
+ * p, s, n: a bay slot of one kind (parallel, speed, no pause), that kind of upgrade or casing;
+ * F: the machine's own fixed block ({@link #fixed}), such as the cryo chamber's refrigeration chambers.
  * There are no other substitutions: the shape is fixed.
  * <p>
  * A machine takes at most one upgrade of each kind ({@link MechanismUpgradeBlock.Kind}), in mechanism cells and bay slots
@@ -32,9 +33,10 @@ import java.util.List;
  * ({@link Result#sockets()}), and the ports in them are hidden too ({@link com.jykito.industrialcore.block.custom.MultiblockPortBlock#CONCEALED}).
  * <p>
  * {@link #framed}: a concealed machine drawn piece by piece, as the add-on Voltex:Nuclear draws its own. Formed, the core
- * turns the casing of every C, P and U cell into the machine's frame block, which shows that cell's piece of the model
- * ({@link com.jykito.industrialcore.block.custom.LateFrameBlock}); the frame block counts as casing in its own cell. Such a
- * schema is a full grid (every layer and row of the same size), and its cells are numbered by {@link #place}.
+ * turns the casing of every C, P and U cell (and the fixed block of every F cell) into the machine's frame block, which
+ * shows that cell's piece of the model ({@link com.jykito.industrialcore.block.custom.LateFrameBlock}); the frame block
+ * counts as what it stands for in its own cell ({@link #standsFor}). Such a schema is a full grid (every layer and row of
+ * the same size), and its cells are numbered by {@link #place}. {@link #syncFrame} does the swap for the core.
  * <p>
  * {@link #advancedTier()}: a tier two machine, advanced casing and advanced glass instead of the regular ones.
  * {@link #requiresHeat()}: the machine needs at least one heat port.
@@ -50,7 +52,7 @@ public final class LateMultiblockPattern {
      * Schema cells. The ordinal goes to the client GUI, so new values go at the end. {@link #PLAIN} is never in a schema:
      * it is what a concealed machine reports for a casing cell, where a port does not count.
      */
-    public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET, BAY, PLAIN, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE }
+    public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET, BAY, PLAIN, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, FIXED }
 
     /**
      * What is wrong with the structure. The ordinal goes to the client GUI, so new values go at the end.
@@ -75,7 +77,7 @@ public final class LateMultiblockPattern {
     private final Cell[][][] cells;   // [layer][d][s]
     private final int coreLayer, coreRow, half;
     private boolean advanced, needsHeat, concealed, chemical;
-    private @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> casingBlock, glassBlock, frameBlock;
+    private @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> casingBlock, glassBlock, frameBlock, fixedBlock;
 
     /**
      * @param coreLayer index of the layer (from the bottom) the core is in
@@ -115,6 +117,11 @@ public final class LateMultiblockPattern {
         this.casingBlock = casing; this.glassBlock = glass; return this;
     }
 
+    /** The block of the schema's F cells (one kind per machine): only it, or the machine's own frame, stands there. */
+    public LateMultiblockPattern fixed(java.util.function.Supplier<Block> block) {
+        this.fixedBlock = block; return this;
+    }
+
     /** Formed, the machine hides its blocks and ports and the core's renderer draws it; ports go into sockets only. */
     public LateMultiblockPattern concealed() { concealed = true; return this; }
     public boolean isConcealed() { return concealed; }
@@ -135,6 +142,13 @@ public final class LateMultiblockPattern {
     public @org.jetbrains.annotations.Nullable Block frame() { return frameBlock == null ? null : frameBlock.get(); }
     /** The casing this pattern is built of (the regular, the advanced or an add-on's own). */
     public Block casingBlock() { return casing(); }
+    /**
+     * The block a frame in {@code place} stands for: the fixed block in an F cell, else the casing (also for the extra
+     * pieces past the places, which never stand in the world).
+     */
+    public Block standsFor(int place) {
+        return place >= 0 && place < places() && cellAt(place) == Cell.FIXED && fixedBlock != null ? fixedBlock.get() : casing();
+    }
 
     /** The number of a cell in a framed (full grid) schema: layer by layer, row by row from the face, left to right. */
     public int place(int h, int d, int s) { return (h * cells[0].length + d) * cells[0][0].length + s; }
@@ -172,6 +186,7 @@ public final class LateMultiblockPattern {
 
     private Block casing() { return casingBlock != null ? casingBlock.get() : advanced ? ModBlocks.MULTIBLOCK_CASING_ADVANCED.get() : ModBlocks.MULTIBLOCK_CASING.get(); }
     private Block glass()  { return glassBlock != null ? glassBlock.get() : advanced ? ModBlocks.STRUCTURAL_GLASS_ADVANCED.get() : ModBlocks.STRUCTURAL_GLASS.get(); }
+    private @org.jetbrains.annotations.Nullable Block fixedOrNull() { return fixedBlock == null ? null : fixedBlock.get(); }
 
     private static Cell parse(char c) {
         return switch (c) {
@@ -185,6 +200,7 @@ public final class LateMultiblockPattern {
             case 'p' -> Cell.BAY_PARALLEL;
             case 's' -> Cell.BAY_SPEED;
             case 'n' -> Cell.BAY_NO_PAUSE;
+            case 'F' -> Cell.FIXED;
             default -> throw new IllegalArgumentException("unknown schema symbol: " + c);
         };
     }
@@ -241,6 +257,7 @@ public final class LateMultiblockPattern {
                         }
                         case GLASS -> b == glass();
                         case MECHANISM -> b instanceof MechanismUpgradeBlock || b == ModBlocks.MECHANISM_BLOCK.get();
+                        case FIXED -> b == fixedOrNull() || frame;
                         default -> true;
                     };
                     if (!ok) return fail(want == Cell.CASING && concealed ? Cell.PLAIN : want, p);
@@ -315,6 +332,7 @@ public final class LateMultiblockPattern {
                     Block put = switch (want) {
                         case GLASS -> glass();
                         case MECHANISM -> ModBlocks.MECHANISM_BLOCK.get();
+                        case FIXED -> fixedOrNull() != null ? fixedOrNull() : casing();
                         default -> casing();
                     };
                     wb.place(level, p, put.defaultBlockState());
@@ -338,8 +356,50 @@ public final class LateMultiblockPattern {
             case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE -> (b instanceof MechanismUpgradeBlock up && slotTakes(want, up.kind())) || b == casing() || frame;
             case GLASS -> b == glass();
             case MECHANISM -> b instanceof MechanismUpgradeBlock || b == ModBlocks.MECHANISM_BLOCK.get();
+            case FIXED -> b == fixedOrNull() || frame;
             default -> true;
         };
+    }
+
+    /**
+     * A framed machine ({@link #framed}) as the world shows it, formed or not. Formed: what each cell's frame stands for
+     * ({@link #standsFor}: the casing, or the fixed block of an F cell) turns into the frame block with that cell's piece,
+     * the ports and the upgrades hide (the core's renderer draws them) and the core shows its own piece (its
+     * {@code formed} state, {@link com.jykito.industrialcore.block.custom.LateMachineCoreBlock#FORMED}). Not formed: this
+     * machine's own frames turn back into what they stand for and everything shows again. Idempotent: it only changes
+     * what differs. Returns the core's state as it is afterwards.
+     *
+     * @param coreState the core's state, for its facing
+     */
+    public BlockState syncFrame(Level level, BlockPos core, BlockState coreState, boolean formed) {
+        Direction facing = coreState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        com.jykito.industrialcore.block.custom.LateFrameBlock frame = (com.jykito.industrialcore.block.custom.LateFrameBlock) frame();
+        for (int place = 0; place < places(); place++) {
+            Cell cell = cellAt(place);
+            if (cell == Cell.ANY || cell == Cell.CORE) continue;
+            BlockPos p = toWorld(core, facing, place);
+            if (!level.isLoaded(p)) continue;
+            BlockState s = level.getBlockState(p), want = s;
+            if (formed) {
+                if (s.is(standsFor(place))) want = frame.placed(place, facing);
+                else if (s.getBlock() instanceof MultiblockPortBlock) want = s.setValue(MultiblockPortBlock.CONCEALED, true);
+                else if (s.getBlock() instanceof MechanismUpgradeBlock) want = s.setValue(MechanismUpgradeBlock.HIDDEN, true);
+            } else {
+                if (s.is(frame) && frame.partOf(s) == place && s.getValue(com.jykito.industrialcore.block.custom.LateFrameBlock.FACING) == facing)
+                    want = frame.casingState(level, p, place);
+                else if (s.getBlock() instanceof MultiblockPortBlock) want = s.setValue(MultiblockPortBlock.CONCEALED, false);
+                else if (s.getBlock() instanceof MechanismUpgradeBlock) want = s.setValue(MechanismUpgradeBlock.HIDDEN, false);
+            }
+            if (want != s) level.setBlock(p, want, Block.UPDATE_ALL);
+        }
+        // the world's state, not the one the tick started with: setting a frame may have updated the core's neighbours
+        BlockState now = level.getBlockState(core);
+        net.minecraft.world.level.block.state.properties.BooleanProperty formedProp = com.jykito.industrialcore.block.custom.LateMachineCoreBlock.FORMED;
+        if (now.hasProperty(formedProp) && now.getValue(formedProp) != formed) {
+            now = now.setValue(formedProp, formed);
+            level.setBlock(core, now, Block.UPDATE_CLIENTS);
+        }
+        return now;
     }
 
     private static Result fail(Cell want, BlockPos p) {

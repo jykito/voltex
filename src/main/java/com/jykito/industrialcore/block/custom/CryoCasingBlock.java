@@ -24,8 +24,8 @@ import java.util.Map;
  * This way, instead of sixteen texture variants per face, two textures cover the whole block:
  * a seamless fill and the frame material.
  * <p>
- * The casing also <b>accepts heat on behalf of the core</b>: the core has six faces, and a deep stage needs
- * several pipe lines. Details in {@link com.jykito.industrialcore.block.entity.CryoCasingBlockEntity}.
+ * The casing passes nothing to the core: the chamber takes heat, power, coolant and items through port blocks in its
+ * plinth sockets. Formed, the core turns it into the chamber's frame ({@link CryoFrameBlock}).
  */
 public class CryoCasingBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
 
@@ -82,7 +82,7 @@ public class CryoCasingBlock extends Block implements net.minecraft.world.level.
         return level.getBlockState(pos.relative(dir)).getBlock() instanceof CryoCasingBlock;
     }
 
-    /** The entity only forwards heat to the core and does not tick; the block has no ticker on purpose. */
+    /** The entity holds nothing and does not tick (kept for old worlds and the wrench); the block has no ticker on purpose. */
     @Nullable
     @Override
     public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
