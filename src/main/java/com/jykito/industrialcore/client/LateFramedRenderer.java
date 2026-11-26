@@ -7,6 +7,7 @@ import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
+import com.jykito.industrialcore.multiblock.BlastFurnacePieces;
 import com.jykito.industrialcore.multiblock.CompressorPieces;
 import com.jykito.industrialcore.multiblock.CrafterPieces;
 import com.jykito.industrialcore.multiblock.FluidEnricherPieces;
@@ -15,6 +16,7 @@ import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.multiblock.LiquefierPieces;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
+import com.jykito.industrialcore.multiblock.MagnetPieces;
 import com.jykito.industrialcore.multiblock.RollingMillPieces;
 import com.jykito.industrialcore.multiblock.WasherPieces;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -52,10 +54,11 @@ import java.util.function.Function;
 /**
  * What changes on a formed late machine drawn piece by piece ({@link LateMultiblockPattern#framed}), drawn by its core;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
- * {@link #machineOf} with FORMED; the other late cores share the block entity type and are skipped.
+ * {@link #machineOf} (every late core of Voltex) with FORMED; a core of this type not listed there is skipped.
  * <ul>
  *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
- *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window),
+ *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window, the
+ *   blast furnace's round lamps chasing round its collar, the late magnet's plasma band running round its head),
  *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
  *   screen and the status lamps are an animated texture on the core's own piece instead.</li>
  *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
@@ -112,7 +115,11 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                     ModBlocks.MULTIBLOCK_ROLLING_MILL.get(), new Machine(LateMachines.ROLLING_MILL,
                             RollingMillPieces.SOCKET_PART, RollingMillPieces.CARD_PART, live("rolling_mill")),
                     ModBlocks.MULTIBLOCK_LIQUEFIER.get(), new Machine(LateMachines.LIQUEFIER,
-                            LiquefierPieces.SOCKET_PART, LiquefierPieces.CARD_PART, live("liquefier")));
+                            LiquefierPieces.SOCKET_PART, LiquefierPieces.CARD_PART, live("liquefier")),
+                    ModBlocks.MULTIBLOCK_BLAST_FURNACE.get(), new Machine(LateMachines.BLAST_FURNACE,
+                            BlastFurnacePieces.SOCKET_PART, BlastFurnacePieces.CARD_PART, live("blast_furnace")),
+                    ModBlocks.MULTIBLOCK_MAGNET.get(), new Machine(LateMachines.MAGNET,
+                            MagnetPieces.SOCKET_PART, MagnetPieces.CARD_PART, live("magnet")));
         return machines;
     }
 

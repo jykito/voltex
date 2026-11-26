@@ -1667,7 +1667,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_blast_furnace",
           "title": "Industrial Blast Furnace",
-          "subtitle": "A big blast furnace, 7×5×4",
+          "subtitle": "A round shaft with a collar, 5×5×6",
           "tags": [
             {
               "text": "Heat",
@@ -1685,11 +1685,15 @@
         },
         {
           "type": "text",
-          "text": "Besides power it needs **heat**. Put a heat port on the casing and run a heat pipe into it. While the port holds less heat than the recipe needs, the furnace waits. The core window shows how much there is and how much is needed. Heat is not used up, it just has to be kept there."
+          "text": "Besides power it needs **heat**. Put a heat port into one of the plinth sockets and run a heat pipe into it. A port hidden in the plinth takes heat just like an open one. While the port holds less heat than the recipe needs, the furnace waits. The core window shows how much there is and how much is needed. Heat is not used up, it just has to be kept there."
         },
         {
           "type": "text",
-          "text": "It is a tunnel: a wide base seven blocks across, twenty mechanism blocks inside, narrowing upward to a glass ridge. The core sits in a glass band at the front. Built from advanced casing and advanced glass."
+          "text": "The blast furnace is built from advanced casing, with no glass or mechanism blocks: 5×5 at the base and six blocks tall. A round 3×3 shaft five layers high stands on a 5×5 plinth, with four down pipes at its corners and a dark ring round it below the middle. In the fifth layer a wide round collar runs round the shaft across the whole plinth, with three round lamps on each side. A grilled cap closes the shaft on top, with the glow of the charge under it. The core sits in the second layer, at the foot of the shaft in the middle of its face. A covered taphole lies on the plinth in front of the core, so the plinth's front row stands one block before the core. Round the shaft above the plinth is empty: you can walk round it on the plinth, with three blocks of headroom under the collar. In the collar's layer only its four corners are empty. Ports go only into the bottom layer, into any of its sixteen outer cells, and so does the heat port. Once the furnace forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the shaft's left side, seen from the front, in the middle of its flat wall, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain advanced casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "stats",
@@ -1723,34 +1727,49 @@
             },
             "layers": [
               [
-                "CCICOCC",
-                "CCCCCCC",
-                "CCCCCCC",
-                "CCCCCCC",
-                "CCCECCC"
+                "CCCCC",
+                "CCCCC",
+                "CCCCC",
+                "CCCCC",
+                "HIOEC"
               ],
               [
-                "CGGKGGC",
-                "CMMMMMC",
-                "CMMMMMC",
-                "CMMMMMC",
-                "CCCHCCC"
+                ".....",
+                ".CKC.",
+                ".CCC.",
+                ".CCC.",
+                "....."
               ],
               [
-                ".......",
-                "CCCCCCC",
-                "CMMMMMC",
-                "CCCCCCC",
-                "......."
+                ".....",
+                ".CCC.",
+                ".CCC.",
+                ".CCC.",
+                "....."
               ],
               [
-                ".......",
-                ".......",
-                "CGGGGGC",
-                ".......",
-                "......."
+                ".....",
+                ".CCC.",
+                ".CCC.",
+                ".CCC.",
+                "....."
+              ],
+              [
+                ".CCC.",
+                "CCCCC",
+                "CCCCC",
+                "CCCCC",
+                ".CCC."
+              ],
+              [
+                ".....",
+                ".CCC.",
+                ".CCC.",
+                ".CCC.",
+                "....."
               ]
-            ]
+            ],
+            "model": "multiblock_blast_furnace"
           }
         },
         {
@@ -1768,6 +1787,10 @@
             {
               "text": "Ports",
               "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }
@@ -1871,7 +1894,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_magnet",
           "title": "Industrial Electromagnet",
-          "subtitle": "The late-game magnet, 7×9×7",
+          "subtitle": "A coil tower, 7×7×9",
           "tags": [
             {
               "text": "Accelerating",
@@ -1889,7 +1912,11 @@
         },
         {
           "type": "text",
-          "text": "It is a tower. A plate holds a pedestal with the core and four posts in the corners, then comes a thin glass stem, a head of nine mechanism blocks under a glass dome, and a crown. The plate sticks out two blocks in front of the core. Built from advanced casing and advanced glass."
+          "text": "The electromagnet is built from advanced casing, with no glass or mechanism blocks: 7×7 at the base and nine blocks tall. At the bottom lies a 7×7 slab with its corners cut. On it stands a 3×3 pedestal three layers high, with field grilles on its face and right side. Four copper coil posts two layers high stand round the pedestal at the corners, each with a beacon on top. A cross-shaped trunk two layers high rises from the pedestal, with slot lamps at the ends of its arms. Above it is a wide round head two layers high, 5×5 without its corners: a plasma band runs round its rim, with round lamps on top and underneath. A spike with a beacon stands in the middle of the very top. The core sits in the second layer, at the foot of the pedestal in the middle of its face, so the slab sticks out two blocks in front of the core. Above the slab only the pedestal, the posts, the trunk, the head and the spike belong to the machine, and everything else is empty: you can walk round the pedestal and the posts on the slab, with five blocks of headroom under the head. Ports go only into the bottom layer, into any of the slab's twenty outer cells. Once the electromagnet forms, the casing turns into the machine's body and the ports sink into the slab."
+        },
+        {
+          "type": "text",
+          "text": "On the pedestal's left side, seen from the front, in the middle of the wall, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain advanced casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1901,18 +1928,17 @@
               "K": "industrial_core:multiblock_magnet",
               "I": "industrial_core:multiblock_input_port",
               "O": "industrial_core:multiblock_output_port",
-              "E": "industrial_core:multiblock_energy_port",
-              "H": "industrial_core:multiblock_heat_port"
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                ".CICOC.",
+                ".CCCCC.",
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
                 "CCCCCCC",
-                ".CCECC."
+                ".IOECC."
               ],
               [
                 ".......",
@@ -1925,68 +1951,69 @@
               ],
               [
                 ".......",
-                ".G...G.",
-                "...G...",
-                "..GMG..",
-                "...G...",
-                ".G...G.",
-                "......."
-              ],
-              [
-                ".......",
                 ".C...C.",
-                "...G...",
-                "..GMG..",
-                "...G...",
+                "..CCC..",
+                "..CCC..",
+                "..CCC..",
                 ".C...C.",
                 "......."
               ],
               [
                 ".......",
                 ".......",
+                "..CCC..",
+                "..CCC..",
+                "..CCC..",
+                ".......",
+                "......."
+              ],
+              [
+                ".......",
+                ".......",
                 "...C...",
-                "..CMC..",
+                "..CCC..",
                 "...C...",
                 ".......",
                 "......."
               ],
               [
                 ".......",
+                ".......",
                 "...C...",
+                "..CCC..",
                 "...C...",
-                ".CCMCC.",
-                "...C...",
-                "...C...",
+                ".......",
                 "......."
               ],
               [
                 ".......",
                 "..CCC..",
-                ".CMMMC.",
-                ".CMMMC.",
-                ".CMMMC.",
+                ".CCCCC.",
+                ".CCCCC.",
+                ".CCCCC.",
                 "..CCC..",
                 "......."
               ],
               [
                 ".......",
-                "..C.C..",
-                ".CGGGC.",
-                "..GGG..",
-                ".CGGGC.",
-                "..C.C..",
+                "..CCC..",
+                ".CCCCC.",
+                ".CCCCC.",
+                ".CCCCC.",
+                "..CCC..",
                 "......."
               ],
               [
                 ".......",
-                "..C.C..",
-                ".C...C.",
                 ".......",
-                ".C...C.",
-                "..C.C..",
+                ".......",
+                "...C...",
+                ".......",
+                ".......",
                 "......."
               ]
-            ]
+            ],
+            "model": "multiblock_magnet"
           }
         },
         {
@@ -2000,6 +2027,10 @@
             {
               "text": "Ports",
               "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }

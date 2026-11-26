@@ -273,8 +273,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     /**
      * The formed late machines drawn piece by piece are drawn around their core ({@code client.LateFramedRenderer}), so
      * the render box takes the whole machine: how far it reaches from the core sideways and up or down, in blocks, the
-     * same for every facing (a machine added to the renderer's {@code machineOf} gets its line here). The other late
-     * cores draw nothing there. Forge 1.20.1 asks the block entity for this box, NeoForge 1.21.1 asks the renderer.
+     * same for every facing (a machine added to the renderer's {@code machineOf} gets its line here). A core not listed
+     * here draws nothing there. Forge 1.20.1 asks the block entity for this box, NeoForge 1.21.1 asks the renderer.
      */
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox() {
@@ -288,6 +288,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         if (s.is(ModBlocks.MULTIBLOCK_FLUID_ENRICHER.get())) return box.inflate(5, 4, 5);
         if (s.is(ModBlocks.MULTIBLOCK_ROLLING_MILL.get())) return box.inflate(4, 4, 4);
         if (s.is(ModBlocks.MULTIBLOCK_LIQUEFIER.get())) return box.inflate(5, 4, 5);
+        if (s.is(ModBlocks.MULTIBLOCK_BLAST_FURNACE.get())) return box.inflate(4, 5, 4);
+        if (s.is(ModBlocks.MULTIBLOCK_MAGNET.get())) return box.inflate(5, 8, 5);
         return box;
     }
 

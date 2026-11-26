@@ -126,7 +126,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE_NACELLE_BE.get(),
                 com.jykito.industrialcore.client.wind.WindTurbineBER::new);
         // the moving parts of the formed late machines drawn piece by piece (crusher, furnace, compressor, washer,
-        // assembler, enricher, rolling mill, liquefier); the other late cores share the type and draw nothing here
+        // assembler, enricher, rolling mill, liquefier, blast furnace, magnet: every core of this type)
         event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateFramedRenderer::new);
     }
 
