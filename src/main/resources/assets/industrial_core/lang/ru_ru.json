@@ -639,6 +639,7 @@
   "block.industrial_core.cryo_casing": "Криопанель корпуса",
   "block.industrial_core.cryo_core": "Ядро криокамеры",
   "block.industrial_core.refrigeration_chamber": "Холодильная камера",
+  "block.industrial_core.cryo_frame": "Каркас криокамеры",
   "msg.industrial_core.wand.corner_a": "Угол отмечен: %s, %s, %s",
   "msg.industrial_core.wand.size": "Область: %s × %s × %s, блоков: %s",
   "msg.industrial_core.wand.cleared": "Выделение сброшено",

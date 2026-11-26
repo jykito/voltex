@@ -3,6 +3,7 @@ package com.jykito.industrialcore.block.custom;
 import com.jykito.industrialcore.block.entity.CryoCoreBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,31 +29,43 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Cryo chamber core: the controlling block of the multiblock.
  * <p>
- * RMB opens the panel. Sneaking gives a structure report: formed, or the first place that does not match.
- * The report stayed a separate action because finding one wrong panel in a 5x5x5 shell
+ * RMB opens the panel. Sneaking gives a structure report: formed, or the first place that does not match (or the
+ * port kind the chamber still lacks). The report stayed a separate action because finding one wrong block in the shell
  * by eye is painful, and the panel cannot tell you.
+ * <p>
+ * The chamber is drawn piece by piece once formed, as the late machines are ({@link LateFrameBlock}): FORMED (the late
+ * cores' own property) shows the core's piece of the model.
  */
 public class CryoCoreBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
-    /** Broken core: its contents fall out (rods, depth module, input, output). */
+    /**
+     * Broken core: its contents fall out, and the chamber's frames turn back into casing and refrigeration chambers
+     * (the hidden ports show again) before the entity goes.
+     */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CryoCoreBlockEntity core) core.dropContents();
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CryoCoreBlockEntity core) {
+            core.dropContents();
+            if (!level.isClientSide) core.dismantle(level);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** The chamber is formed and drawn piece by piece: the blockstate shows the core's own piece of the model. */
+    public static final BooleanProperty FORMED = LateMachineCoreBlock.FORMED;
 
     public CryoCoreBlock(Properties props) {
         super(props);
         registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(LIT, false));
+                .setValue(LIT, false)
+                .setValue(FORMED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING, LIT);
+        b.add(FACING, LIT, FORMED);
     }
 
     @Nullable @Override
@@ -68,12 +81,11 @@ public class CryoCoreBlock extends HorizontalDirectionalBlock implements EntityB
     public InteractionResult use(BlockState state, Level level, BlockPos pos,
                                  Player player, InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CryoCoreBlockEntity be) {
-            Component miss = be.firstMismatch(level, pos, state);
+            MutableComponent miss = be.firstMismatch(level, pos, state);
             // An unformed chamber does not open the panel: an empty window explains nothing, but
             // the first mismatch does. Sneaking gives the report on a formed one too.
             if (miss != null) {
-                player.displayClientMessage(
-                        Component.translatable("msg.industrial_core.cryo.missing", miss).withStyle(ChatFormatting.RED), false);
+                player.displayClientMessage(miss.withStyle(ChatFormatting.RED), false);
             } else if (player.isShiftKeyDown()) {
                 player.displayClientMessage(
                         Component.translatable("msg.industrial_core.cryo.formed").withStyle(ChatFormatting.GREEN), false);

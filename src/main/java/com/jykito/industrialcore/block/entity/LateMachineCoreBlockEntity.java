@@ -52,7 +52,7 @@ import java.util.List;
  * Heat (liquefier): a recipe with a threshold runs only while the total heat in the heat ports is not below the threshold.
  * Heat is not spent, the ports cool down by themselves without inflow.
  */
-public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvider {
+public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvider, com.jykito.industrialcore.block.custom.LateFrameBlock.FramedCore {
 
     /** Parallel without upgrade blocks; parallel blocks add their bonus to it. */
     public static final int BASE_PARALLEL = 64;
@@ -171,50 +171,14 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     protected void onFormedChanged(Level level, boolean formed) {}
 
     /** Look at the structure on the next tick: a frame block asks when a block of the machine changed. */
+    @Override
     public void requestCheck() { checkTimer = CHECK_INTERVAL; }
-
-    /**
-     * A machine drawn piece by piece ({@link LateMultiblockPattern#framed}): formed, the casing of each cell turns into the
-     * frame block with that cell's piece, the ports and the upgrades hide (the renderer draws them) and the core shows its
-     * own piece; not formed, the machine's own frames turn back into casing and everything shows again. Idempotent: it
-     * only changes what differs. Returns the core's state as it is afterwards.
-     */
-    private BlockState syncFrame(Level level, BlockPos pos, BlockState state, LateMultiblockPattern pattern, boolean formed) {
-        Direction facing = state.getValue(LateMachineCoreBlock.FACING);
-        com.jykito.industrialcore.block.custom.LateFrameBlock frame = (com.jykito.industrialcore.block.custom.LateFrameBlock) pattern.frame();
-        for (int place = 0; place < pattern.places(); place++) {
-            LateMultiblockPattern.Cell cell = pattern.cellAt(place);
-            if (cell == LateMultiblockPattern.Cell.ANY || cell == LateMultiblockPattern.Cell.CORE) continue;
-            BlockPos p = pattern.toWorld(pos, facing, place);
-            if (!level.isLoaded(p)) continue;
-            BlockState s = level.getBlockState(p), want = s;
-            if (formed) {
-                if (s.is(pattern.casingBlock())) want = frame.placed(place, facing);
-                else if (s.getBlock() instanceof com.jykito.industrialcore.block.custom.MultiblockPortBlock)
-                    want = s.setValue(com.jykito.industrialcore.block.custom.MultiblockPortBlock.CONCEALED, true);
-                else if (s.getBlock() instanceof MechanismUpgradeBlock) want = s.setValue(MechanismUpgradeBlock.HIDDEN, true);
-            } else {
-                if (s.is(frame) && frame.partOf(s) == place && s.getValue(com.jykito.industrialcore.block.custom.LateFrameBlock.FACING) == facing)
-                    want = frame.casingState(level, p);
-                else if (s.getBlock() instanceof com.jykito.industrialcore.block.custom.MultiblockPortBlock)
-                    want = s.setValue(com.jykito.industrialcore.block.custom.MultiblockPortBlock.CONCEALED, false);
-                else if (s.getBlock() instanceof MechanismUpgradeBlock) want = s.setValue(MechanismUpgradeBlock.HIDDEN, false);
-            }
-            if (want != s) level.setBlock(p, want, net.minecraft.world.level.block.Block.UPDATE_ALL);
-        }
-        // the world's state, not the one the tick started with: setting a frame may have updated the core's neighbours
-        BlockState now = level.getBlockState(pos);
-        if (now.getBlock() instanceof LateMachineCoreBlock && now.getValue(LateMachineCoreBlock.FORMED) != formed) {
-            now = now.setValue(LateMachineCoreBlock.FORMED, formed);
-            level.setBlock(pos, now, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        }
-        return now;
-    }
 
     /** The core is gone: show the ports again and let the add-on show its frame. */
     public void dismantle(Level level) {
         LateMachineCoreBlock block = (LateMachineCoreBlock) getBlockState().getBlock();
-        if (block.pattern().isFramed()) syncFrame(level, worldPosition, getBlockState(), block.pattern(), false);
+        // a machine drawn piece by piece: its frames turn back into casing (LateMultiblockPattern.syncFrame)
+        if (block.pattern().isFramed()) block.pattern().syncFrame(level, worldPosition, getBlockState(), false);
         if (block.pattern().isConcealed())
             for (BlockPos p : block.pattern().socketPositions(worldPosition, getBlockState().getValue(LateMachineCoreBlock.FACING)))
                 setConcealed(level, p, false);
@@ -321,7 +285,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
                 com.jykito.industrialcore.advancement.VoltexEventTrigger.award(level, pos, 16,
                         com.jykito.industrialcore.advancement.VoltexEventTrigger.LATE_FORMED);
             if (first || wasFormed != structure.formed()) onFormedChanged(level, structure.formed());
-            if (block.pattern().isFramed()) state = syncFrame(level, pos, state, block.pattern(), structure.formed());
+            // a machine drawn piece by piece: formed, its casing turns into the frame; else its frames back into casing
+            if (block.pattern().isFramed()) state = block.pattern().syncFrame(level, pos, state, structure.formed());
             if (block.pattern().isConcealed()) syncConcealed(level, state, block.pattern());
         }
         List<EnergyPortBlockEntity> energy = energyPorts(level);

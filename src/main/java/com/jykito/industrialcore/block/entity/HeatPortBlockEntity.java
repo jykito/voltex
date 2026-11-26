@@ -16,7 +16,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Late multiblock heat port: takes heat from heat pipes and holds it, like the small liquefier.
  * While heat is supplied the level holds; without inflow it cools by 1 per tick.
- * The core only compares the level with the recipe threshold, it does not spend heat.
+ * A late core only compares the level with the recipe threshold, it does not spend heat. The cryo chamber burns heat as
+ * fuel instead: it empties its heat ports every tick ({@link #take}), so the pipes keep pumping at their full rate.
  */
 public class HeatPortBlockEntity extends BlockEntity {
 
@@ -44,6 +45,13 @@ public class HeatPortBlockEntity extends BlockEntity {
     }
 
     public int getHeat() { return heat; }
+
+    /** Takes up to {@code max} of the heat out of the port and returns how much it took (the cryo chamber's fuel). */
+    public int take(int max) {
+        int taken = Math.min(heat, Math.max(0, max));
+        if (taken > 0) { heat -= taken; setChanged(); }
+        return taken;
+    }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, HeatPortBlockEntity be) {
         if (!be.receiving && be.heat > 0) { be.heat--; be.setChanged(); }

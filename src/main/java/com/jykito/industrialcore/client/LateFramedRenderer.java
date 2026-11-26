@@ -6,10 +6,12 @@ import com.jykito.industrialcore.block.custom.LateFrameBlock;
 import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
+import com.jykito.industrialcore.block.entity.CryoCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.BlastFurnacePieces;
 import com.jykito.industrialcore.multiblock.CompressorPieces;
 import com.jykito.industrialcore.multiblock.CrafterPieces;
+import com.jykito.industrialcore.multiblock.CryoPieces;
 import com.jykito.industrialcore.multiblock.FluidEnricherPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
@@ -44,6 +46,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -54,13 +57,16 @@ import java.util.function.Function;
 /**
  * What changes on a formed late machine drawn piece by piece ({@link LateMultiblockPattern#framed}), drawn by its core;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
- * {@link #machineOf} (every late core of Voltex) with FORMED; a core of this type not listed there is skipped.
+ * {@link #machines} (every late core of Voltex, and the cryo chamber's core, which has its own block entity type: the
+ * renderer is registered for both) with FORMED; a core of these types not listed there is skipped.
  * <ul>
  *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
  *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window, the
  *   blast furnace's round lamps chasing round its collar, the late magnet's plasma band running round its head),
  *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
- *   screen and the status lamps are an animated texture on the core's own piece instead.</li>
+ *   screen and the status lamps are an animated texture on the core's own piece instead. A group named
+ *   {@code stageK} (the cryo chamber's refrigerator towers, one each) runs only while the core is LIT and its stage is
+ *   K or deeper ({@link CryoCoreBlockEntity#getStage}, the client's copy), else it shows its stopped frame.</li>
  *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
  *   at rest while the core is not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
@@ -73,13 +79,13 @@ import java.util.function.Function;
  * light. The light of a cell is the brightest of the six around it (a hidden port or upgrade is dark inside).
  * Everything comes from block states and the game time: the server sends nothing per frame.
  * <p>
- * The render box is the block entity's own on Forge 1.20.1 ({@link LateMachineCoreBlockEntity#getRenderBoundingBox()}),
- * which holds how far each machine reaches from its core.
+ * The render box is the block entity's own on Forge 1.20.1 ({@link LateMachineCoreBlockEntity#getRenderBoundingBox()},
+ * {@link CryoCoreBlockEntity#getRenderBoundingBox()}), which holds how far each machine reaches from its core.
  * <p>
  * The guide's model view draws the same formed machine from its schema ({@link #renderGuide}): the pieces the chunk holds
  * in the world, then this renderer's own drawing ({@link #drawMoving}) over them, as a working machine at full light.
  */
-public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBlockEntity> {
+public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
 
     private static final Direction[] SIDES = {null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
@@ -94,32 +100,38 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
 
     /**
      * The machines drawn piece by piece, by core block. A new machine plugs in here with its export: its line in this map,
-     * its reach in {@link LateMachineCoreBlockEntity#getRenderBoundingBox()}, and for the guide's model view only the
+     * its reach in its core block entity's {@code getRenderBoundingBox()} ({@link LateMachineCoreBlockEntity}, or the
+     * machine's own core type), and for the guide's model view only the
      * {@code "model"} field of its schema in the guide generator, naming this core block (screen.GuideStructureModels).
      */
     private static Map<Block, Machine> machines() {
         if (machines == null)
-            machines = Map.of(
-                    ModBlocks.MULTIBLOCK_MACERATOR.get(), new Machine(LateMachines.MACERATOR,
-                            MaceratorPieces.SOCKET_PART, MaceratorPieces.CARD_PART, live("macerator")),
-                    ModBlocks.MULTIBLOCK_FURNACE.get(), new Machine(LateMachines.FURNACE,
-                            FurnacePieces.SOCKET_PART, FurnacePieces.CARD_PART, live("furnace")),
-                    ModBlocks.MULTIBLOCK_COMPRESSOR.get(), new Machine(LateMachines.COMPRESSOR,
-                            CompressorPieces.SOCKET_PART, CompressorPieces.CARD_PART, live("compressor")),
-                    ModBlocks.MULTIBLOCK_WASHER.get(), new Machine(LateMachines.WASHER,
-                            WasherPieces.SOCKET_PART, WasherPieces.CARD_PART, live("washer")),
-                    ModBlocks.MULTIBLOCK_CRAFTER.get(), new Machine(LateMachines.CRAFTER,
-                            CrafterPieces.SOCKET_PART, CrafterPieces.CARD_PART, live("crafter")),
-                    ModBlocks.MULTIBLOCK_FLUID_ENRICHER.get(), new Machine(LateMachines.FLUID_ENRICHER,
-                            FluidEnricherPieces.SOCKET_PART, FluidEnricherPieces.CARD_PART, live("fluid_enricher")),
-                    ModBlocks.MULTIBLOCK_ROLLING_MILL.get(), new Machine(LateMachines.ROLLING_MILL,
-                            RollingMillPieces.SOCKET_PART, RollingMillPieces.CARD_PART, live("rolling_mill")),
-                    ModBlocks.MULTIBLOCK_LIQUEFIER.get(), new Machine(LateMachines.LIQUEFIER,
-                            LiquefierPieces.SOCKET_PART, LiquefierPieces.CARD_PART, live("liquefier")),
-                    ModBlocks.MULTIBLOCK_BLAST_FURNACE.get(), new Machine(LateMachines.BLAST_FURNACE,
-                            BlastFurnacePieces.SOCKET_PART, BlastFurnacePieces.CARD_PART, live("blast_furnace")),
-                    ModBlocks.MULTIBLOCK_MAGNET.get(), new Machine(LateMachines.MAGNET,
-                            MagnetPieces.SOCKET_PART, MagnetPieces.CARD_PART, live("magnet")));
+            machines = Map.ofEntries(
+                    Map.entry(ModBlocks.MULTIBLOCK_MACERATOR.get(), new Machine(LateMachines.MACERATOR,
+                            MaceratorPieces.SOCKET_PART, MaceratorPieces.CARD_PART, live("macerator"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_FURNACE.get(), new Machine(LateMachines.FURNACE,
+                            FurnacePieces.SOCKET_PART, FurnacePieces.CARD_PART, live("furnace"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_COMPRESSOR.get(), new Machine(LateMachines.COMPRESSOR,
+                            CompressorPieces.SOCKET_PART, CompressorPieces.CARD_PART, live("compressor"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_WASHER.get(), new Machine(LateMachines.WASHER,
+                            WasherPieces.SOCKET_PART, WasherPieces.CARD_PART, live("washer"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_CRAFTER.get(), new Machine(LateMachines.CRAFTER,
+                            CrafterPieces.SOCKET_PART, CrafterPieces.CARD_PART, live("crafter"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_FLUID_ENRICHER.get(), new Machine(LateMachines.FLUID_ENRICHER,
+                            FluidEnricherPieces.SOCKET_PART, FluidEnricherPieces.CARD_PART, live("fluid_enricher"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_ROLLING_MILL.get(), new Machine(LateMachines.ROLLING_MILL,
+                            RollingMillPieces.SOCKET_PART, RollingMillPieces.CARD_PART, live("rolling_mill"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_LIQUEFIER.get(), new Machine(LateMachines.LIQUEFIER,
+                            LiquefierPieces.SOCKET_PART, LiquefierPieces.CARD_PART, live("liquefier"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_BLAST_FURNACE.get(), new Machine(LateMachines.BLAST_FURNACE,
+                            BlastFurnacePieces.SOCKET_PART, BlastFurnacePieces.CARD_PART, live("blast_furnace"))),
+                    Map.entry(ModBlocks.MULTIBLOCK_MAGNET.get(), new Machine(LateMachines.MAGNET,
+                            MagnetPieces.SOCKET_PART, MagnetPieces.CARD_PART, live("magnet"))),
+                    // the cryo chamber: its own core and block entity type, on the same pipeline; the core in the middle
+                    // of the vessel's front, the back row 4 blocks behind, the sides 3 either way, the plinth 1 below,
+                    // the towers' caps 3 layers above (its reach in CryoCoreBlockEntity.getRenderBoundingBox)
+                    Map.entry(ModBlocks.CRYO_CORE.get(), new Machine(LateMachines.CRYO_CHAMBER,
+                            CryoPieces.SOCKET_PART, CryoPieces.CARD_PART, live("cryo"))));
         return machines;
     }
 
@@ -196,7 +208,7 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
     public LateFramedRenderer(BlockEntityRendererProvider.Context ctx) {}
 
     @Override
-    public void render(LateMachineCoreBlockEntity be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
+    public void render(T be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = be.getBlockState();
         Level level = be.getLevel();
         Machine machine = machineOf(state);
@@ -205,8 +217,19 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
         if (live == null) return;
         Direction facing = state.getValue(LateMachineCoreBlock.FACING);
         int tick = Mth.floor((level.getGameTime() + partialTick) / 2.5);
-        drawMoving(machine, live, facing, state.getValue(LateMachineCoreBlock.LIT), tick, ps, buffers,
+        drawMoving(machine, live, facing, state.getValue(LateMachineCoreBlock.LIT), stageOf(be), tick, ps, buffers,
                 new WorldCells(level, be.getBlockPos(), facing, machine.pattern()));
+    }
+
+    /** How deep the machine works, for its stageK groups: the cryo chamber's stage, any other machine all of them. */
+    private static int stageOf(BlockEntity be) {
+        return be instanceof CryoCoreBlockEntity cryo ? cryo.getStage() : Integer.MAX_VALUE;
+    }
+
+    /** The stage a group's light waits for: K of a group named {@code stageK}, 0 for any other group. */
+    private static int stageGate(String group) {
+        if (!group.startsWith("stage")) return 0;
+        try { return Integer.parseInt(group.substring(5)); } catch (NumberFormatException e) { return 0; }
     }
 
     /**
@@ -218,7 +241,8 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
      *   ports on the model).</li>
      *   <li>An upgrade block the schema puts into a bay slot stands hidden as in the world, so its card and tier lamps show
      *   ({@link #drawMoving}); a slot the schema leaves as casing shows the empty slot of its piece.</li>
-     *   <li>The moving light and the moving parts of a working machine, on {@code tick}: the light clock, 8 a second.</li>
+     *   <li>The moving light and the moving parts of a working machine, on {@code tick}: the light clock, 8 a second;
+     *   the cryo chamber's towers all lit, as at its deepest stage.</li>
      * </ul>
      * The pieces go in the block render types with the chunk's face shading baked in, as in the world, so the guide's
      * item lighting (Lighting.setupFor3DItems or setupForFlatItems) does not touch them; glowing texels are at full light.
@@ -240,8 +264,8 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                 case ANY -> Blocks.AIR.defaultBlockState();
                 case CORE -> core.defaultBlockState().setValue(LateMachineCoreBlock.FACING, facing)
                         .setValue(LateMachineCoreBlock.FORMED, true).setValue(LateMachineCoreBlock.LIT, true);
-                // the cells whose casing turns into the frame
-                case CASING, SOCKET, BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE ->
+                // the cells whose casing (or fixed block) turns into the frame
+                case CASING, SOCKET, BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, FIXED ->
                         upgrade ? s.setValue(MechanismUpgradeBlock.HIDDEN, true) : frame.placed(p, facing);
                 // glass and mechanism cells keep their blocks in the world; no framed machine has them, so the guide
                 // leaves them out
@@ -260,16 +284,16 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
             ps.popPose();
         }
         FramedLive.Data live = FramedLive.get(machine.live());
-        if (live != null) drawMoving(machine, live, facing, true, tick, ps, buffers, cells);
+        if (live != null) drawMoving(machine, live, facing, true, Integer.MAX_VALUE, tick, ps, buffers, cells);
         return true;
     }
 
     /**
      * What the core draws itself (see the class doc), with the pose at the core block: the pieces under hidden ports and
-     * upgrades, then the moving light and parts, working if {@code lit}, on {@code tick}, the light clock of 8 a second.
-     * The world and the guide share it.
+     * upgrades, then the moving light and parts, working if {@code lit}, on {@code tick}, the light clock of 8 a second;
+     * a {@code stageK} group only if {@code stage} is K or more. The world and the guide share it.
      */
-    private static void drawMoving(Machine machine, FramedLive.Data live, Direction facing, boolean lit, int tick,
+    private static void drawMoving(Machine machine, FramedLive.Data live, Direction facing, boolean lit, int stage, int tick,
                                    PoseStack ps, MultiBufferSource buffers, Cells cells) {
         LateMultiblockPattern pattern = machine.pattern();
         int places = pattern.places();
@@ -301,7 +325,9 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
         for (Map.Entry<String, FramedLive.Group> e : live.groups().entrySet()) {
             FramedLive.Group g = e.getValue();
             if (!g.frames().isEmpty()) {
-                int f = lit ? Math.floorMod(tick, g.period()) : g.period();
+                // a stage-gated group (the cryo chamber's towers) runs from its stage on, else stands at its stopped frame
+                boolean run = lit && stage >= stageGate(e.getKey());
+                int f = run ? Math.floorMod(tick, g.period()) : g.period();
                 int[] fr = g.frames().get(Math.min(f, g.frames().size() - 1));
                 if (g.steps().length > 0) {
                     // a moving part: only the quads of where it stands in this frame
@@ -427,7 +453,7 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
 
     /** The whole machine may be on screen while the core's own section is not. */
     @Override
-    public boolean shouldRenderOffScreen(LateMachineCoreBlockEntity be) {
+    public boolean shouldRenderOffScreen(T be) {
         return machineOf(be.getBlockState()) != null;
     }
 

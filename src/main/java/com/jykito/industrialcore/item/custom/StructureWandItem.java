@@ -3,7 +3,6 @@ package com.jykito.industrialcore.item.custom;
 import com.jykito.industrialcore.block.custom.CryoCoreBlock;
 import com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock;
 import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
-import com.jykito.industrialcore.block.entity.CryoCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.WandBuild;
 import net.minecraft.ChatFormatting;
@@ -87,8 +86,8 @@ public class StructureWandItem extends Item {
                     ((com.jykito.industrialcore.api.WandAssemblable) state.getBlock()).buildWithWand(level, pos, state, wb);
                 else if (magnet)
                     ElectromagnetCoreBlockEntity.buildStructure(level, pos, state.getValue(ElectromagnetCoreBlock.FACING), wb);
-                else if (cryo)
-                    CryoCoreBlockEntity.buildStructure(level, pos, state.getValue(CryoCoreBlock.FACING), wb);
+                else if (cryo)   // the shared late pattern: casing and refrigeration chambers into empty cells, no ports
+                    com.jykito.industrialcore.multiblock.LateMachines.CRYO_CHAMBER.build(level, pos, state.getValue(CryoCoreBlock.FACING), wb);
                 else if (miner)
                     com.jykito.industrialcore.miner.IndustrialMinerStructure.build(level, pos,
                             state.getValue(com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock.FACING), wb);

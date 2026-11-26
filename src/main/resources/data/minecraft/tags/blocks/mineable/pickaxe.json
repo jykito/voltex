@@ -90,6 +90,7 @@
     "industrial_core:cryo_casing",
     "industrial_core:cryo_core",
     "industrial_core:refrigeration_chamber",
+    "industrial_core:cryo_frame",
     "industrial_core:mechanism_block",
     "industrial_core:mechanism_parallel_1",
     "industrial_core:mechanism_parallel_2",

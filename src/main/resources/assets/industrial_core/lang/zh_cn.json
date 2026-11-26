@@ -639,6 +639,7 @@
   "block.industrial_core.cryo_casing": "深冷外壳",
   "block.industrial_core.cryo_core": "深冷室核心",
   "block.industrial_core.refrigeration_chamber": "制冷舱",
+  "block.industrial_core.cryo_frame": "深冷室框架",
   "msg.industrial_core.wand.corner_a": "已设定顶点：%s, %s, %s",
   "msg.industrial_core.wand.size": "区域：%s × %s × %s，方块数：%s",
   "msg.industrial_core.wand.cleared": "已清除选区",

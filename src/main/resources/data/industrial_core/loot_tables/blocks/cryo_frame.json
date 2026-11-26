@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "industrial_core:refrigeration_chamber",
+              "conditions": [
+                {
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "industrial_core:cryo_frame",
+                      "properties": { "part": "120" }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "industrial_core:cryo_frame",
+                      "properties": { "part": "122" }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "industrial_core:cryo_frame",
+                      "properties": { "part": "124" }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "industrial_core:cryo_casing"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

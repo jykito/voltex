@@ -128,6 +128,8 @@ public final class ClientSetup {
         // the moving parts of the formed late machines drawn piece by piece (crusher, furnace, compressor, washer,
         // assembler, enricher, rolling mill, liquefier, blast furnace, magnet: every core of this type)
         event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateFramedRenderer::new);
+        // the cryo chamber, drawn piece by piece on the same pipeline: its own core type, the same renderer
+        event.registerBlockEntityRenderer(ModBlockEntities.CRYO_CORE_BE.get(), LateFramedRenderer::new);
     }
 
     /** The industrial miner and wind turbine models are read from resources once; reread them after a resource reload. */
