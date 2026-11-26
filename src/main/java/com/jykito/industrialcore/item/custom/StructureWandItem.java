@@ -37,7 +37,7 @@ import java.util.Map;
 /**
  * DEV wand. Two functions, both on right click:
  * <ul>
- *   <li>on a multiblock core (magnet, cryo chamber, late machines, industrial miner): completes the structure;
+ *   <li>on a multiblock core (magnet, cryo chamber, late machines, miner, industrial miner): completes the structure;
  *       free in creative, in survival the blocks come from the inventory;</li>
  *   <li>on any other block: marks a corner of an area. Two corners in a row set a box
  *       that the client draws as a frame through walls ({@code StructureSelectionRenderer}).
@@ -73,8 +73,9 @@ public class StructureWandItem extends Item {
         boolean cryo = state.getBlock() instanceof CryoCoreBlock;
         boolean late = state.getBlock() instanceof LateMachineCoreBlock;
         boolean miner = state.getBlock() instanceof com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock;
+        boolean smallMiner = state.getBlock() instanceof com.jykito.industrialcore.block.custom.MinerCoreBlock;
         boolean addon = state.getBlock() instanceof com.jykito.industrialcore.api.WandAssemblable;   // multiblocks of other mods
-        if ((magnet || cryo || late || miner || addon) && player != null) {
+        if ((magnet || cryo || late || miner || smallMiner || addon) && player != null) {
             if (!level.isClientSide) {
                 WandBuild wb = new WandBuild(player);
                 if (addon)
@@ -86,6 +87,9 @@ public class StructureWandItem extends Item {
                 else if (miner)
                     com.jykito.industrialcore.miner.IndustrialMinerStructure.build(level, pos,
                             state.getValue(com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock.FACING), wb);
+                else if (smallMiner)   // the shared late pattern: miner casing into empty cells, no ports
+                    com.jykito.industrialcore.multiblock.LateMachines.MINER.build(level, pos,
+                            state.getValue(com.jykito.industrialcore.block.custom.MinerCoreBlock.FACING), wb);
                 else
                     ((LateMachineCoreBlock) state.getBlock()).pattern().build(level, pos, state.getValue(LateMachineCoreBlock.FACING), wb);
                 reportBuild(player, wb);

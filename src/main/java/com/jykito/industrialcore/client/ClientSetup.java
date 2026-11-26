@@ -117,8 +117,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.PLASMA_WAVE.get(), PlasmaWaveRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.MINER_CORE_BE.get(),
-                MinerCoreBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LOGISTICS_NODE_BE.get(),
                 LogisticsBeamRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ITEM_HUB_BE.get(),
@@ -139,6 +137,8 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateFramedRenderer::new);
         // the cryo chamber, drawn piece by piece on the same pipeline: its own core type, the same renderer
         event.registerBlockEntityRenderer(ModBlockEntities.CRYO_CORE_BE.get(), LateFramedRenderer::new);
+        // the miner, drawn piece by piece on the same pipeline: its own core type, the same renderer (the auger, the light)
+        event.registerBlockEntityRenderer(ModBlockEntities.MINER_CORE_BE.get(), LateFramedRenderer::new);
     }
 
     /** The industrial miner and wind turbine models are read from resources once; reread them after a resource reload. */
@@ -153,9 +153,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
-        event.register(MinerCoreBER.DRILL_MODEL_RL);
-        event.register(MinerCoreBER.DRILL_GLOW_MODEL_RL);
-        event.register(MinerCoreBER.SCREW_MODEL_RL);
         event.register(ElectromagnetCoreBER.BODY_MODEL);
         event.register(ElectromagnetCoreBER.PILONS_MODEL);
         event.register(ElectromagnetCoreBER.COIL_MODEL);

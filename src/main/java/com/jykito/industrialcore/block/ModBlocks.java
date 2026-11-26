@@ -426,12 +426,12 @@ public class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CULTIVATOR = BLOCKS.register("cultivator",
             () -> new com.jykito.industrialcore.block.custom.CultivatorBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.CultivatorBlock.LIT) ? 1 : 0)));
 
     public static final DeferredHolder<Block, Block> CULTIVATOR_T2 = BLOCKS.register("cultivator_t2",
             () -> new com.jykito.industrialcore.block.custom.CultivatorBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.CultivatorBlock.LIT) ? 1 : 0), true));
 
     public static final DeferredHolder<Block, Block> EXTRACTOR = BLOCKS.register("extractor",
@@ -458,21 +458,30 @@ public class ModBlocks {
 
     public static final DeferredHolder<Block, Block> MINER_CASING = BLOCKS.register("miner_casing",
             () -> new com.jykito.industrialcore.block.custom.MinerCasingBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final DeferredHolder<Block, Block> MINER_CORE = BLOCKS.register("miner_core",
             () -> new com.jykito.industrialcore.block.custom.MinerCoreBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.MinerCoreBlock.LIT) ? 12 : 0)));
+
+    /**
+     * The formed miner's casing, drawn as its pieces of the miner; as the cryo chamber's frame, but it stands for the
+     * miner casing and drops it. It breaks as the other machines' frames do.
+     */
+    public static final DeferredHolder<Block, Block> MINER_FRAME = BLOCKS.register("miner_frame",
+            () -> new com.jykito.industrialcore.block.custom.MinerFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     // industrial miner: the 5x5x6 frame hides when formed and the core draws the model; the drill beacon scans an area
     public static final DeferredHolder<Block, Block> INDUSTRIAL_MINER_FRAME = BLOCKS.register("industrial_miner_frame",
             () -> new com.jykito.industrialcore.block.custom.IndustrialMinerFrameBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final DeferredHolder<Block, Block> INDUSTRIAL_MINER_CORE = BLOCKS.register("industrial_miner_core",
             () -> new com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock.LIT) ? 12 : 0)));
 
     public static final DeferredHolder<Block, Block> DRILL_BEACON = BLOCKS.register("drill_beacon",
@@ -538,11 +547,11 @@ public class ModBlocks {
     // ── Electromagnet / particle accelerator (multiblock) ──
     public static final DeferredHolder<Block, Block> STRUCTURAL_BLOCK = BLOCKS.register("structural_block",
             () -> new com.jykito.industrialcore.block.custom.MultiblockShellBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final DeferredHolder<Block, Block> COIL_HOLDER = BLOCKS.register("coil_holder",
             () -> new com.jykito.industrialcore.block.custom.MultiblockShellBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final DeferredHolder<Block, Block> ELECTROMAGNET_CORE = BLOCKS.register("electromagnet_core",
             () -> new com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock(
@@ -555,10 +564,10 @@ public class ModBlocks {
     // ── Thermal station (tower: core + expanders + radiators) ──
     public static final DeferredHolder<Block, Block> THERMOSTATION_CORE = BLOCKS.register("thermostation_core",
             () -> new com.jykito.industrialcore.block.custom.ThermostationCoreBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
     public static final DeferredHolder<Block, Block> THERMOSTATION_EXPANDER = BLOCKS.register("thermostation_expander",
             () -> new com.jykito.industrialcore.block.custom.ThermostationExpanderBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
     public static final DeferredHolder<Block, Block> THERMOSTATION_RADIATOR = BLOCKS.register("thermostation_radiator",
             () -> new com.jykito.industrialcore.block.custom.ThermostationRadiatorBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(4.0f).noOcclusion()));

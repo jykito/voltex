@@ -1,10 +1,8 @@
 package com.jykito.industrialcore.block.entity;
 import net.minecraft.core.HolderLookup;
-import com.jykito.industrialcore.capability.Caps;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.BlockCapability;
 
-import com.jykito.industrialcore.block.custom.MinerCasingBlock;
+import com.jykito.industrialcore.block.ModBlocks;
+import com.jykito.industrialcore.block.custom.LateFrameBlock;
 import com.jykito.industrialcore.block.custom.MinerCoreBlock;
 import com.jykito.industrialcore.energy.MachineEnergy;
 import com.jykito.industrialcore.fluid.ModFluids;
@@ -14,10 +12,12 @@ import com.jykito.industrialcore.item.upgrade.MachineUpgrades;
 import com.jykito.industrialcore.item.upgrade.ParallelModuleItem;
 import com.jykito.industrialcore.item.upgrade.AdvancedParallelModuleItem;
 import com.jykito.industrialcore.menu.MinerCoreMenu;
+import com.jykito.industrialcore.multiblock.LateMachines;
+import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -28,18 +28,27 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, MenuProvider {
+/**
+ * Miner core: turns energy and drill fluid into ores from its lens' pool, a cycle at a time, faster and in parallel with
+ * the upgrades in its four slots.
+ *
+ * <h2>Ports</h2>
+ * The shape is {@link LateMachines#MINER}, checked by the shared late multiblock pattern and drawn piece by piece once
+ * formed, like the late machines ({@link LateMultiblockPattern#syncFrame}). Everything goes in and out through the port
+ * blocks in its plinth sockets; neither the core nor the casing exposes anything. Each tick of a formed miner: energy from
+ * the energy ports into the core's buffer, drill fluid from the input ports into its tank, the output slots into the
+ * output ports. The lens and the upgrades go in by hand, in the window, as before.
+ */
+public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider, LateFrameBlock.FramedCore {
 
     public static final int BASE_PROGRESS   = 200;
     public static final int ENERGY_PER_TICK = 1000;
@@ -47,6 +56,7 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
     public static final int ENERGY_CAPACITY = 100_000;
     // Base for running without a module: 8 ores. With parallel the tank grows by itself, see AdaptiveTank.
     public static final int FLUID_CAPACITY  = 8_000;
+    private static final int CHECK_INTERVAL = 20;
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(5) {
         @Override
@@ -66,15 +76,6 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
     private final ItemStackHandler outputHandler = new ItemStackHandler(8) {
         @Override
         protected void onContentsChanged(int slot) { setChanged(); }
-    };
-
-    private final IItemHandler outputHandlerExternal = new IItemHandler() {
-        @Override public int getSlots() { return outputHandler.getSlots(); }
-        @Override public @NotNull ItemStack getStackInSlot(int slot) { return outputHandler.getStackInSlot(slot); }
-        @Override public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) { return stack; }
-        @Override public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) { return outputHandler.extractItem(slot, amount, simulate); }
-        @Override public int getSlotLimit(int slot) { return outputHandler.getSlotLimit(slot); }
-        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) { return false; }
     };
 
     private final MachineEnergy energyStorage = MachineEnergy.consumer(ENERGY_CAPACITY, 131_072);
@@ -97,8 +98,9 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
     private int maxProgress         = BASE_PROGRESS;
     private int structureValid      = 0;
     private boolean isStructureValid       = false;
-    private int     structureCheckCooldown = 0;
-    private int     validityCheckCooldown  = 0;
+    /** The last structure check (null until the first one after loading): whether formed, and where the ports stand. */
+    @Nullable private LateMultiblockPattern.Result structure;
+    private int checkTimer = 0;
 
     protected final ContainerData data = new ContainerData() {
         @Override
@@ -134,38 +136,25 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
         super(ModBlockEntities.MINER_CORE_BE.get(), pos, state);
     }
 
+    /** Look at the structure on the next tick: a frame block asks when a block of the miner changed. */
+    @Override
+    public void requestCheck() { checkTimer = CHECK_INTERVAL; }
+
     public void tick(Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide()) return;
 
-        if (isStructureValid) {
-
-            if (--validityCheckCooldown <= 0) {
-                validityCheckCooldown = 5;
-                if (!checkStillValid(level, pos)) {
-                    isStructureValid = false;
-                    structureValid = 0;
-
-                    level.setBlock(pos, state.setValue(MinerCoreBlock.FORMED, false)
-                            .setValue(MinerCoreBlock.LIT, false), 3);
-                    setCasingFormed(level, pos, false);
-                    setChanged();
-                    return;
-                }
+        // the structure: on the first tick after loading (the ports must be known at once), then once a second or when
+        // a frame asks; formed, the miner is drawn piece by piece (its frames), else it shows its blocks again
+        if (structure == null || ++checkTimer >= CHECK_INTERVAL) {
+            checkTimer = 0;
+            structure = LateMachines.MINER.validate(level, pos, state.getValue(MinerCoreBlock.FACING));
+            boolean nowFormed = structure.formed();
+            if (nowFormed != isStructureValid) {
+                isStructureValid = nowFormed;
+                structureValid = nowFormed ? 1 : 0;
+                setChanged();
             }
-        } else {
-
-            if (--structureCheckCooldown <= 0) {
-                structureCheckCooldown = 40;
-                if (checkStructure(level, pos)) {
-                    isStructureValid = true;
-                    structureValid = 1;
-                    validityCheckCooldown = 5;
-                    state = state.setValue(MinerCoreBlock.FORMED, true);
-                    level.setBlock(pos, state, 3);
-                    setCasingFormed(level, pos, true);
-                    setChanged();
-                }
-            }
+            state = LateMachines.MINER.syncFrame(level, pos, state, nowFormed);
         }
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 1, 4);
@@ -177,7 +166,7 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
         // accelerators raise the draw a tick, as on every other machine; without it a faster cycle made each ore cheaper
         int energyPerTick = upg.scaleEnergy(ENERGY_PER_TICK);
 
-        pushToAdjacentInventories(level, pos);
+        if (isStructureValid) pumpPorts(level);
 
         ItemStack lensStack = itemHandler.getStackInSlot(0);
         boolean canWork = isStructureValid
@@ -212,46 +201,12 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
             hasChanges = true;
         }
 
+        // LIT while working; the renderer turns the auger and runs the light from it
         if (state.getValue(MinerCoreBlock.LIT) != working) {
             level.setBlock(pos, state.setValue(MinerCoreBlock.LIT, working), 3);
         }
 
         if (hasChanges) setChanged();
-    }
-
-    public static void setCasingFormed(Level level, BlockPos center, boolean formed) {
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dy == 0 && dz == 0) continue;
-                    BlockPos p = center.offset(dx, dy, dz);
-                    BlockState bs = level.getBlockState(p);
-                    if (bs.getBlock() instanceof MinerCasingBlock)
-                        level.setBlock(p, bs.setValue(MinerCasingBlock.FORMED, formed), 3);
-                }
-    }
-
-    public static boolean checkStructure(Level level, BlockPos center) {
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dy == 0 && dz == 0) continue;
-                    BlockState bs = level.getBlockState(center.offset(dx, dy, dz));
-                    if (!(bs.getBlock() instanceof MinerCasingBlock)) return false;
-                    if (bs.getValue(MinerCasingBlock.FORMED)) return false;
-                }
-        return true;
-    }
-
-    private static boolean checkStillValid(Level level, BlockPos center) {
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dy == 0 && dz == 0) continue;
-                    if (!(level.getBlockState(center.offset(dx, dy, dz)).getBlock() instanceof MinerCasingBlock))
-                        return false;
-                }
-        return true;
     }
 
     private int generateOre(Level level, MinerLensItem lens, int max) {
@@ -277,48 +232,84 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
         return true;
     }
 
-    private void pushToAdjacentInventories(Level level, BlockPos center) {
-        // output is empty -> nothing to push, do not scan 26x6 neighbours (behaviour identical)
-        boolean anyOut = false;
-        for (int s = 0; s < outputHandler.getSlots(); s++)
-            if (!outputHandler.getStackInSlot(s).isEmpty()) { anyOut = true; break; }
-        if (!anyOut) return;
+    // ---- ports ----
 
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dy == 0 && dz == 0) continue;
-                    BlockPos casingPos = center.offset(dx, dy, dz);
-                    for (Direction dir : Direction.values()) {
-                        BlockPos neighborPos = casingPos.relative(dir);
-
-                        int nx = neighborPos.getX() - center.getX();
-                        int ny = neighborPos.getY() - center.getY();
-                        int nz = neighborPos.getZ() - center.getZ();
-                        if (Math.abs(nx) <= 1 && Math.abs(ny) <= 1 && Math.abs(nz) <= 1) continue;
-                        BlockEntity neighbor = level.getBlockEntity(neighborPos);
-                        if (neighbor == null) continue;
-                        var optInv = Caps.get(neighbor, Caps.ITEM_HANDLER, dir.getOpposite());
-                        if (optInv.isEmpty()) continue;
-                        IItemHandler inv = optInv.get();
-                        for (int outSlot = 0; outSlot < outputHandler.getSlots(); outSlot++) {
-                            ItemStack stack = outputHandler.getStackInSlot(outSlot);
-                            if (stack.isEmpty()) continue;
-                            for (int inSlot = 0; inSlot < inv.getSlots(); inSlot++) {
-                                ItemStack remaining = inv.insertItem(inSlot, stack, false);
-                                int moved = stack.getCount() - remaining.getCount();
-                                if (moved > 0) {
-                                    outputHandler.extractItem(outSlot, moved, false);
-                                    stack = outputHandler.getStackInSlot(outSlot);
-                                    setChanged();
-                                    if (stack.isEmpty()) break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    /**
+     * The exchange with the ports of a formed miner, once a tick: energy into the core's buffer, drill fluid from the
+     * input ports into the tank, the output slots into the output ports. Items in an input port stay there: the lens and
+     * the upgrades go in by hand, as they always did.
+     */
+    private void pumpPorts(Level level) {
+        if (structure == null) return;
+        // energy: the core keeps its own buffer, the window shows it
+        for (BlockPos p : structure.energy()) {
+            int room = energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored();
+            if (room <= 0) break;
+            if (!(level.getBlockEntity(p) instanceof EnergyPortBlockEntity port)) continue;
+            int take = Math.min(room, port.getEnergy().getEnergyStored());
+            if (take <= 0) continue;
+            port.getEnergy().consumeEnergy(take);
+            port.setChanged();
+            energyStorage.addEnergy(take);
+            setChanged();
         }
+        for (BlockPos p : structure.inputs()) {
+            if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
+            port.linkCore(worldPosition);   // the pattern port is labelled in the AE2 terminal with this miner's name
+            if (port.acceptsFluids()) pullDrillFluid(port);
+        }
+        for (BlockPos p : structure.outputs()) {
+            if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
+            port.linkCore(worldPosition);
+            if (port.acceptsItems()) pushOutput(port);
+        }
+    }
+
+    /** Drill fluid from the tanks of an input port into the miner's tank (it takes nothing else). */
+    private void pullDrillFluid(ItemFluidPortBlockEntity port) {
+        for (FluidTank tank : port.tanks()) {
+            if (tank.isEmpty() || !fluidTank.isFluidValid(tank.getFluid())) continue;
+            int room = fluidTank.fill(tank.getFluid().copy(), IFluidHandler.FluidAction.SIMULATE);
+            if (room <= 0) return;
+            fluidTank.fill(tank.drain(room, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    /** The output slots into an output port, each as much as fits. */
+    private void pushOutput(ItemFluidPortBlockEntity port) {
+        for (int slot = 0; slot < outputHandler.getSlots(); slot++) {
+            ItemStack out = outputHandler.getStackInSlot(slot);
+            if (out.isEmpty()) continue;
+            int moved = out.getCount() - port.insertOutput(out.copy(), true).getCount();
+            if (moved > 0) port.insertOutput(outputHandler.extractItem(slot, moved, false), false);
+        }
+    }
+
+    /** The core is being broken: the miner's frames turn back into casing and the hidden ports show again. */
+    public void dismantle(Level level) {
+        LateMachines.MINER.syncFrame(level, worldPosition, getBlockState(), false);
+    }
+
+    /**
+     * What keeps the miner from forming, as a chat line, or null if it is formed: the first block out of place
+     * ("Missing: Miner Casing @ x, y, z"), else the kind of port it still lacks. A fresh check, not the last one of the tick.
+     */
+    @Nullable
+    public MutableComponent firstMismatch(Level level, BlockPos pos, BlockState state) {
+        LateMultiblockPattern.Result r = LateMachines.MINER.validate(level, pos, state.getValue(MinerCoreBlock.FACING));
+        BlockPos at = r.at();
+        return switch (r.problem()) {
+            case NONE -> null;
+            case WRONG_BLOCK -> Component.translatable("msg.industrial_core.miner.missing", Component.empty()
+                    .append(ModBlocks.MINER_CASING.get().getName())
+                    .append(" @ " + at.getX() + ", " + at.getY() + ", " + at.getZ()));
+            case NO_INPUT -> Component.translatable("gui.industrial_core.late_core.no_input");
+            case NO_OUTPUT -> Component.translatable("gui.industrial_core.late_core.no_output");
+            case NO_ENERGY -> Component.translatable("gui.industrial_core.late_core.no_energy");
+            case NO_HEAT -> Component.translatable("gui.industrial_core.late_core.no_heat");
+            case CHEMICAL_PORT -> Component.translatable("gui.industrial_core.late_core.chemical_port", at.getX(), at.getY(), at.getZ());
+            case DUPLICATE_UPGRADE -> Component.translatable("gui.industrial_core.late_core.duplicate_upgrade", at.getX(), at.getY(), at.getZ());
+        };
     }
 
     @Override
@@ -334,44 +325,6 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
 
     public ItemStackHandler getItemHandler()   { return itemHandler; }
     public ItemStackHandler getOutputHandler() { return outputHandler; }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    @Nullable
-    public <T> T getCap(BlockCapability<T, Direction> cap, @Nullable Direction side) {
-        if (cap == Capabilities.EnergyStorage.BLOCK)        return (T) energyStorage;
-        if (cap == Capabilities.FluidHandler.BLOCK) return (T) fluidTank;
-        if (cap == Capabilities.ItemHandler.BLOCK)  return (T) outputHandlerExternal;
-        return null;
-    }
-
-    /** Render bounds of the renderer (see its getRenderBoundingBox). */
-    public net.minecraft.world.phys.AABB renderBounds() {
-        if (!getBlockState().getValue(MinerCoreBlock.FORMED)) return new net.minecraft.world.phys.AABB(worldPosition);
-        BlockPos p = getBlockPos();
-        return new net.minecraft.world.phys.AABB(
-                p.getX() - 2, p.getY() - 2, p.getZ() - 2,
-                p.getX() + 3, p.getY() + 3, p.getZ() + 3);
-    }
-
-    /** Casings around forward this core's handlers (MinerCasingBlockEntity): their neighbours' caches must see the core come and go. */
-    private void invalidateCasings() {
-        if (level == null) return;
-        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, 1, 1)))
-            if (!p.equals(worldPosition)) level.invalidateCapabilities(p);
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        invalidateCasings();
-    }
-
-    @Override
-    public void clearRemoved() {
-        super.clearRemoved();
-        invalidateCasings();
-    }
 
     @Override
     public void onLoad() {
@@ -400,9 +353,6 @@ public class MinerCoreBlockEntity extends BlockEntity implements Caps.Provider, 
         AdaptiveTank.load(tag, "fluidTankCapacity", fluidTank, FLUID_CAPACITY);
         fluidTank.readFromNBT(registries, tag.getCompound("fluidTank"));
         isStructureValid = tag.getBoolean("isStructureValid");
-        if (isStructureValid) {
-            structureValid = 1;
-            validityCheckCooldown = 5;
-        }
+        if (isStructureValid) structureValid = 1;
     }
 }

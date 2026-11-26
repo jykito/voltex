@@ -18,6 +18,7 @@ import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.multiblock.LiquefierPieces;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
 import com.jykito.industrialcore.multiblock.MagnetPieces;
+import com.jykito.industrialcore.multiblock.MinerPieces;
 import com.jykito.industrialcore.multiblock.RollingMillPieces;
 import com.jykito.industrialcore.multiblock.WasherPieces;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -57,8 +58,9 @@ import java.util.function.Function;
 /**
  * What changes on a formed late machine drawn piece by piece ({@link LateMultiblockPattern#framed}), drawn by its core;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
- * {@link #machines} (every late core of Voltex, and the cryo chamber's core, which has its own block entity type: the
- * renderer is registered for both) with FORMED; a core of these types not listed there is skipped.
+ * {@link #machines} (every late core of Voltex, and the cores of the cryo chamber and the miner, which have block entity
+ * types of their own: the renderer is registered for all three) with FORMED; a core of these types not listed there is
+ * skipped.
  * <ul>
  *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
  *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window, the
@@ -67,8 +69,8 @@ import java.util.function.Function;
  *   screen and the status lamps are an animated texture on the core's own piece instead. A group named
  *   {@code stageK} (the cryo chamber's refrigerator towers, one each) runs only while the core is LIT and its stage is
  *   K or deeper ({@link CryoCoreBlockEntity#getStage}, the client's copy), else it shows its stopped frame.</li>
- *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
- *   at rest while the core is not LIT.</li>
+ *   <li>The moving parts (the compressor's ram, the miner's auger turning as it steps down into its well), on the same
+ *   clock: the quads of the part where it stands in that frame, at rest while the core is not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
  *   sides. Where a hidden upgrade stands in a bay cell: the bay piece without its floor and tier lamps, the upgrade's
  *   card (its kind's sign) and, under a parallel or speed card, the three lamps lit by its tier (I the middle one, II the
@@ -127,7 +129,12 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
                     // of the vessel's front, the back row 4 blocks behind, the sides 3 either way, the plinth 1 below,
                     // the towers' caps 3 layers above
                     Map.entry(ModBlocks.CRYO_CORE.get(), new Machine(LateMachines.CRYO_CHAMBER,
-                            CryoPieces.SOCKET_PART, CryoPieces.CARD_PART, live("cryo"), 5, 4)));
+                            CryoPieces.SOCKET_PART, CryoPieces.CARD_PART, live("cryo"), 5, 4)),
+                    // the miner: its own core and block entity type too; the core in the middle of the drill house's front,
+                    // the back row 2 blocks behind, the sides 1 either way, the plinth 2 below, the roof's beacons 2 layers and
+                    // 3 px above
+                    Map.entry(ModBlocks.MINER_CORE.get(), new Machine(LateMachines.MINER,
+                            MinerPieces.SOCKET_PART, MinerPieces.CARD_PART, live("miner"), 3, 3)));
         return machines;
     }
 

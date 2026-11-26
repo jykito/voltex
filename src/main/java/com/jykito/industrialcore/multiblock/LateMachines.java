@@ -225,4 +225,24 @@ public final class LateMachines {
             .fixed(() -> com.jykito.industrialcore.block.ModBlocks.REFRIGERATION_CHAMBER.get())
             .requiresHeat()
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.CRYO_FRAME.get());
+
+    /**
+     * Miner «On legs» 3x3x5, of miner casing; not a late machine: its own core
+     * ({@link com.jykito.industrialcore.block.entity.MinerCoreBlockEntity}) with its own lens, upgrade slots, output and
+     * drill fluid tank only asks this pattern. A 3x3 plinth with a well in its middle; a leg on each of its corners, one
+     * layer high, the four cells between them air (the auger turns and steps down into the well there); on the legs the
+     * drill house, three layers, with the core in the middle of its front at its foot. Ports go into the eight outer plinth
+     * cells (P) on any side; the miner needs an input (drill fluid), an output and an energy port and takes everything
+     * through them; the buried middle of the plinth (the well) is casing. No bay: the miner takes its upgrades in the four
+     * slots of its window. Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js miner): the casing turns into {@code miner_frame}.
+     */
+    public static final LateMultiblockPattern MINER = new LateMultiblockPattern(2,
+            new String[]{"PPP", "PCP", "PPP"},
+            new String[]{"C.C", "...", "C.C"},
+            new String[]{"CKC", "CCC", "CCC"},
+            new String[]{"CCC", "CCC", "CCC"},
+            new String[]{"CCC", "CCC", "CCC"})
+            .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.MINER_CASING.get(), null)
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MINER_FRAME.get());
 }

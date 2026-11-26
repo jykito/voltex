@@ -61,6 +61,7 @@
     "industrial_core:restructor_t2",
     "industrial_core:miner_casing",
     "industrial_core:miner_core",
+    "industrial_core:miner_frame",
     "industrial_core:logistics_node",
     "industrial_core:item_hub",
     "industrial_core:fluid_hub",

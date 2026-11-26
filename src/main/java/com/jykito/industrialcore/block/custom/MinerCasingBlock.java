@@ -1,82 +1,43 @@
 package com.jykito.industrialcore.block.custom;
 import com.mojang.serialization.MapCodec;
-import com.jykito.industrialcore.block.BlockUse;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.ItemInteractionResult;
 
 import com.jykito.industrialcore.block.entity.MinerCasingBlockEntity;
-import com.jykito.industrialcore.block.entity.MinerCoreBlockEntity;
-import com.jykito.industrialcore.block.custom.MinerCoreBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Miner casing: the block the miner ({@link com.jykito.industrialcore.multiblock.LateMachines#MINER}) is built of.
+ * <p>
+ * It passes nothing to the core: the miner takes energy and drill fluid and gives its ores out through port blocks in
+ * its plinth sockets. Formed, the core turns it into the miner's frame ({@link MinerFrameBlock}), which draws its piece
+ * of the model; the casing itself always shows its own model. It used to hide itself (a {@code formed} state) under the
+ * old miner's model; worlds that still hold such casing load it as plain casing, since the state is gone.
+ */
 public class MinerCasingBlock extends BaseEntityBlock {
 
     /** 1.21: block codec. Vanilla does not call it for mod blocks; there is one block instance, so unit is exact. */
     @Override
     protected MapCodec<? extends MinerCasingBlock> codec() { return MapCodec.unit(this); }
 
-    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
-
     public MinerCasingBlock(BlockBehaviour.Properties props) {
         super(props);
-        registerDefaultState(stateDefinition.any().setValue(FORMED, false));
     }
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FORMED);
-    }
-
+    /** A block entity block is invisible by default; the casing shows its model. */
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+        return RenderShape.MODEL;
     }
 
+    /** The entity holds nothing and does not tick (kept for old worlds and the wrench); the block has no ticker on purpose. */
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MinerCasingBlockEntity(pos, state);
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return BlockUse.toItemResult(use(state, level, pos, player, hand, hit));
-    }
-
-    /** Formerly Block.use (1.20.1); called from useItemOn for both hands, as before. */
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                  InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide()) {
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++)
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) continue;
-                        if (level.getBlockEntity(pos.offset(dx, dy, dz)) instanceof MinerCoreBlockEntity core) {
-                            if (!level.getBlockState(core.getBlockPos()).getValue(MinerCoreBlock.FORMED)) {
-                                player.sendSystemMessage(Component.translatable("msg.industrial_core.miner_not_formed"));
-                                return InteractionResult.CONSUME;
-                            }
-                            ((ServerPlayer) player).openMenu(core, core.getBlockPos());
-                            return InteractionResult.CONSUME;
-                        }
-                    }
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 }
