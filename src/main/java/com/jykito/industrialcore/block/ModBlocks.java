@@ -85,10 +85,12 @@ public class ModBlocks {
     /** Late multiblock casing: a plain block with one texture (the hall enamel, К1), it no longer joins its neighbours. */
     public static final DeferredHolder<Block, Block> MULTIBLOCK_CASING = BLOCKS.register("multiblock_casing",
             () -> new Block(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
-    /** Advanced tier 2 casing for late multiblocks (author's art, graphite + red), connects to itself. */
+    /**
+     * Advanced tier 2 casing for late multiblocks: a plain block with one texture (the hall enamel a step darker with red
+     * inserts, P2), it no longer joins its neighbours.
+     */
     public static final DeferredHolder<Block, Block> MULTIBLOCK_CASING_ADVANCED = BLOCKS.register("multiblock_casing_advanced",
-            () -> new com.jykito.industrialcore.block.custom.ConnectedCasingBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
+            () -> new Block(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
     /** Structural glass: one texture (smoked glass in a frame, С1), no joining; faces between glass blocks are not drawn. */
     public static final DeferredHolder<Block, Block> STRUCTURAL_GLASS = BLOCKS.register("structural_glass",
             () -> new net.minecraft.world.level.block.TransparentBlock(
