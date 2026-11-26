@@ -9,10 +9,13 @@ import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.CompressorPieces;
 import com.jykito.industrialcore.multiblock.CrafterPieces;
+import com.jykito.industrialcore.multiblock.FluidEnricherPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
+import com.jykito.industrialcore.multiblock.LiquefierPieces;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
+import com.jykito.industrialcore.multiblock.RollingMillPieces;
 import com.jykito.industrialcore.multiblock.WasherPieces;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -51,7 +54,8 @@ import java.util.function.Function;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
  * {@link #machineOf} with FORMED; the other late cores share the block entity type and are skipped.
  * <ul>
- *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing),
+ *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
+ *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window),
  *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
  *   screen and the status lamps are an animated texture on the core's own piece instead.</li>
  *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
@@ -102,7 +106,13 @@ public class LateFramedRenderer implements BlockEntityRenderer<LateMachineCoreBl
                     ModBlocks.MULTIBLOCK_WASHER.get(), new Machine(LateMachines.WASHER,
                             WasherPieces.SOCKET_PART, WasherPieces.CARD_PART, live("washer")),
                     ModBlocks.MULTIBLOCK_CRAFTER.get(), new Machine(LateMachines.CRAFTER,
-                            CrafterPieces.SOCKET_PART, CrafterPieces.CARD_PART, live("crafter")));
+                            CrafterPieces.SOCKET_PART, CrafterPieces.CARD_PART, live("crafter")),
+                    ModBlocks.MULTIBLOCK_FLUID_ENRICHER.get(), new Machine(LateMachines.FLUID_ENRICHER,
+                            FluidEnricherPieces.SOCKET_PART, FluidEnricherPieces.CARD_PART, live("fluid_enricher")),
+                    ModBlocks.MULTIBLOCK_ROLLING_MILL.get(), new Machine(LateMachines.ROLLING_MILL,
+                            RollingMillPieces.SOCKET_PART, RollingMillPieces.CARD_PART, live("rolling_mill")),
+                    ModBlocks.MULTIBLOCK_LIQUEFIER.get(), new Machine(LateMachines.LIQUEFIER,
+                            LiquefierPieces.SOCKET_PART, LiquefierPieces.CARD_PART, live("liquefier")));
         return machines;
     }
 

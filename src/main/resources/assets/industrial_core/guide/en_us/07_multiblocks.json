@@ -1371,7 +1371,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_rolling_mill",
           "title": "Industrial Rolling Mill",
-          "subtitle": "A big metal former, 7×4×3",
+          "subtitle": "A big roll stand, 7×3×5",
           "tags": [
             {
               "text": "Rolling",
@@ -1392,6 +1392,14 @@
           "text": "Click the Mode line in the core window to switch. Switching mid-cycle just restarts the current batch, nothing is lost."
         },
         {
+          "type": "text",
+          "text": "The mill is all casing: 7×3 at the base and five blocks tall. A roll stand three blocks wide rises in the middle, topped by a heavy dark beam with two cylinders on it. A closed table one layer high lies on either side of the stand, and nothing goes above the tables. The core sits in the second layer, in the middle of the face, at the foot of the stand. Ports go only into the bottom layer, into any of its sixteen outer cells. Once the mill forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "To the left of the core, seen from the front, on the front of the stand's left column, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. The bottom one sits right next to the core. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
+        },
+        {
           "type": "multiblock",
           "pattern": {
             "key": {
@@ -1407,22 +1415,30 @@
               [
                 "CCCCCCC",
                 "CCCCCCC",
+                "IOECCCC"
+              ],
+              [
+                "CCCKCCC",
                 "CCCCCCC",
                 "CCCCCCC"
               ],
               [
-                "CGGKGGC",
-                "CMMMMMI",
-                "CMMMMMO",
-                "CCCCCCE"
+                "..CCC..",
+                "..CCC..",
+                "..CCC.."
               ],
               [
-                "CCCCCCC",
-                "CGGGGGC",
-                "CGGGGGC",
-                "CCCCCCC"
+                "..CCC..",
+                "..CCC..",
+                "..CCC.."
+              ],
+              [
+                "..CCC..",
+                "..CCC..",
+                "..CCC.."
               ]
-            ]
+            ],
+            "model": "multiblock_rolling_mill"
           }
         },
         {
@@ -1432,6 +1448,14 @@
             {
               "text": "Late multiblocks",
               "to": "late_overview"
+            },
+            {
+              "text": "Ports",
+              "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }
@@ -1534,7 +1558,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_liquefier",
           "title": "Industrial Liquefier",
-          "subtitle": "A big liquefier, 6×3×6",
+          "subtitle": "A heated crucible, 6×5×5",
           "tags": [
             {
               "text": "Heat",
@@ -1552,11 +1576,15 @@
         },
         {
           "type": "text",
-          "text": "Besides power it needs **heat**. Put a heat port on the casing and run a heat pipe into it. While the port holds less heat than the recipe needs, the machine waits. The core window shows how much heat there is and how much is needed. Heat is not used up, it just has to be kept there."
+          "text": "Besides power it needs **heat**. Put a heat port into one of the plinth sockets and run a heat pipe into it. A port hidden in the plinth takes heat just like an open one. While the port holds less heat than the recipe needs, the machine waits. The core window shows how much heat there is and how much is needed. Heat is not used up, it just has to be kept there."
         },
         {
           "type": "text",
-          "text": "On the left is a tall tower where things melt, on the right a low bath under a glass lid. The core sits in the front of the tower. It is built from advanced casing and advanced glass."
+          "text": "The liquefier is built from advanced casing, with no glass: 6×5 at the base and five blocks tall. A wide round crucible three layers high stands on a 5×5 plinth, with a dark heater collar round its middle and a low domed lid on top that holds the feed grille. On the right, seen from the front, a heater column with a crown stands in the two back cells, and copper pipes run from it into the crucible. The core sits in the second layer, in the middle of the crucible's face, under a narrow grille. The crucible's four corners above the plinth are empty. The right column in front of the heater is empty too, with no plinth under it. The top layer holds only the 3×3 lid and the column's crown. Ports go only into the bottom layer, into any of its seventeen outer cells, and so does the heat port. Once the liquefier forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the right side of the heater column, seen from the front, in its front cell, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain advanced casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1573,36 +1601,42 @@
             },
             "layers": [
               [
-                "ECCCCC",
+                ".CCCCC",
+                ".CCCCC",
+                ".CCCCC",
                 "CCCCCC",
-                "CCCCCC"
+                "HIOECC"
               ],
               [
-                "CGCCKC",
-                "OMMCMC",
-                "CCCCCC"
+                "..CKC.",
+                ".CCCCC",
+                ".CCCCC",
+                "CCCCCC",
+                "C.CCC."
               ],
               [
-                "GGGCGC",
-                "GGGGMG",
-                "GGGCGC"
+                "..CCC.",
+                ".CCCCC",
+                ".CCCCC",
+                "CCCCCC",
+                "C.CCC."
               ],
               [
-                "...CGC",
-                "...IMG",
-                "...CGC"
+                "..CCC.",
+                ".CCCCC",
+                ".CCCCC",
+                "CCCCCC",
+                "C.CCC."
               ],
               [
-                "...CGC",
-                "...HMG",
-                "...CGC"
-              ],
-              [
-                "...CCC",
-                "...CCC",
-                "...CCC"
+                "......",
+                "..CCC.",
+                "..CCC.",
+                "C.CCC.",
+                "C....."
               ]
-            ]
+            ],
+            "model": "multiblock_liquefier"
           }
         },
         {
@@ -1616,6 +1650,10 @@
             {
               "text": "Ports",
               "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }
@@ -1743,7 +1781,7 @@
           "type": "card",
           "icon": "industrial_core:multiblock_fluid_enricher",
           "title": "Industrial Fluid Enricher",
-          "subtitle": "A big fluid enricher, 9×5×3",
+          "subtitle": "Two tanks and a mixer, 9×3×5",
           "tags": [
             {
               "text": "Enriching",
@@ -1757,7 +1795,11 @@
         },
         {
           "type": "text",
-          "text": "Two round glass tanks stand on the sides with a low mixer between them that holds the core. The tank corners are not checked, so you can leave them empty or put anything there."
+          "text": "The enricher is all casing: 9×3 at the base and five blocks tall. Two round tanks four blocks tall stand at the ends, solid all through, corners included. Between them is a low mixer house of two layers with a hub on its roof, and copper pipes run into the hub from both tanks. The core sits in the second layer, in the middle of the face, under the mixer's grille. Above the house, the fourth layer holds only the middle row with the hub and the pipes, and everything else above the house is empty. Ports go only into the bottom layer, into any of its twenty outer cells. Once the enricher forms, the casing turns into the machine's body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "On the left end, seen from the front, in the middle of the left tank, there are three upgrade slots one above the other: parallel on top, speed in the middle, No Pause at the bottom. Each slot takes only its own kind, and an empty one is plain casing. An upgrade in its slot shows on the wall: the card shows its kind and the lamps under it show the tier."
         },
         {
           "type": "multiblock",
@@ -1773,31 +1815,32 @@
             },
             "layers": [
               [
-                ".I.CCC.O.",
                 "CCCCCCCCC",
-                ".C.CCC.C."
+                "CCCCCCCCC",
+                "IOECCCCCC"
               ],
               [
-                ".G.GKG.G.",
-                "GMGMMMGMG",
-                ".G.CEC.G."
+                "CCCCKCCCC",
+                "CCCCCCCCC",
+                "CCCCCCCCC"
               ],
               [
-                ".G.CCC.G.",
-                "GMGCGCGMG",
-                ".G.CCC.G."
+                "CCCCCCCCC",
+                "CCCCCCCCC",
+                "CCCCCCCCC"
               ],
               [
-                ".G.....G.",
-                "GMG...GMG",
-                ".G.....G."
+                "CCC...CCC",
+                "CCCCCCCCC",
+                "CCC...CCC"
               ],
               [
-                ".C.....C.",
-                "CCC...CCI",
-                ".C.....C."
+                "CCC...CCC",
+                "CCC...CCC",
+                "CCC...CCC"
               ]
-            ]
+            ],
+            "model": "multiblock_fluid_enricher"
           }
         },
         {
@@ -1811,6 +1854,10 @@
             {
               "text": "Ports",
               "to": "late_ports"
+            },
+            {
+              "text": "Upgrade blocks",
+              "to": "late_upgrades"
             }
           ]
         }

@@ -285,6 +285,9 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         if (s.is(ModBlocks.MULTIBLOCK_COMPRESSOR.get())) return box.inflate(5, 5, 5);
         if (s.is(ModBlocks.MULTIBLOCK_WASHER.get())) return box.inflate(5, 3, 5);
         if (s.is(ModBlocks.MULTIBLOCK_CRAFTER.get())) return box.inflate(4, 3, 4);
+        if (s.is(ModBlocks.MULTIBLOCK_FLUID_ENRICHER.get())) return box.inflate(5, 4, 5);
+        if (s.is(ModBlocks.MULTIBLOCK_ROLLING_MILL.get())) return box.inflate(4, 4, 4);
+        if (s.is(ModBlocks.MULTIBLOCK_LIQUEFIER.get())) return box.inflate(5, 4, 5);
         return box;
     }
 

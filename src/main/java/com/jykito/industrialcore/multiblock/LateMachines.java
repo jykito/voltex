@@ -61,13 +61,23 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_COMPRESSOR_FRAME.get());
 
     /**
-     * Industrial rolling mill 7x4x3: a long low line, 10 mechanisms in two rows,
-     * glass at the core and a strip along the roof. Two modes: rolling and drawing. Shape from the render.
+     * Industrial rolling mill «Big stand» 7x3x5: one big roll stand in the middle under a heavy dark beam with two
+     * screw-down cylinders, a closed run-in and run-out table one layer high on either side, the core at the foot of the
+     * stand's front. Ports go into the sixteen outer plinth cells (P) on any side, the buried middle row of the plinth is
+     * casing; a column of three bay slots on the front of the stand's left column (seen from the front), fixed by kind:
+     * parallel on top (p), speed in the middle (s), no pause at the bottom (n). Over the tables the three upper layers
+     * are not part of the structure. Modes: rolling, drawing, industrial rolling.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js rolling_mill): the casing turns into
+     * {@code multiblock_rolling_mill_frame}.
      */
     public static final LateMultiblockPattern ROLLING_MILL = new LateMultiblockPattern(1,
-            new String[]{"CCCCCCC", "CCCCCCC", "CCCCCCC", "CCCCCCC"},
-            new String[]{"CGGKGGC", "CMMMMMC", "CMMMMMC", "CCCCCCC"},
-            new String[]{"CCCCCCC", "CGGGGGC", "CGGGGGC", "CCCCCCC"});
+            new String[]{"PPPPPPP", "PCCCCCP", "PPPPPPP"},
+            new String[]{"CCCKnCC", "CCCCCCC", "CCCCCCC"},
+            new String[]{"..CCs..", "..CCC..", "..CCC.."},
+            new String[]{"..CCp..", "..CCC..", "..CCC.."},
+            new String[]{"..CCC..", "..CCC..", "..CCC.."})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_ROLLING_MILL_FRAME.get());
 
     /**
      * Industrial ore washer «Drum» 5x3x4: a long perforated drum lying between two crowned houses of the same height,
@@ -103,17 +113,25 @@ public final class LateMachines {
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_CRAFTER_FRAME.get());
 
     /**
-     * Industrial liquefier "Tower and bath" 6x3x6, tier two: advanced casing and glass,
-     * needs a heat port. The core is in the tower front (on the left when looking at the machine), on the right a low bath
-     * with a glass lid. 6 mechanisms. Shape approved from the render, not captured with the wand yet.
+     * Industrial liquefier «Crucible» 6x5x5, tier two: advanced casing, needs a heat port. A wide round crucible of three
+     * layers on a 5x5 plinth, a dark heater collar round its middle, a low domed lid on top with a grilled feed chute,
+     * the core on its front under a narrow grille; a heater column with a crown in the two back cells of the right column
+     * (seen from the front), copper pipes from it into the crucible. Ports go into the seventeen outer plinth cells (P) on
+     * any side (a heat port among them), the buried middle of the plinth is casing; a column of three bay slots on the
+     * right side of the heater column, fixed by kind: parallel on top (p), speed in the middle (s), no pause at the
+     * bottom (n). The four corner cells of the round crucible, the right column in front of the heater column and the top
+     * layer but for the lid and the column's crown are not part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js liquefier): the casing turns into {@code multiblock_liquefier_frame}.
      */
     public static final LateMultiblockPattern LIQUEFIER = new LateMultiblockPattern(1,
-            new String[]{"CCCCCC", "CCCCCC", "CCCCCC"},
-            new String[]{"CGCCKC", "CMMCMC", "CCCCCC"},
-            new String[]{"GGGCGC", "GGGGMG", "GGGCGC"},
-            new String[]{"...CGC", "...CMG", "...CGC"},
-            new String[]{"...CGC", "...CMG", "...CGC"},
-            new String[]{"...CCC", "...CCC", "...CCC"}).advancedTier().requiresHeat();
+            new String[]{".PPPPP", ".PCCCP", ".PCCCP", "PCCCCP", "PPPPPP"},
+            new String[]{"..CKC.", ".CCCCC", ".CCCCC", "nCCCCC", "C.CCC."},
+            new String[]{"..CCC.", ".CCCCC", ".CCCCC", "sCCCCC", "C.CCC."},
+            new String[]{"..CCC.", ".CCCCC", ".CCCCC", "pCCCCC", "C.CCC."},
+            new String[]{"......", "..CCC.", "..CCC.", "C.CCC.", "C....."})
+            .advancedTier().requiresHeat()
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_LIQUEFIER_FRAME.get());
 
     /**
      * Tier 2 blast furnace "Tunnel" 7x5x4: a long furnace, the roof meets at a glass ridge,
@@ -127,15 +145,23 @@ public final class LateMachines {
             new String[]{".......", ".......", "CGGGGGC", ".......", "......."}).advancedTier().requiresHeat();
 
     /**
-     * Industrial fluid enricher "Two tanks and a mixer" 9x5x3: round glass tanks on the sides
-     * (corners not checked), a low mixer with the core between them. 9 mechanisms. Shape approved from the render.
+     * Industrial fluid enricher «Two tanks and a mixer» 9x3x5: two round tanks at the ends, four blocks high, a low
+     * mixer house of two layers between them with the core on its front, under the grille, and a hub on its roof that
+     * copper pipes from both tanks run into. Ports go into the twenty outer plinth cells (P) on any side, the buried
+     * middle row of the plinth is casing; a column of three bay slots on the left side of the left tank (seen from the
+     * front), fixed by kind: parallel on top (p), speed in the middle (s), no pause at the bottom (n). Over the mixer
+     * house only the middle row of the third layer (the hub and the pipes) is part of the structure.
+     * Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js fluid_enricher): the casing turns into
+     * {@code multiblock_fluid_enricher_frame}.
      */
     public static final LateMultiblockPattern FLUID_ENRICHER = new LateMultiblockPattern(1,
-            new String[]{".C.CCC.C.", "CCCCCCCCC", ".C.CCC.C."},
-            new String[]{".G.GKG.G.", "GMGMMMGMG", ".G.CCC.G."},
-            new String[]{".G.CCC.G.", "GMGCGCGMG", ".G.CCC.G."},
-            new String[]{".G.....G.", "GMG...GMG", ".G.....G."},
-            new String[]{".C.....C.", "CCC...CCC", ".C.....C."});
+            new String[]{"PPPPPPPPP", "PCCCCCCCP", "PPPPPPPPP"},
+            new String[]{"CCCCKCCCC", "CCCCCCCCn", "CCCCCCCCC"},
+            new String[]{"CCCCCCCCC", "CCCCCCCCs", "CCCCCCCCC"},
+            new String[]{"CCC...CCC", "CCCCCCCCp", "CCC...CCC"},
+            new String[]{"CCC...CCC", "CCC...CCC", "CCC...CCC"})
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MULTIBLOCK_FLUID_ENRICHER_FRAME.get());
 
     /**
      * Late magnet 7x9x7, tier two: a slab with cut corners, on it a plinth with the core and four posts

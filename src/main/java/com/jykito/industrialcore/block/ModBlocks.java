@@ -141,6 +141,14 @@ public class ModBlocks {
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0f),
                     com.jykito.industrialcore.multiblock.LateMachines.LIQUEFIER,
                     com.jykito.industrialcore.multiblock.LateRecipe.liquefying()));
+    /**
+     * The formed Industrial Liquefier's casing, drawn as its piece of the machine; as the crusher's frame, but it stands
+     * for the advanced casing (tier two), carries its name and drops it.
+     */
+    public static final RegistryObject<Block> MULTIBLOCK_LIQUEFIER_FRAME = BLOCKS.register("multiblock_liquefier_frame",
+            () -> new com.jykito.industrialcore.block.custom.LiquefierFrameBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> MULTIBLOCK_BLAST_FURNACE = BLOCKS.register("multiblock_blast_furnace",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0f),
@@ -160,6 +168,11 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.EXTRUDING_TYPE)),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.machine(com.jykito.industrialcore.recipe.ModRecipes.ROLLING_TYPE, true))));
+    /** The formed Industrial Rolling Mill's casing, drawn as its piece of the machine; as the crusher's frame. */
+    public static final RegistryObject<Block> MULTIBLOCK_ROLLING_MILL_FRAME = BLOCKS.register("multiblock_rolling_mill_frame",
+            () -> new com.jykito.industrialcore.block.custom.RollingMillFrameBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> MULTIBLOCK_WASHER = BLOCKS.register("multiblock_washer",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0f),
@@ -191,6 +204,11 @@ public class ModBlocks {
                             com.jykito.industrialcore.multiblock.LateRecipe.enriching()),
                     new com.jykito.industrialcore.multiblock.LateRecipe.Mode("industrial",
                             com.jykito.industrialcore.multiblock.LateRecipe.enriching(true))));
+    /** The formed Industrial Fluid Enricher's casing, drawn as its piece of the machine; as the crusher's frame. */
+    public static final RegistryObject<Block> MULTIBLOCK_FLUID_ENRICHER_FRAME = BLOCKS.register("multiblock_fluid_enricher_frame",
+            () -> new com.jykito.industrialcore.block.custom.FluidEnricherFrameBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> MULTIBLOCK_MAGNET = BLOCKS.register("multiblock_magnet",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0f),
