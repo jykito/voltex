@@ -15,7 +15,7 @@
         },
         {
           "type": "text",
-          "text": "核心里的 **透镜** 决定它开采哪些矿石。它靠 FE 和钻探液运行。"
+          "text": "核心里的 **透镜** 决定它开采哪些矿石。它靠 FE 和钻探液运行。在采矿机里，并行模块最多算 16，加速器最多把周期加快五倍，缩短到两秒。"
         },
         {
           "type": "multiblock",
@@ -128,7 +128,7 @@
         },
         {
           "type": "text",
-          "text": "每 5 秒它产出最多 64 个矿石方块，在所有已启用的信标之间平均分配。每个方块消耗 50,000 FE 和 250 mB 钻探液。电力、流体和输出管道可以接在任意框架块上。"
+          "text": "每 5 秒它产出最多 128 个矿石方块，在所有已启用的信标之间平均分配。每个方块消耗 50,000 FE 和 250 mB 钻探液。电力、流体和输出管道可以接在任意框架块上。"
         },
         {
           "type": "stats",
@@ -139,7 +139,7 @@
             },
             {
               "key": "每周期矿石",
-              "value": "最多 64"
+              "value": "最多 128"
             },
             {
               "key": "能量",
@@ -236,54 +236,54 @@
         },
         {
           "type": "text",
-          "text": "一个 5×5×5 的立方体：地板和天花板用外壳，墙壁用深冷玻璃板，内部立着一列制冷舱。核心在地板最前排。它的工作原理见「深冷」章节。"
+          "text": "一座 7×5×5 的深冷外壳机器：底座上卧着一个两层高的长罐体，罐顶上立着三座制冷塔，每座塔的下面是制冷舱。核心在第二层，罐体正面中间。管道和线缆接到底座端口格里的端口上。它的工作原理见「深冷」章节。"
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
-              "K": "industrial_core:cryo_casing",
-              "G": "industrial_core:cryo_glass",
+              "C": "industrial_core:cryo_casing",
               "F": "industrial_core:refrigeration_chamber",
-              "R": "industrial_core:cryo_core"
+              "K": "industrial_core:cryo_core"
             },
             "layers": [
               [
-                "KKRKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                ".......",
+                ".......",
+                ".F.F.F.",
+                ".......",
+                "......."
               ],
               [
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                ".......",
+                ".......",
+                ".C.C.C.",
+                ".......",
+                "......."
               ]
-            ]
+            ],
+            "model": "cryo_core"
           }
         },
         {
@@ -291,7 +291,6 @@
           "items": [
             "industrial_core:cryo_core",
             "industrial_core:cryo_casing",
-            "industrial_core:cryo_glass",
             "industrial_core:refrigeration_chamber"
           ]
         }

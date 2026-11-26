@@ -7,7 +7,8 @@
         {
           "type": "card",
           "icon": "industrial_core:cryo_core",
-          "title": "Cryo Chamber"
+          "title": "Cryo Chamber",
+          "subtitle": "A vessel with three refrigerators, 7×5×5"
         },
         {
           "type": "text",
@@ -15,67 +16,100 @@
         },
         {
           "type": "text",
-          "text": "It is a 5×5×5 multiblock. The floor and ceiling are casing, the walls are cryo panels, there is a column of refrigeration chambers inside, and the core sits in the front row of the floor."
+          "text": "The chamber is built from cryo casing: 7×5 at the base and five blocks tall. A long vessel two layers high lies on a 7×5 plinth, with frost grilles along it. Three refrigerator towers stand on the vessel's lid in the middle row, each one block wide and two tall: a refrigeration chamber at the foot, a casing block on top. The core sits in the second layer, in the middle of the vessel's face. Above the lid everything but the towers is empty, and you can walk on it. Cryo glass panels are no longer part of the chamber. Once the chamber forms, the casing and the refrigeration chambers turn into its body and the ports sink into the plinth."
+        },
+        {
+          "type": "text",
+          "text": "There are three towers, one for each stage of depth: first, second and third from left to right, seen from the front. While the chamber works, the towers light up one by one as it goes deeper."
+        },
+        {
+          "type": "text",
+          "text": "The whole chamber takes 107 cryo casing and 3 refrigeration chambers. Each port takes the place of a casing block in the plinth, so you need that many fewer."
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
-              "K": "industrial_core:cryo_casing",
-              "G": "industrial_core:cryo_glass",
+              "C": "industrial_core:cryo_casing",
               "F": "industrial_core:refrigeration_chamber",
-              "R": "industrial_core:cryo_core"
+              "K": "industrial_core:cryo_core"
             },
             "layers": [
               [
-                "KKRKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                ".......",
+                ".......",
+                ".F.F.F.",
+                ".......",
+                "......."
               ],
               [
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                ".......",
+                ".......",
+                ".C.C.C.",
+                ".......",
+                "......."
               ]
-            ]
+            ],
+            "model": "cryo_core"
           }
         },
         {
           "type": "tip",
-          "text": "**Any** casing block takes heat, power, fluids and items, so you can run pipes and cables into the floor and ceiling at several spots at once. This only works once the chamber is fully built."
+          "text": "Pipes and cables go only to ports: the casing and the core take nothing themselves. Ports go into the bottom layer, into any of the twenty outer cells of the plinth. The chamber needs four of them: an input port, an output port, an energy port and a heat port. It will not form without any one of them."
+        },
+        {
+          "type": "text",
+          "text": "Put the input, the rods and the depth module into an input port: the chamber sorts them into its slots itself. Pour coolant into an input port that takes fluid. Collect finished items from an output port. Two fluids come out, the product and hot coolant, and an output port set to fluid takes them. Each fluid needs its own tank, so use an output port with the basic upgrade, which has two tanks, or two output ports."
+        },
+        {
+          "type": "text",
+          "text": "Heat goes into the heat ports. You can place several, and their heat adds up. Every tick the chamber takes all the heat out of its ports, so the pipes keep pumping at full rate. An insulated heat pipe gives up to 512 heat per tick and stage three needs 1800, so it takes about four heat ports."
         },
         {
           "type": "items",
           "items": [
             "industrial_core:cryo_core",
             "industrial_core:cryo_casing",
-            "industrial_core:cryo_glass",
-            "industrial_core:refrigeration_chamber"
+            "industrial_core:refrigeration_chamber",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port",
+            "industrial_core:multiblock_heat_port"
+          ]
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Ports",
+              "to": "late_ports"
+            },
+            {
+              "text": "Structure wand",
+              "to": "late_wand"
+            }
           ]
         }
       ]
