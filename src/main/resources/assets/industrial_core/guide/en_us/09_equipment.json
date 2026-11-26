@@ -36,7 +36,7 @@
         },
         {
           "type": "text",
-          "text": "Each holds its own charge. Charge them in the **battery charger**, or on the go with a **charging amulet** or **charging pack**. The **wrench** configures machines and picks them up in one click, dropping their contents next to you. The **electric drill** and **industrial drill** dig fast and over an area, and the drill tip decides what the drill can mine. Both drills are built on a **tool base**."
+          "text": "Each holds its own charge. Charge them in the **battery charger**, or on the go with a **charging amulet** or **charging pack**. With the **electric wrench**, sneak and right-click to pick up machines and other blocks of the mod, dropping their contents next to you. Each pickup costs 500 FE. A plain right-click on a heat pipe shuts off that side. The **electric drill** mines one block at a time and gets what a diamond pickaxe gets. The **industrial drill** gets what a netherite pickaxe gets, digs twice as fast and can take a 3×3 square: switch the mode with V. Both drills also dig what a shovel digs. Both are built on a **tool base**, and the tip in the recipe decides which drill you get."
         },
         {
           "type": "items",
@@ -82,7 +82,7 @@
         },
         {
           "type": "text",
-          "text": "Armor that runs on power: it never breaks and soaks damage with its charge. The boots remove fall damage completely, and a full charged set gives you Haste."
+          "text": "Armor that runs on power: it never breaks and soaks damage with its charge. The more pieces you wear, the more it soaks, up to 90% with the full set. The boots remove fall damage completely while they have charge, and a full charged set gives you Haste."
         },
         {
           "type": "items",
@@ -105,7 +105,7 @@
         },
         {
           "type": "text",
-          "text": "The best armor in the mod. A huge energy store, soaks up to 100% of damage. A full set gives flight and fire protection, and once charged it hits nearby enemies with a plasma burst. It is built on top of Nexite: each piece is made from the Nexite piece of the same slot."
+          "text": "The best armor in the mod. A huge energy store, soaks up to 100% of damage. A full set gives flight and fire protection. Damage it takes builds up into a plasma burst, and once it is ready, the G key hits every living thing within 8 blocks for 100 damage. It is built on top of Nexite: each piece is made from the Nexite piece of the same slot."
         },
         {
           "type": "items",
@@ -178,7 +178,7 @@
         },
         {
           "type": "tip",
-          "text": "With Plasma armor it charges twice as fast and draws power from the armor, and a stage 3 shot with the plasma burst ready explodes: 30 damage within 4 blocks and fire. The explosion does not break blocks."
+          "text": "With a full Plasma set it charges twice as fast, and a stage 3 shot with the plasma burst ready uses the burst up and explodes: 30 damage within 4 blocks and fire. The explosion does not break blocks. The rifle draws power from the armor even when you do not wear the whole set."
         },
         {
           "type": "items",

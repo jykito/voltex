@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "Heat is separate from power here. The **thermogenerator** turns power into heat, **heat pipes** carry it, and the blast furnace, liquefier, thermostation and cryo chamber use it up."
+          "text": "Heat is separate from power here. The **thermogenerator** turns power into heat, **heat pipes** carry it, and the **thermal station** stores and hands it out. Heat goes to the blast furnace, the liquefier, the bioreactor, the cryo chamber, the evolution chamber, the magnet's antigrav columns and the heat ports of the big machines."
         },
         {
           "type": "items",
@@ -60,7 +60,7 @@
             },
             {
               "key": "Cryogenic heat exchanger",
-              "value": "60 heat, 4,200 FE/t, only when feeding a thermostation"
+              "value": "60 heat, 4,200 FE/t, only when feeding a thermal station"
             }
           ]
         },
@@ -93,11 +93,11 @@
           "rows": [
             {
               "key": "Forced Air",
-              "value": "smelts 30% faster"
+              "value": "smelting time ×0.7"
             },
             {
               "key": "Oxygen Boost",
-              "value": "75% faster and 4 at a time"
+              "value": "time ×0.25, so four times as fast, and 4 at a time"
             }
           ]
         },
@@ -121,24 +121,24 @@
         },
         {
           "type": "text",
-          "text": "Carry heat from the generator to whatever uses it. Pipes connect by themselves, and you can shut off a side you do not need with the wrench."
+          "text": "Carry heat from the generator to whatever uses it. Pipes connect by themselves, and a plain right-click with the electric wrench shuts off a side you do not need. The length of the line does not matter: the limit is only where a pipe touches a consumer. A plain pipe slowly loses heat, an insulated one does not."
         },
         {
           "type": "stats",
           "rows": [
             {
               "key": "Heat pipe",
-              "value": "up to 128 heat per tick to each neighbour"
+              "value": "up to 128 heat per tick into each consumer it touches"
             },
             {
-              "key": "Heat pipe T2",
-              "value": "up to 512"
+              "key": "Insulated heat pipe",
+              "value": "up to 512, no losses"
             }
           ]
         },
         {
           "type": "tip",
-          "text": "You can hide a cable or a heat pipe inside any full block, like stone or planks, and it keeps working as before. Hold the block, sneak and right-click the cable. To take the cover off, sneak and right-click with the wrench: the first click removes the cover, the next one the cable itself."
+          "text": "You can hide a cable or a heat pipe inside any full block, like stone or planks, and it keeps working as before. Hold the block, sneak and right-click the cable. To take the cover off, sneak and right-click with the charged electric wrench: the first click removes the cover, the next one the cable itself."
         },
         {
           "type": "items",
@@ -174,12 +174,12 @@
       ]
     },
     {
-      "name": "Thermostation",
+      "name": "Thermal Station",
       "elements": [
         {
           "type": "card",
           "icon": "industrial_core:thermostation_core",
-          "title": "Thermostation"
+          "title": "Thermal Station"
         },
         {
           "type": "text",
@@ -187,7 +187,7 @@
         },
         {
           "type": "text",
-          "text": "Expanders raise how much heat it stores, and radiators on the back raise how much it puts out per tick."
+          "text": "Expanders raise how much heat it stores, and radiators on the back of the expanders raise how much it puts out per tick. A tower takes up to 15 expanders, so a full one puts out up to 1,900 heat per tick."
         },
         {
           "type": "text",
@@ -212,7 +212,7 @@
         },
         {
           "type": "tip",
-          "text": "A full store does not stop the station: it keeps putting heat out, the thermogenerators simply stop topping it up."
+          "text": "A full store does not stop the station: it keeps putting heat out. Thermogenerators heat all the time, so they use power all the time too, even when the station is full."
         },
         {
           "type": "items",

@@ -237,7 +237,7 @@
         },
         {
           "type": "text",
-          "text": "The chance grows slowly, 2.5% per generation or 3.5% on heat, and stops at 30%."
+          "text": "The chance grows slowly: about 3.5% per generation at first, about 8% at full heat, and slower and slower near the cap. It stops at 30%."
         },
         {
           "type": "stats",
@@ -286,7 +286,7 @@
         },
         {
           "type": "text",
-          "text": "A scientist takes on a theme only from its knowledge threshold. Above it he simply writes faster: from one card a minute to one every 20 seconds."
+          "text": "A scientist takes on a theme only from its knowledge threshold. The higher the knowledge, the faster he writes: at the crystallography threshold a card takes about 48 seconds, at 100% it takes 20. The lab uses 2,000 FE per tick."
         },
         {
           "type": "stats",

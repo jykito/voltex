@@ -42,11 +42,21 @@ public class GuideScreen extends Screen {
     private EditBox search;
     private String query = "";
     private int[] prevHit, nextHit;                            // {x, y, w, h} of the buttons at the bottom
+    /** Where the guide was closed, kept for the game session: reopening it returns to the same entry, scroll and search. */
+    private static int savedCat = 0, savedEnt = 0, savedScroll = 0, savedListScroll = 0;
+    private static String savedQuery = "";
 
     public GuideScreen() {
         super(Component.translatable("gui.industrial_core.guide.title"));
         this.cats = new ArrayList<>(GuideContent.load());
         this.cats.add(NaniteAtlasPages.build());   // nanite species atlas as the last tab
+        // the chapter list may have shrunk since (a resource reload, another language): the tab bar reads cats.get(catI) first
+        catI = Mth.clamp(savedCat, 0, Math.max(0, cats.size() - 1)); entI = savedEnt; scroll = savedScroll; listScroll = savedListScroll; query = savedQuery;
+    }
+
+    @Override public void removed() {
+        savedCat = catI; savedEnt = entI; savedScroll = scroll; savedListScroll = listScroll; savedQuery = query;
+        super.removed();
     }
 
     @Override protected void init() {

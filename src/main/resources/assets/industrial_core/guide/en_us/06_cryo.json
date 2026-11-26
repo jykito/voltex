@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "Cold is made with heat here, like in a gas fridge. The chamber does not throw heat away, it burns it: heat is its fuel."
+          "text": "Cold is made with heat here, like in a gas fridge. The chamber does not throw heat away, it burns it: heat is its fuel. Besides heat the chamber needs power: every recipe uses some per tick, like a regular machine."
         },
         {
           "type": "text",
@@ -67,7 +67,7 @@
         },
         {
           "type": "tip",
-          "text": "**Any** casing block takes heat, so you can run pipes into the floor and ceiling at several spots at once."
+          "text": "**Any** casing block takes heat, power, fluids and items, so you can run pipes and cables into the floor and ceiling at several spots at once. This only works once the chamber is fully built."
         },
         {
           "type": "items",
@@ -111,7 +111,7 @@
         },
         {
           "type": "tip",
-          "text": "Depth takes minutes to build and drops three times faster, so it is best never to switch the chamber off."
+          "text": "Depth grows by one per tick: 10 seconds to stage one, a minute and a half to stage three. It drops three times faster, and faster still if the chamber is broken. So it is best never to switch the chamber off."
         },
         {
           "type": "items",
@@ -185,7 +185,7 @@
         },
         {
           "type": "text",
-          "text": "The only machine that turns a fluid into an item. Coolant with aluminum dust gives **cryolite**, and the whole cold branch is made from it: panels, casing, rods and modules."
+          "text": "A machine that solidifies a fluid into an item. Coolant with aluminum dust gives **cryolite**, and the whole cold branch is made from it: panels, casing, rods and modules."
         },
         {
           "type": "text",

@@ -115,7 +115,7 @@
         },
         {
           "type": "text",
-          "text": "Washes ore with water. One ore gives three dust instead of the crusher's two, and sometimes a rare metal drops on top."
+          "text": "Washes ore with water. Raw ore washes into two dust, like in the crusher, but sometimes a rare metal drops on top. A whole ore block mined with Silk Touch gives three dust."
         },
         {
           "type": "stats",
@@ -130,7 +130,11 @@
             },
             {
               "key": "Copper",
-              "value": "sometimes lithium, 15%"
+              "value": "sometimes lithium, 10%, 15% from an ore block"
+            },
+            {
+              "key": "Lead",
+              "value": "sometimes silver, 20%"
             }
           ]
         },
@@ -190,7 +194,7 @@
         },
         {
           "type": "text",
-          "text": "Mixes an item with a fluid to make a new fluid. Lapis dust with water gives **coolant**, mineral dust with water gives **drill fluid**. Once you have the cryo chamber, coolant can be made from blue ice and water, no lapis needed."
+          "text": "Mixes an item with a fluid to make a new fluid. Lapis dust with water gives **coolant**, mineral dust with silicon and water gives **drill fluid**. Once you have the cryo chamber, coolant can be made from blue ice and water, no lapis needed."
         },
         {
           "type": "items",
@@ -210,7 +214,7 @@
         },
         {
           "type": "text",
-          "text": "Melts items into a fluid, but only if heat from the heat network reaches it. Amethyst becomes molten amethyst, and a lead ingot becomes molten lead."
+          "text": "Melts items into a fluid. Almost everything needs heat from the heat network, without heat it only melts condensate ampoules. Amethyst becomes molten amethyst, and a lead ingot becomes molten lead."
         },
         {
           "type": "items",
@@ -386,7 +390,7 @@
         },
         {
           "type": "text",
-          "text": "They make resources out of power. The **stone generator** produces cobblestone, gravel, sand and obsidian, and the **lava and water generators** fill their tank with fluid."
+          "text": "They make resources out of power. The **stone generator** produces cobblestone, gravel, sand and obsidian. Sand also takes water, and obsidian takes water and lava, fed in through a pipe. The **lava and water generators** fill their tank with fluid."
         },
         {
           "type": "items",

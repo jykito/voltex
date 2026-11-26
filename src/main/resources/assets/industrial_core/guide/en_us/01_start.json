@@ -12,7 +12,7 @@
         },
         {
           "type": "text",
-          "text": "You start by crushing ore and setting up your first machines. Later you build a heat network, multiblocks and the magnet, and at the very end you assemble the Dyson panel."
+          "text": "You start by crushing ore and setting up your first machines. Later you build a heat network, multiblocks and the magnet. Near the end you assemble the Dyson panel, and after it the **Heart of Voltex**, the last item in the mod."
         },
         {
           "type": "text",
@@ -30,7 +30,7 @@
         },
         {
           "type": "text",
-          "text": "Almost every machine is made from a **machine casing**, so start there. Your first power comes from the **coal generator**: throw coal in and it starts feeding the machines next to it."
+          "text": "Almost every machine is made from a **machine casing**, so start there. The **hammer** knocks out its plates and the **wire cutters** cut its bare copper wire, right on the crafting table. The first machines also need solenoids, and those need **tree resin**. Your first power comes from the **coal generator**: throw coal in and it starts feeding the machines next to it."
         },
         {
           "type": "text",
@@ -62,7 +62,7 @@
         },
         {
           "type": "tip",
-          "text": "Later the **ore washer** gives even more: three dust per ore and sometimes a rare metal on top."
+          "text": "Later the **ore washer** gives the same dust and sometimes a rare metal on top. A whole ore block mined with Silk Touch washes into three dust."
         },
         {
           "type": "items",

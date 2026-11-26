@@ -44,7 +44,7 @@
         },
         {
           "type": "text",
-          "text": "Some dusts go further. **Lapis** dust with water makes coolant, **mineral** dust makes drill fluid, and **coal** dust is needed for carbon fiber."
+          "text": "Some dusts go further. **Lapis** dust with water makes coolant, **mineral** dust with silicon and water makes drill fluid, and **coal** dust is needed for carbon fiber."
         },
         {
           "type": "items",
@@ -68,7 +68,7 @@
         },
         {
           "type": "text",
-          "text": "**Bronze dust** is mixed on the crafting table from three copper dust and one tin dust, then smelted in the regular electric furnace. **Invar**, **electrum** and **hardened steel** need more: the blast furnace, which in turn needs heat."
+          "text": "**Bronze dust** is mixed on the crafting table from three copper dust and one tin dust, then smelted in the regular electric furnace. **Invar**, **electrum** and **hardened steel** need more: the blast furnace, which in turn needs heat. Invar also takes nickel and electrum takes silver, both come as extras from the ore washer."
         },
         {
           "type": "text",
@@ -123,7 +123,7 @@
         },
         {
           "type": "text",
-          "text": "Bare wire comes from the **metal former** in extruding mode: put in a plate, get four wires. Wrap it in rubber and you have a cable that carries power."
+          "text": "Bare wire comes from the **metal former** in extruding mode: put in a plate, get four wires. Until you have a former, the **wire cutters** cut one wire from a plate right on the crafting table. Wrap it in rubber and you have a cable that carries power."
         },
         {
           "type": "text",
@@ -178,7 +178,7 @@
         },
         {
           "type": "text",
-          "text": "Plant a **resin tree**. The **resin collector** taps **tree resin** from it, you cannot gather it by hand. The extractor also makes resin from resin leaves, and the cultivator grows it from a sapling."
+          "text": "The **resin tree** grows on its own in plains, forests, birch forests and swamps, and its leaves drop saplings. The **resin collector** taps **tree resin** from it, you cannot gather it by hand. The extractor also makes resin from resin leaves, and the cultivator grows it from a sapling."
         },
         {
           "type": "text",
@@ -259,11 +259,11 @@
         },
         {
           "type": "text",
-          "text": "Kronit comes from the cryo chamber: at its second stage it turns hardened steel into kronit. It is the first material you cannot get without cold."
+          "text": "Kronit comes from the cryo chamber: at its second stage it turns hardened steel into kronit. You cannot get it without cold."
         },
         {
           "type": "text",
-          "text": "Kronit goes into kronium alloy, Nexite armor, the casing of late machines and the energy blade. Kronium alloy also needs a capsule of superfluid condensate, which comes from the cryo chamber at its third stage or from the magnet as condensate ampoules. The metal former rolls kronium alloy into an **armor sheet**, which late machine casings and ports are built from."
+          "text": "Kronit goes into kronium alloy, Nexite armor, the casing of late machines and the energy blade. Kronium alloy also needs a capsule of superfluid condensate, which comes from the cryo chamber at its third stage or from the magnet as condensate ampoules. The liquefier melts an ampoule without any heat, and the capsule filler fills the capsule. The metal former rolls kronium alloy into an **armor sheet**, which the casing and cores of late machines are built from."
         },
         {
           "type": "items",
@@ -311,15 +311,15 @@
         },
         {
           "type": "text",
-          "text": "Almost every part is made on the crafting table. The **solenoid** and **electric motor** go into the first machines, the **fluid valve** into every machine with a tank, **thermal insulation** into heat pipes and the cryo chamber, and the **coil winding** into the magnet."
+          "text": "Almost every part is made on the crafting table. The **solenoid** and **electric motor** go into the first machines, the **fluid valve** into most machines with a tank, **thermal insulation** into heat pipes and the cryo chamber, and the **coil winding** into the magnet."
         },
         {
           "type": "text",
-          "text": "Later the motors become **advanced** and **extended**, and the **manipulator**, the **servo drive** and **heat-resistant plating** for the thermostation and Plasma armor appear. The servo drive, the **control unit** and the **armor sheet** carry all the late machines: mechanism blocks, ports and cores are built from them."
+          "text": "Later the motors become **advanced** and **extended**, and the **manipulator**, the **servo drive** and **heat-resistant plating** for the thermal station and Plasma armor appear. The servo drive, the **control unit** and the **armor sheet** carry all the late machines: the cores are built from them, and the mechanism blocks from the servo drive and the armor sheet. Ports are simpler, they are built from a port frame."
         },
         {
           "type": "text",
-          "text": "Electronics need **solder** from the crystallizer, **glass fiber** from the metal former, and **transistors**. The **photonic lens** goes into the microcontroller, miner lenses and solar panels, and the **signal receiver** into the magnet's distant controller and the Phase-Lock."
+          "text": "Electronics need **solder**, **glass fiber** from the metal former, and **transistors**. Your first solder comes from the **wire cutters**, out of a tin ingot and a lead ingot, and later the crystallizer casts more of it. The **photonic lens** goes into the microcontroller, miner lenses and solar panels, and the **signal receiver** into the magnet's distant controller and the Phase-Lock."
         },
         {
           "type": "itemlist",

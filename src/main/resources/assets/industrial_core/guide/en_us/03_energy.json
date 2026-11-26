@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "Your first generator. It burns any fuel; a coal block burns longer and gives more. It pushes power out on every side by itself, so put machines and cables right next to it."
+          "text": "Your first generator. It burns any fuel. A coal block burns as long as one coal but gives ten times the power. It pushes power out on every side by itself, so put machines and cables right next to it."
         },
         {
           "type": "items",
@@ -58,7 +58,7 @@
         },
         {
           "type": "text",
-          "text": "Instead of laying out a field of panels, put them in the **combiner**: it holds up to 18 panels and outputs their combined power from one block. The combiner itself must see the sky."
+          "text": "Instead of laying out a field of panels, put them in the **combiner**: it has 18 slots, each takes a stack of up to 64 panels, and it outputs their combined power from one block. The combiner itself must see the sky."
         },
         {
           "type": "items",
@@ -199,7 +199,7 @@
         },
         {
           "type": "tip",
-          "text": "You can hide a cable or a heat pipe inside any full block, like stone or planks, and it keeps working as before. Hold the block, sneak and right-click the cable. To take the cover off, sneak and right-click with the wrench: the first click removes the cover, the next one the cable itself."
+          "text": "You can hide a cable or a heat pipe inside any full block, like stone or planks, and it keeps working as before. Hold the block, sneak and right-click the cable. To take the cover off, sneak and right-click with the charged electric wrench: the first click removes the cover, the next one the cable itself."
         },
         {
           "type": "items",
@@ -216,12 +216,12 @@
       ]
     },
     {
-      "name": "Batteries & Cells",
+      "name": "Batteries & Cores",
       "elements": [
         {
           "type": "card",
           "icon": "industrial_core:battery",
-          "title": "Batteries & Cells"
+          "title": "Batteries & Cores"
         },
         {
           "type": "text",
@@ -252,7 +252,7 @@
         },
         {
           "type": "text",
-          "text": "The bank keeps its charge: pick it up with a wrench or a pickaxe and the energy stays inside. Higher tiers hold more and move it faster. **T2** is crafted from a T1 on a crafting table and takes over its charge. **T3** comes out of the industrial assembler empty, so drain the T2 first."
+          "text": "The bank keeps its charge: pick it up with the electric wrench or a pickaxe and the energy stays inside. Higher tiers hold more and move it faster. **T2** is crafted from a T1 on a crafting table and takes over its charge. **T3** comes out of the industrial assembler empty, so drain the T2 first."
         },
         {
           "type": "stats",
@@ -295,7 +295,7 @@
         },
         {
           "type": "text",
-          "text": "Put a battery, cell or tool inside, run a cable to it, and it charges the item from the grid."
+          "text": "Put a battery, core or tool inside, run a cable to it, and it charges the item from the grid."
         },
         {
           "type": "items",
