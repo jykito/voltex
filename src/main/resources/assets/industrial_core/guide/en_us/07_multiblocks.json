@@ -15,7 +15,7 @@
         },
         {
           "type": "text",
-          "text": "The **lens** in the core decides which ores it mines. It runs on power and drill fluid."
+          "text": "The **lens** in the core decides which ores it mines. It runs on power and drill fluid. In the miner a parallel module gives at most 16, and accelerators speed its cycle up at most five times, to two seconds."
         },
         {
           "type": "multiblock",
@@ -128,7 +128,7 @@
         },
         {
           "type": "text",
-          "text": "Every 5 seconds it gives up to 64 ore blocks, split evenly between all enabled beacons. Each block costs 50,000 FE and 250 mB of drill fluid. Power, fluid and output pipes can connect to any frame block."
+          "text": "Every 5 seconds it gives up to 128 ore blocks, split evenly between all enabled beacons. Each block costs 50,000 FE and 250 mB of drill fluid. Power, fluid and output pipes can connect to any frame block."
         },
         {
           "type": "stats",
@@ -139,7 +139,7 @@
             },
             {
               "key": "Ore per cycle",
-              "value": "up to 64"
+              "value": "up to 128"
             },
             {
               "key": "Energy",
@@ -236,54 +236,54 @@
         },
         {
           "type": "text",
-          "text": "A 5×5×5 cube: casing floor and ceiling, cryo panel walls, a column of refrigeration chambers inside. The core sits in the front row of the floor. How it works is covered in the Cryogenics chapter."
+          "text": "A 7×5×5 chamber of cryo casing: a long vessel two layers high on a plinth, with three refrigerator towers on its lid and a refrigeration chamber at the foot of each. The core sits in the second layer, in the middle of the vessel's face. Pipes and cables go to ports in the plinth sockets. How it works is covered in the Cryogenics chapter."
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
-              "K": "industrial_core:cryo_casing",
-              "G": "industrial_core:cryo_glass",
+              "C": "industrial_core:cryo_casing",
               "F": "industrial_core:refrigeration_chamber",
-              "R": "industrial_core:cryo_core"
+              "K": "industrial_core:cryo_core"
             },
             "layers": [
               [
-                "KKRKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                ".......",
+                ".......",
+                ".F.F.F.",
+                ".......",
+                "......."
               ],
               [
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                ".......",
+                ".......",
+                ".C.C.C.",
+                ".......",
+                "......."
               ]
-            ]
+            ],
+            "model": "cryo_core"
           }
         },
         {
@@ -291,7 +291,6 @@
           "items": [
             "industrial_core:cryo_core",
             "industrial_core:cryo_casing",
-            "industrial_core:cryo_glass",
             "industrial_core:refrigeration_chamber"
           ]
         }

@@ -7,7 +7,8 @@
         {
           "type": "card",
           "icon": "industrial_core:cryo_core",
-          "title": "深冷室"
+          "title": "深冷室",
+          "subtitle": "带三座制冷塔的长罐，7×5×5"
         },
         {
           "type": "text",
@@ -15,67 +16,100 @@
         },
         {
           "type": "text",
-          "text": "它是一座 5×5×5 的多方块。地板与天花板是外壳，墙壁是深冷面板，内部立着一列制冷舱，核心在地板的最前一排。"
+          "text": "深冷室用深冷外壳搭成：底面 7×5，高五格。7×5 的底座上卧着一个两层高的长罐体，罐身上排着霜冻格栅。罐顶中间那一排立着三座制冷塔，每座宽一格、高两格：下面是制冷舱，上面是一块外壳。核心在第二层，罐体正面中间。罐顶上除了三座塔都是空的，可以在上面走。深冷玻璃板不再属于深冷室。深冷室成形后，外壳和制冷舱会变成它的机身，端口则藏进底座。"
+        },
+        {
+          "type": "text",
+          "text": "三座塔对应三个深度阶段：从正面看，从左到右依次是第一、第二、第三阶段。深冷室工作时，越往深处走，塔就一座接一座亮起来。"
+        },
+        {
+          "type": "text",
+          "text": "整座深冷室要 107 块深冷外壳和 3 个制冷舱。每个端口占掉底座里一块外壳的位置，所以装几个端口，外壳就少用几块。"
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
-              "K": "industrial_core:cryo_casing",
-              "G": "industrial_core:cryo_glass",
+              "C": "industrial_core:cryo_casing",
               "F": "industrial_core:refrigeration_chamber",
-              "R": "industrial_core:cryo_core"
+              "K": "industrial_core:cryo_core"
             },
             "layers": [
               [
-                "KKRKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCKCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC",
+                "CCCCCCC"
               ],
               [
-                "GGGGG",
-                "G...G",
-                "G.F.G",
-                "G...G",
-                "GGGGG"
+                ".......",
+                ".......",
+                ".F.F.F.",
+                ".......",
+                "......."
               ],
               [
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK",
-                "KKKKK"
+                ".......",
+                ".......",
+                ".C.C.C.",
+                ".......",
+                "......."
               ]
-            ]
+            ],
+            "model": "cryo_core"
           }
         },
         {
           "type": "tip",
-          "text": "**任意**外壳方块都能接入热量、电力、流体和物品，所以你可以同时从地板和天花板的多处把管道和电缆接进来。只有深冷室完整成形后才行。"
+          "text": "管道和线缆只能接到端口上：外壳和核心本身什么都不接收。端口只能放在最底层，底座边缘二十格中的任意一格。深冷室需要四种端口：输入端口、输出端口、能量端口和热端口，缺了哪一个都无法成形。"
+        },
+        {
+          "type": "text",
+          "text": "原料、深冷棒和深度模块放进输入端口，深冷室会自己把它们分到各个槽里。冷却液灌进设成流体的输入端口。成品从输出端口取。深冷室会排出两种流体：产物和热冷却液，由设成流体的输出端口接收。每种流体都要一个自己的储罐，所以输出端口要装上基础升级，它有两个储罐，或者干脆装两个输出端口。"
+        },
+        {
+          "type": "text",
+          "text": "热量送进热端口。热端口可以装好几个，热量会加在一起。深冷室每游戏刻都把端口里的热量全部取走，所以热管一直满速输送。一根隔热热管每游戏刻最多送 512 热量，而第三阶段需要 1800，所以大约要四个热端口。"
         },
         {
           "type": "items",
           "items": [
             "industrial_core:cryo_core",
             "industrial_core:cryo_casing",
-            "industrial_core:cryo_glass",
-            "industrial_core:refrigeration_chamber"
+            "industrial_core:refrigeration_chamber",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port",
+            "industrial_core:multiblock_heat_port"
+          ]
+        },
+        {
+          "type": "links",
+          "label": "另见",
+          "links": [
+            {
+              "text": "端口",
+              "to": "late_ports"
+            },
+            {
+              "text": "结构法杖",
+              "to": "late_wand"
+            }
           ]
         }
       ]
