@@ -41,6 +41,10 @@ import java.util.List;
 public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider {
 
     public static final int BASE_PROGRESS   = 200;
+    /** The basic miner stays below the industrial one: parallel modules count up to this, accelerators speed the
+     *  cycle up to MIN_PROGRESS (five times) and no further (balance 2026-11-26). */
+    public static final int MAX_PARALLEL    = 16;
+    public static final int MIN_PROGRESS    = 40;
     public static final int ENERGY_PER_TICK = 1000;
     public static final int FLUID_PER_ORE   = 1000;
     public static final int ENERGY_CAPACITY = 100_000;
@@ -171,10 +175,11 @@ public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 1, 4);
-        if (AdaptiveTank.resize(fluidTank, FLUID_CAPACITY, upg.parallel()))
+        int parallel = Math.min(upg.parallel(), MAX_PARALLEL);
+        if (AdaptiveTank.resize(fluidTank, FLUID_CAPACITY, parallel))
             level.sendBlockUpdated(pos, state, state, 3); // the tank gauge is computed from capacity, the client needs the new one
 
-        int effectiveMax = upg.scaleTime(BASE_PROGRESS);
+        int effectiveMax = Math.max(MIN_PROGRESS, upg.scaleTime(BASE_PROGRESS));
         this.maxProgress = effectiveMax;
         // accelerators raise the draw a tick, as on every other machine; without it a faster cycle made each ore cheaper
         int energyPerTick = upg.scaleEnergy(ENERGY_PER_TICK);
@@ -192,7 +197,7 @@ public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider {
         boolean working = false;
         if (canWork) {
             // parallel the energy covers this tick (not more than the module, not more than the stock)
-            int energyParallel = Math.max(1, Math.min(upg.parallel(), energyStorage.getEnergyStored() / energyPerTick));
+            int energyParallel = Math.max(1, Math.min(parallel, energyStorage.getEnergyStored() / energyPerTick));
             energyStorage.consumeEnergy(energyParallel * energyPerTick);
             progress++;
             working = true;

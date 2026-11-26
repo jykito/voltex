@@ -63,7 +63,7 @@ import java.util.*;
 public class IndustrialMinerCoreBlockEntity extends BlockEntity implements MenuProvider {
 
     public static final int CYCLE = 100;
-    public static final int PARALLEL = 64;
+    public static final int PARALLEL = 128;   // twice the old 64, well above the basic miner (balance 2026-11-26)
     public static final int ENERGY_PER_ORE = 50_000;
     public static final int FLUID_PER_ORE = 250;
     public static final int MAX_SITES = 4;
