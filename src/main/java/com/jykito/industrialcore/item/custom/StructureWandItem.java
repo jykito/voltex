@@ -84,8 +84,8 @@ public class StructureWandItem extends Item {
                     ElectromagnetCoreBlockEntity.buildStructure(level, pos, state.getValue(ElectromagnetCoreBlock.FACING), wb);
                 else if (cryo)   // the shared late pattern: casing and refrigeration chambers into empty cells, no ports
                     com.jykito.industrialcore.multiblock.LateMachines.CRYO_CHAMBER.build(level, pos, state.getValue(CryoCoreBlock.FACING), wb);
-                else if (miner)
-                    com.jykito.industrialcore.miner.IndustrialMinerStructure.build(level, pos,
+                else if (miner)   // the shared late pattern: industrial miner frame into empty cells, no ports
+                    com.jykito.industrialcore.multiblock.LateMachines.INDUSTRIAL_MINER.build(level, pos,
                             state.getValue(com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock.FACING), wb);
                 else if (smallMiner)   // the shared late pattern: miner casing into empty cells, no ports
                     com.jykito.industrialcore.multiblock.LateMachines.MINER.build(level, pos,

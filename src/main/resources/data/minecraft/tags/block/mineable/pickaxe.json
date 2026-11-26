@@ -127,6 +127,7 @@
     "industrial_core:multiblock_heat_port",
     "industrial_core:industrial_miner_frame",
     "industrial_core:industrial_miner_core",
+    "industrial_core:industrial_miner_shell",
     "industrial_core:drill_beacon",
     "industrial_core:me_input_port",
     "industrial_core:me_output_port",

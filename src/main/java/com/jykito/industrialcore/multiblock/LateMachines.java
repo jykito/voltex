@@ -245,4 +245,29 @@ public final class LateMachines {
             new String[]{"CCC", "CCC", "CCC"})
             .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.MINER_CASING.get(), null)
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.MINER_FRAME.get());
+
+    /**
+     * Industrial miner «Tank on legs» 5x5x8, of industrial miner frame (the block players craft and place; its id is
+     * older than the frame blocks of the formed machines); not a late machine: its own core
+     * ({@link com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity}) with its drill sites, nanite slot,
+     * output and drill fluid tank only asks this pattern. A full 5x5 plinth with a well in its middle; a leg in the middle
+     * of each of its sides, two layers high, the core at the foot of the front one, the rest of those two layers air (the
+     * auger turns and steps down into the well there); on the legs the round tank, three layers, its 5x5 without the four
+     * corners; on the tank's lid the receiver mast, two layers, the rest of the two top layers air. Ports go into the
+     * sixteen outer plinth cells (P) on any side; the miner needs an input (drill fluid), an output and an energy port and
+     * takes everything through them; the buried 3x3 middle of the plinth is frame. No bay: the miner's one upgrade, its
+     * nanite strain, goes into its window. Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js industrial_miner): the frame turns into {@code industrial_miner_shell}.
+     */
+    public static final LateMultiblockPattern INDUSTRIAL_MINER = new LateMultiblockPattern(1,
+            new String[]{"PPPPP", "PCCCP", "PCCCP", "PCCCP", "PPPPP"},
+            new String[]{"..K..", ".....", "C...C", ".....", "..C.."},
+            new String[]{"..C..", ".....", "C...C", ".....", "..C.."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".....", ".....", "..C..", ".....", "....."},
+            new String[]{".....", ".....", "..C..", ".....", "....."})
+            .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.INDUSTRIAL_MINER_FRAME.get(), null)
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.INDUSTRIAL_MINER_SHELL.get());
 }

@@ -474,10 +474,21 @@ public class ModBlocks {
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
-    // industrial miner: the 5x5x6 frame hides when formed and the core draws the model; the drill beacon scans an area
+    // industrial miner: built of its frame (the block players place), drawn piece by piece once formed; the drill beacon
+    // scans an area
     public static final DeferredHolder<Block, Block> INDUSTRIAL_MINER_FRAME = BLOCKS.register("industrial_miner_frame",
             () -> new com.jykito.industrialcore.block.custom.IndustrialMinerFrameBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
+
+    /**
+     * The formed industrial miner's frame blocks, drawn as their pieces of the miner; as the miner's frame, but it stands
+     * for the industrial miner frame and drops it. Its own id: {@code industrial_miner_frame} is the block players place.
+     * It breaks as the other machines' frames do.
+     */
+    public static final DeferredHolder<Block, Block> INDUSTRIAL_MINER_SHELL = BLOCKS.register("industrial_miner_shell",
+            () -> new com.jykito.industrialcore.block.custom.IndustrialMinerShellBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final DeferredHolder<Block, Block> INDUSTRIAL_MINER_CORE = BLOCKS.register("industrial_miner_core",
             () -> new com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock(

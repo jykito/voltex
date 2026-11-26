@@ -5,6 +5,7 @@ import com.jykito.industrialcore.item.custom.MinerLensItem;
 import com.jykito.industrialcore.menu.DrillBeaconMenu;
 import com.jykito.industrialcore.miner.DrillSites;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -45,10 +46,20 @@ import java.util.*;
  * <p>
  * The lens opens a dimension: no lens or the Overworld lens means only the Overworld, the Nether and the End have their own
  * lenses, the universal one opens any dimension, including dimensions from other mods.
+ * <p>
+ * The answer: an industrial miner tells each beacon it links its site index k (0..3, its place in the miner's links) and
+ * whether it asks it now (the miner works and site k takes part, exactly when its mast lamp k runs), see
+ * {@link #answer}. The client gets both in the update tag (with the lens in the slot), and the renderer runs the answer
+ * lamps (the ladder, the lantern, the slots) on the miner's light clock only then. The miner repeats this every second;
+ * an answer it stops repeating lapses after
+ * {@link #ANSWER_LEASE} ticks (its chunk unloaded, it was removed without a word), and nothing of it is saved: a beacon
+ * linked to nothing, or loaded before its miner speaks, shows the stopped look.
  */
 public class DrillBeaconBlockEntity extends BlockEntity implements MenuProvider {
 
     public static final int SCAN_TICKS = 200;
+    /** How long an answer holds without the miner repeating it, in ticks (it repeats it every 20). */
+    public static final int ANSWER_LEASE = 60;
 
     public enum State { NO_LENS, SCANNING, WAITING, READY }
 
@@ -64,10 +75,19 @@ public class DrillBeaconBlockEntity extends BlockEntity implements MenuProvider 
     /** Ore blocks per section (index from the bottom of the world). */
     private final Map<Item, int[]> counts = new LinkedHashMap<>();
 
+    /** Server: the miner core that asks this beacon, the beacon's site index there and whether it asks now (see {@link #answer}). */
+    @Nullable private GlobalPos askedBy;
+    private int askSite = -1, askLease;
+    private boolean asked;
+
     /** Client: layer composition for the window and state for the BER. */
     private List<Item> clientItems = List.of();
     private List<Long> clientCounts = List.of();
     private long clientTotal;
+    /** Client, for the BER: the lens in the slot (null for none), the site index (-1 linked to nothing), whether asked now. */
+    @Nullable private MinerLensItem.LensType clientLens;
+    private int clientSite = -1;
+    private boolean clientAsked;
 
     public DrillBeaconBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DRILL_BEACON_BE.get(), pos, state);
@@ -78,6 +98,41 @@ public class DrillBeaconBlockEntity extends BlockEntity implements MenuProvider 
     public List<Item> getClientItems() { return clientItems; }
     public List<Long> getClientCounts() { return clientCounts; }
     public long getClientTotal() { return clientTotal; }
+    public @Nullable MinerLensItem.LensType getClientLens() { return clientLens; }
+
+    /** Client: the site index while the miner asks this beacon (its mast lamp of that index runs), else -1. */
+    public int getAnsweringSite() { return clientAsked ? clientSite : -1; }
+
+    /**
+     * Server, from an industrial miner core: this beacon is its site {@code site}, and the miner asks it now or not.
+     * Called when that changes and every second as long as the link stands. A beacon follows one miner: another one takes
+     * it over only when it asks and the holder does not, or once the holder's answer lapsed.
+     */
+    public void answer(GlobalPos core, int site, boolean on) {
+        boolean holder = askedBy == null || askedBy.equals(core) || askLease <= 0;
+        if (!holder && !(on && !asked)) return;
+        askLease = ANSWER_LEASE;
+        if (core.equals(askedBy) && site == askSite && on == asked) return;
+        askedBy = core;
+        askSite = site;
+        asked = on;
+        sendAnswer();
+    }
+
+    /** Server, from an industrial miner core: it no longer links this beacon (unlinked, or the core was broken). */
+    public void forget(GlobalPos core) {
+        if (!core.equals(askedBy)) return;
+        askedBy = null;
+        askSite = -1;
+        asked = false;
+        askLease = 0;
+        sendAnswer();
+    }
+
+    /** The answer changed: only the client needs it (nothing of it is saved). */
+    private void sendAnswer() {
+        if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
 
     /** Whether the lens (or no lens) allows this dimension. */
     public static boolean lensAllows(ItemStack stack, ResourceKey<Level> dim) {
@@ -90,6 +145,7 @@ public class DrillBeaconBlockEntity extends BlockEntity implements MenuProvider 
     }
 
     public void tick(Level level) {
+        if (askedBy != null && --askLease <= 0) forget(askedBy);
         if (lensDirty) {
             lensDirty = false;
             if (!lensAllows(lens.getStackInSlot(0), level.dimension())) {
@@ -267,6 +323,9 @@ public class DrillBeaconBlockEntity extends BlockEntity implements MenuProvider 
         CompoundTag tag = new CompoundTag();
         tag.putInt("state", state.ordinal());
         tag.putLong("total", clientTotal);
+        tag.putInt("lens", lens.getStackInSlot(0).getItem() instanceof MinerLensItem l ? l.getLensType().ordinal() : -1);
+        tag.putInt("site", askSite);
+        tag.putBoolean("asked", asked);
         ListTag list = new ListTag();
         for (int i = 0; i < clientItems.size(); i++) {
             CompoundTag c = new CompoundTag();
@@ -282,6 +341,11 @@ public class DrillBeaconBlockEntity extends BlockEntity implements MenuProvider 
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         state = State.values()[Math.max(0, Math.min(State.values().length - 1, tag.getInt("state")))];
         clientTotal = tag.getLong("total");
+        MinerLensItem.LensType[] lenses = MinerLensItem.LensType.values();
+        int lensIdx = tag.contains("lens") ? tag.getInt("lens") : -1;
+        clientLens = lensIdx >= 0 && lensIdx < lenses.length ? lenses[lensIdx] : null;
+        clientSite = tag.contains("site") ? tag.getInt("site") : -1;
+        clientAsked = tag.getBoolean("asked");
         List<Item> items = new ArrayList<>();
         List<Long> ns = new ArrayList<>();
         for (Tag t : tag.getList("comp", Tag.TAG_COMPOUND)) {

@@ -126,8 +126,6 @@ public final class ClientSetup {
                 ElectromagnetCoreBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANTIGRAV_COLUMN_BE.get(),
                 AntigravColumnBER::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.INDUSTRIAL_MINER_CORE_BE.get(),
-                com.jykito.industrialcore.client.miner.IndustrialMinerBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DRILL_BEACON_BE.get(),
                 com.jykito.industrialcore.client.miner.DrillBeaconBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE_NACELLE_BE.get(),
@@ -139,13 +137,18 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.CRYO_CORE_BE.get(), LateFramedRenderer::new);
         // the miner, drawn piece by piece on the same pipeline: its own core type, the same renderer (the auger, the light)
         event.registerBlockEntityRenderer(ModBlockEntities.MINER_CORE_BE.get(), LateFramedRenderer::new);
+        // the industrial miner, drawn piece by piece on the same pipeline: its own core type, the same renderer (the
+        // auger, the light, the mast lamps answering its drill sites)
+        event.registerBlockEntityRenderer(ModBlockEntities.INDUSTRIAL_MINER_CORE_BE.get(), LateFramedRenderer::new);
     }
 
-    /** The industrial miner and wind turbine models are read from resources once; reread them after a resource reload. */
+    /**
+     * The wind turbine's model and the live data of the framed machines and the drill beacon are read from resources
+     * once; reread them after a resource reload.
+     */
     @SubscribeEvent
     public static void onRegisterReloadListeners(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
-            com.jykito.industrialcore.client.miner.IndustrialMinerModel.clear();
             com.jykito.industrialcore.client.wind.WindTurbineModel.clear();
             FramedLive.clear();
         });

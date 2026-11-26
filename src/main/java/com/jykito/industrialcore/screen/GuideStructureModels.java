@@ -3,14 +3,9 @@ package com.jykito.industrialcore.screen;
 import com.jykito.industrialcore.IndustrialCore;
 import com.jykito.industrialcore.client.ElectromagnetCoreBER;
 import com.jykito.industrialcore.client.LateFramedRenderer;
-import com.jykito.industrialcore.client.miner.IndustrialMinerModel;
-import com.jykito.industrialcore.miner.IndustrialMinerStructure;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,7 +60,10 @@ final class GuideStructureModels {
         float t = (System.currentTimeMillis() % 3_600_000L) / 50f;   // in ticks
         int light = LightTexture.FULL_BRIGHT, ov = OverlayTexture.NO_OVERLAY;
         switch (model) {
-            case "industrial_miner" -> industrialMiner(ps, buf, t, light, ov);
+            // the industrial miner is drawn piece by piece like the late machines; the guide names its model
+            // "industrial_miner"
+            case "industrial_miner" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.INDUSTRIAL_MINER_CORE.get(),
+                    schema, (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
             // the miner is drawn piece by piece like the late machines; the guide names its model "miner"
             case "miner" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.MINER_CORE.get(), schema,
                     (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
@@ -89,29 +87,5 @@ final class GuideStructureModels {
         if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) return null;
         Block core = BuiltInRegistries.BLOCK.get(id);
         return core != null && LateFramedRenderer.draws(core) ? core : null;
-    }
-
-    /** Like IndustrialMinerBER with the front facing north. */
-    private static void industrialMiner(PoseStack ps, MultiBufferSource buf, float t, int light, int ov) {
-        VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(IndustrialMinerModel.TEX));
-        ps.pushPose();
-        ps.translate(0.5, -IndustrialMinerStructure.CORE_LAYER, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(180f));
-        ps.translate(0, 0, -2);
-        IndustrialMinerModel.render("static", ps, vc, light, ov, true);
-        ps.pushPose();
-        ps.mulPose(Axis.YP.rotation(t * 0.12f));
-        IndustrialMinerModel.render("drill", ps, vc, light, ov, true);
-        ps.popPose();
-        IndustrialMinerModel.render("ring", ps, vc, light, ov, true);
-        ps.pushPose();
-        ps.translate(0, 5.2, 0);
-        ps.mulPose(Axis.YP.rotation(Mth.sin(t * 0.0175f) * 1.4f));
-        IndustrialMinerModel.render("head", ps, vc, light, ov, true);
-        ps.translate(0, 0.35, 0.15);
-        ps.mulPose(Axis.XP.rotationDegrees(-32));
-        IndustrialMinerModel.render("dish", ps, vc, light, ov, true);
-        ps.popPose();
-        ps.popPose();
     }
 }

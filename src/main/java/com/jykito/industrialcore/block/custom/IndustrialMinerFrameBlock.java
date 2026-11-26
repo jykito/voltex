@@ -1,31 +1,24 @@
 package com.jykito.industrialcore.block.custom;
 import com.mojang.serialization.MapCodec;
-import com.jykito.industrialcore.block.BlockUse;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.ItemInteractionResult;
 
-import com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.IndustrialMinerFrameBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Industrial miner frame. Invisible in a formed structure (the core model draws it), passes energy, fluid
- * and items to the core and opens its window; pipes and cables can attach to any frame block.
+ * Industrial miner frame: the block the industrial miner ({@link com.jykito.industrialcore.multiblock.LateMachines#INDUSTRIAL_MINER})
+ * is built of.
+ * <p>
+ * It passes nothing to the core: the miner takes energy and drill fluid and gives its ores out through port blocks in
+ * its plinth sockets. Formed, the core turns it into the miner's shell ({@link IndustrialMinerShellBlock}), which draws
+ * its piece of the model; the frame itself always shows its own model. It used to hide itself (a {@code formed} state)
+ * under the old miner's model, open the core's window and forward the core's energy, fluid and output; worlds that
+ * still hold such frames load them as plain frames, since the state is gone.
  */
 public class IndustrialMinerFrameBlock extends BaseEntityBlock {
 
@@ -33,52 +26,20 @@ public class IndustrialMinerFrameBlock extends BaseEntityBlock {
     @Override
     protected MapCodec<? extends IndustrialMinerFrameBlock> codec() { return MapCodec.unit(this); }
 
-    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
-
     public IndustrialMinerFrameBlock(BlockBehaviour.Properties props) {
         super(props);
-        registerDefaultState(stateDefinition.any().setValue(FORMED, false));
     }
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FORMED);
-    }
-
+    /** A block entity block is invisible by default; the frame shows its model. */
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+        return RenderShape.MODEL;
     }
 
+    /** The entity holds nothing and does not tick (kept for old worlds and the wrench); the block has no ticker on purpose. */
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new IndustrialMinerFrameBlockEntity(pos, state);
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return BlockUse.toItemResult(use(state, level, pos, player, hand, hit));
-    }
-
-    /** Formerly Block.use (1.20.1); called from useItemOn for both hands, as before. */
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!state.getValue(FORMED)) return InteractionResult.PASS;
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof IndustrialMinerFrameBlockEntity frame) {
-            IndustrialMinerCoreBlockEntity core = frame.core();
-            if (core != null) ((ServerPlayer) player).openMenu(core, core.getBlockPos());
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide());
-    }
-
-    /** A block of a formed frame was broken: the structure unforms at once, without waiting for the core check. */
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.getBlock() != newState.getBlock() && state.getValue(FORMED)
-                && level.getBlockEntity(pos) instanceof IndustrialMinerFrameBlockEntity frame) {
-            IndustrialMinerCoreBlockEntity core = frame.core();
-            if (core != null) core.unform();
-        }
-        super.onRemove(state, level, pos, newState, isMoving);
     }
 }

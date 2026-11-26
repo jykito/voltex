@@ -7,12 +7,14 @@ import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.CryoCoreBlockEntity;
+import com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.BlastFurnacePieces;
 import com.jykito.industrialcore.multiblock.CompressorPieces;
 import com.jykito.industrialcore.multiblock.CrafterPieces;
 import com.jykito.industrialcore.multiblock.CryoPieces;
 import com.jykito.industrialcore.multiblock.FluidEnricherPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
+import com.jykito.industrialcore.multiblock.IndustrialMinerPieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.multiblock.LiquefierPieces;
@@ -58,9 +60,9 @@ import java.util.function.Function;
 /**
  * What changes on a formed late machine drawn piece by piece ({@link LateMultiblockPattern#framed}), drawn by its core;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
- * {@link #machines} (every late core of Voltex, and the cores of the cryo chamber and the miner, which have block entity
- * types of their own: the renderer is registered for all three) with FORMED; a core of these types not listed there is
- * skipped.
+ * {@link #machines} (every late core of Voltex, and the cores of the cryo chamber, the miner and the industrial miner,
+ * which have block entity types of their own: the renderer is registered for all four) with FORMED; a core of these
+ * types not listed there is skipped.
  * <ul>
  *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
  *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window, the
@@ -68,9 +70,13 @@ import java.util.function.Function;
  *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
  *   screen and the status lamps are an animated texture on the core's own piece instead. A group named
  *   {@code stageK} (the cryo chamber's refrigerator towers, one each) runs only while the core is LIT and its stage is
- *   K or deeper ({@link CryoCoreBlockEntity#getStage}, the client's copy), else it shows its stopped frame.</li>
- *   <li>The moving parts (the compressor's ram, the miner's auger turning as it steps down into its well), on the same
- *   clock: the quads of the part where it stands in that frame, at rest while the core is not LIT.</li>
+ *   K or deeper ({@link CryoCoreBlockEntity#getStage}, the client's copy), else it shows its stopped frame. A group named
+ *   {@code siteK} (the industrial miner's mast lamps, one each) runs only while the core is LIT and its K-th drill site
+ *   takes part in mining ({@link IndustrialMinerCoreBlockEntity#activeSites}, the client's copy), else it shows its
+ *   stopped frame.</li>
+ *   <li>The moving parts (the compressor's ram, the miner's and the industrial miner's augers turning as they step down
+ *   into their wells), on the same clock: the quads of the part where it stands in that frame, at rest while the core is
+ *   not LIT.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
  *   sides. Where a hidden upgrade stands in a bay cell: the bay piece without its floor and tier lamps, the upgrade's
  *   card (its kind's sign) and, under a parallel or speed card, the three lamps lit by its tier (I the middle one, II the
@@ -134,7 +140,12 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
                     // the back row 2 blocks behind, the sides 1 either way, the plinth 2 below, the roof's beacons 2 layers and
                     // 3 px above
                     Map.entry(ModBlocks.MINER_CORE.get(), new Machine(LateMachines.MINER,
-                            MinerPieces.SOCKET_PART, MinerPieces.CARD_PART, live("miner"), 3, 3)));
+                            MinerPieces.SOCKET_PART, MinerPieces.CARD_PART, live("miner"), 3, 3)),
+                    // the industrial miner: its own core and block entity type too; the core at the foot of the front leg,
+                    // the back row 4 blocks behind, the sides 2 either way, the plinth 1 below, the mast's beacon 6 layers
+                    // and 3 px above
+                    Map.entry(ModBlocks.INDUSTRIAL_MINER_CORE.get(), new Machine(LateMachines.INDUSTRIAL_MINER,
+                            IndustrialMinerPieces.SOCKET_PART, IndustrialMinerPieces.CARD_PART, live("industrial_miner"), 5, 8)));
         return machines;
     }
 
@@ -220,7 +231,7 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         if (live == null) return;
         Direction facing = state.getValue(LateMachineCoreBlock.FACING);
         int tick = Mth.floor((level.getGameTime() + partialTick) / 2.5);
-        drawMoving(machine, live, facing, state.getValue(LateMachineCoreBlock.LIT), stageOf(be), tick, ps, buffers,
+        drawMoving(machine, live, facing, state.getValue(LateMachineCoreBlock.LIT), stageOf(be), sitesOf(be), tick, ps, buffers,
                 new WorldCells(level, be.getBlockPos(), facing, machine.pattern()));
     }
 
@@ -235,6 +246,26 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         try { return Integer.parseInt(group.substring(5)); } catch (NumberFormatException e) { return 0; }
     }
 
+    /** Every drill site at once: what the siteK groups of a machine without sites, and of the guide's view, run with. */
+    private static final int ALL_SITES = ~0;
+
+    /**
+     * The drill sites that take part in mining, for the siteK groups: the industrial miner's (bit K for its K-th site),
+     * any other machine all of them.
+     */
+    private static int sitesOf(BlockEntity be) {
+        return be instanceof IndustrialMinerCoreBlockEntity miner ? miner.activeSites() : ALL_SITES;
+    }
+
+    /** Whether a group's light runs with these sites: a group named {@code siteK} only with site K, any other group always. */
+    private static boolean siteOpen(String group, int sites) {
+        if (!group.startsWith("site")) return true;
+        try {
+            int k = Integer.parseInt(group.substring(4));
+            return k >= 0 && k < 32 && (sites & (1 << k)) != 0;
+        } catch (NumberFormatException e) { return true; }
+    }
+
     /**
      * The formed machine of {@code core} for the guide's model view, with the pose at the core block of the guide's schema:
      * as the world shows it once formed and working, facing north like the schema's rows (the face first), at full light.
@@ -245,7 +276,8 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
      *   <li>An upgrade block the schema puts into a bay slot stands hidden as in the world, so its card and tier lamps show
      *   ({@link #drawMoving}); a slot the schema leaves as casing shows the empty slot of its piece.</li>
      *   <li>The moving light and the moving parts of a working machine, on {@code tick}: the light clock, 8 a second;
-     *   the cryo chamber's towers all lit, as at its deepest stage.</li>
+     *   the cryo chamber's towers all lit, as at its deepest stage, and the industrial miner's mast lamps all answering,
+     *   as with four sites.</li>
      * </ul>
      * The pieces go in the block render types with the chunk's face shading baked in, as in the world, so the guide's
      * item lighting (Lighting.setupFor3DItems or setupForFlatItems) does not touch them; glowing texels are at full light.
@@ -287,17 +319,18 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
             ps.popPose();
         }
         FramedLive.Data live = FramedLive.get(machine.live());
-        if (live != null) drawMoving(machine, live, facing, true, Integer.MAX_VALUE, tick, ps, buffers, cells);
+        if (live != null) drawMoving(machine, live, facing, true, Integer.MAX_VALUE, ALL_SITES, tick, ps, buffers, cells);
         return true;
     }
 
     /**
      * What the core draws itself (see the class doc), with the pose at the core block: the pieces under hidden ports and
      * upgrades, then the moving light and parts, working if {@code lit}, on {@code tick}, the light clock of 8 a second;
-     * a {@code stageK} group only if {@code stage} is K or more. The world and the guide share it.
+     * a {@code stageK} group only if {@code stage} is K or more, a {@code siteK} group only if bit K of {@code sites} is
+     * set. The world and the guide share it.
      */
-    private static void drawMoving(Machine machine, FramedLive.Data live, Direction facing, boolean lit, int stage, int tick,
-                                   PoseStack ps, MultiBufferSource buffers, Cells cells) {
+    private static void drawMoving(Machine machine, FramedLive.Data live, Direction facing, boolean lit, int stage, int sites,
+                                   int tick, PoseStack ps, MultiBufferSource buffers, Cells cells) {
         LateMultiblockPattern pattern = machine.pattern();
         int places = pattern.places();
 
@@ -328,8 +361,9 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         for (Map.Entry<String, FramedLive.Group> e : live.groups().entrySet()) {
             FramedLive.Group g = e.getValue();
             if (!g.frames().isEmpty()) {
-                // a stage-gated group (the cryo chamber's towers) runs from its stage on, else stands at its stopped frame
-                boolean run = lit && stage >= stageGate(e.getKey());
+                // a stage-gated group (the cryo chamber's towers) runs from its stage on, a site-gated one (the industrial
+                // miner's mast lamps) while its site takes part, else either stands at its stopped frame
+                boolean run = lit && stage >= stageGate(e.getKey()) && siteOpen(e.getKey(), sites);
                 int f = run ? Math.floorMod(tick, g.period()) : g.period();
                 int[] fr = g.frames().get(Math.min(f, g.frames().size() - 1));
                 if (g.steps().length > 0) {

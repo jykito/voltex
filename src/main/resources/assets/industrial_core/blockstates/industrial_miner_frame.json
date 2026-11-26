@@ -1,10 +1,5 @@
 {
   "variants": {
-    "formed=false": {
-      "model": "industrial_core:block/industrial_miner_frame"
-    },
-    "formed=true": {
-      "model": "industrial_core:block/industrial_miner_frame"
-    }
+    "": { "model": "industrial_core:block/industrial_miner_frame" }
   }
 }
