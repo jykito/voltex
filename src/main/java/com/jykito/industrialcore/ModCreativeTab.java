@@ -2,6 +2,7 @@ package com.jykito.industrialcore;
 
 import com.jykito.industrialcore.item.ModItems;
 import com.jykito.industrialcore.item.custom.ElectricDrillItem;
+import com.jykito.industrialcore.item.custom.CreativeBarrelItem;
 import com.jykito.industrialcore.item.custom.ElectricWrenchItem;
 import com.jykito.industrialcore.item.custom.IndustrialDrillItem;
 import net.minecraft.core.registries.Registries;
@@ -423,6 +424,13 @@ public final class ModCreativeTab {
                             fullCapsule.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(handler ->
                                     handler.fill(new FluidStack(fluid, 1000), IFluidHandlerItem.FluidAction.EXECUTE));
                             output.accept(fullCapsule);
+                        }
+
+                        // creative barrel: an empty one, then one per source fluid (flowing variants and empty skipped)
+                        output.accept(ModItems.CREATIVE_BARREL_ITEM.get());
+                        for (Fluid fluid : ForgeRegistries.FLUIDS.getValues()) {
+                            if (fluid == Fluids.EMPTY || !fluid.isSource(fluid.defaultFluidState())) continue;
+                            output.accept(CreativeBarrelItem.withFluid(new ItemStack(ModItems.CREATIVE_BARREL_ITEM.get()), new FluidStack(fluid, 1000)));
                         }
                     }).build());
 

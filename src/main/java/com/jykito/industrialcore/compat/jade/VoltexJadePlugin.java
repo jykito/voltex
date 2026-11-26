@@ -19,10 +19,13 @@ public class VoltexJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(MachineDataProvider.INSTANCE, BlockEntity.class);
+        registration.registerFluidStorage(CreativeBarrelJadeProvider.INSTANCE,
+                com.jykito.industrialcore.block.entity.CreativeBarrelBlockEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(MachineDataProvider.INSTANCE, Block.class);
+        registration.registerFluidStorageClient(CreativeBarrelJadeProvider.INSTANCE);
     }
 }

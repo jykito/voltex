@@ -547,6 +547,8 @@
                 () -> new com.jykito.industrialcore.item.custom.BarrelBlockItem(ModBlocks.BARREL_T2.get(), new Item.Properties()));
         public static final RegistryObject<Item> BARREL_T3_ITEM = ITEMS.register("barrel_t3",
                 () -> new com.jykito.industrialcore.item.custom.BarrelBlockItem(ModBlocks.BARREL_T3.get(), new Item.Properties()));
+        public static final RegistryObject<Item> CREATIVE_BARREL_ITEM = ITEMS.register("creative_barrel",
+                () -> new com.jykito.industrialcore.item.custom.CreativeBarrelItem(ModBlocks.CREATIVE_BARREL.get(), new Item.Properties()));
 
         public static final RegistryObject<Item> TOOL_BASE = ITEMS.register("tool_base",
                 () -> new Item(new Item.Properties()));

@@ -355,6 +355,10 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(BarrelBlockEntity::new,
                             ModBlocks.BARREL_T1.get(), ModBlocks.BARREL_T2.get(), ModBlocks.BARREL_T3.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<CreativeBarrelBlockEntity>> CREATIVE_BARREL_BE =
+            BLOCK_ENTITIES.register("creative_barrel_be", () ->
+                    BlockEntityType.Builder.of(CreativeBarrelBlockEntity::new, ModBlocks.CREATIVE_BARREL.get()).build(null));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
     }

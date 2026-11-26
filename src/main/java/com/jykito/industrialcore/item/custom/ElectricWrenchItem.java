@@ -170,6 +170,7 @@ public class ElectricWrenchItem extends Item {
 
             // a barrel keeps its fluid and a bank its charge, as with a pickaxe; machine inventories drop on their own in onRemove
             ItemStack drop = be instanceof com.jykito.industrialcore.block.entity.BarrelBlockEntity barrel ? barrel.toItemWithFluid()
+                    : be instanceof com.jykito.industrialcore.block.entity.CreativeBarrelBlockEntity creative ? creative.toItem()
                     : be instanceof com.jykito.industrialcore.block.entity.EnergyBankBlockEntity bank ? bank.toItem()
                     : new ItemStack(block);
             net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), drop);
