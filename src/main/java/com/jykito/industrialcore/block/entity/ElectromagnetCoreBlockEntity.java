@@ -119,6 +119,9 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     // Spin-up: a powered magnet with a coil climbs to the instability ceiling of its tier; columns pull it down
     private static final float  BASE_QUENCH     = 50f;  // quench threshold WITHOUT pylons (low -> no high spin without cooling)
     private static final float  QUENCH_PER_COOL = 150f; // pylons raise the quench threshold (cooling = safe instability ceiling)
+    // the threshold may rise past 100: instability never exceeds 100, so seven full columns (50 + 7 x 7.5 = 102.5) make
+    // even the graviton coil at full power unable to quench; fewer or colder columns leave the risk
+    private static final float  MAX_QUENCH      = 110f;
     private static final int    SPIN_UPKEEP = 200;     // FE/tick to sustain the spin at full throttle (proportional to throttle)
     // ── Resonance: drifting target + throttle + charge -> x2 (an active skill instead of a passive band) ──
     private static final int    DRIFT_PERIOD  = 600;   // ticks per target drift cycle (~30s), slower so the auto loop keeps up
@@ -333,7 +336,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         float ceiling = tierCeiling(tier);
         if (--coolCd <= 0) { coolCd = 5; cachedCool = columnCooling(level); } // expensive O(columns) scan once every 5 ticks
         float cool = cachedCool;
-        float quenchThreshold = Mth.clamp(BASE_QUENCH + cool * QUENCH_PER_COOL, BASE_QUENCH, 100f); // pylons = safe instability ceiling
+        float quenchThreshold = Mth.clamp(BASE_QUENCH + cool * QUENCH_PER_COOL, BASE_QUENCH, MAX_QUENCH); // pylons = safe instability ceiling
         driftPhase = (driftPhase + 1) % DRIFT_PERIOD;                                          // the resonance target drifts while formed
         // Phase Lock: the module in the upgrade slot holds the window on target by itself -> reliable x2 (but not above the safe ceiling)
         boolean phaseLock = itemHandler.getStackInSlot(9).getItem() == com.jykito.industrialcore.item.ModItems.PHASE_LOCK_UPGRADE.get();
