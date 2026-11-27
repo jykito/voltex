@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
  * Late multiblock port: all exchange between the structure and the world goes through it. It does nothing by itself
  * and does not tick; it is storage the core takes from and puts into.
  * <p>
- * Next to advanced casing or glass the port switches to the dark texture by itself ({@link #DARK}),
+ * Next to advanced casing the port switches to the dark texture by itself ({@link #DARK}),
  * on regular casing it stays light. This only affects the look: the core finds ports by block, not by state.
  * <p>
  * Part of the add-on API ({@code api.VoltexApi}): any block of this class (or a subclass) counts as a port in a late
@@ -84,11 +84,11 @@ public class MultiblockPortBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(DARK, CONCEALED); }
 
-    /** Dark look if at least one neighbour is advanced casing or advanced glass. */
+    /** Dark look if at least one neighbour is advanced casing. */
     private static boolean nearAdvanced(BlockGetter level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             BlockState n = level.getBlockState(pos.relative(d));
-            if (n.is(ModBlocks.MULTIBLOCK_CASING_ADVANCED.get()) || n.is(ModBlocks.STRUCTURAL_GLASS_ADVANCED.get())) return true;
+            if (n.is(ModBlocks.MULTIBLOCK_CASING_ADVANCED.get())) return true;
         }
         return false;
     }

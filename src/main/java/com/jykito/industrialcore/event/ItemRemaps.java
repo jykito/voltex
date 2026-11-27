@@ -41,6 +41,11 @@ public final class ItemRemaps {
         // The placed block needs no alias: an unknown block in a chunk loads as air and its block entity is skipped,
         // vanilla only logs a recoverable error for that chunk section.
         item("distant_controller", ModItems.MAGNET_COPPER_COIL);
+
+        // 2026-11: structural glass was removed (no structure takes it any more); placed and carried glass turns
+        // into the casing of its tier
+        block("structural_glass", ModBlocks.MULTIBLOCK_CASING, ModItems.MULTIBLOCK_CASING_ITEM);
+        block("structural_glass_advanced", ModBlocks.MULTIBLOCK_CASING_ADVANCED, ModItems.MULTIBLOCK_CASING_ADVANCED_ITEM);
     }
 
     /** A renamed block: placed ones and the item both go to the new ID. */

@@ -23,8 +23,7 @@ import java.util.List;
 
 /**
  * Cable and heat pipe model with a cover: while the block entity holds a cover, the chunk gets the cover block's
- * quads instead of the cable's. The cover is read from the block entity when the chunk is built (like
- * {@link GlassCtmModel} reads its neighbours), so no extra model-data syncing is needed.
+ * quads instead of the cable's. The cover is read from the block entity when the chunk is built, so no extra model-data syncing is needed.
  */
 public final class CoverModel extends BakedModelWrapper<BakedModel> {
 

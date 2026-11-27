@@ -91,18 +91,6 @@ public class ModBlocks {
      */
     public static final DeferredHolder<Block, Block> MULTIBLOCK_CASING_ADVANCED = BLOCKS.register("multiblock_casing_advanced",
             () -> new Block(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f)));
-    /** Structural glass: one texture (smoked glass in a frame, С1), no joining; faces between glass blocks are not drawn. */
-    public static final DeferredHolder<Block, Block> STRUCTURAL_GLASS = BLOCKS.register("structural_glass",
-            () -> new net.minecraft.world.level.block.TransparentBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).sound(SoundType.GLASS)
-                            .noOcclusion().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
-                            .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
-    /** Advanced structural glass: the pair to the advanced casing (graphite frame, smoked glass). */
-    public static final DeferredHolder<Block, Block> STRUCTURAL_GLASS_ADVANCED = BLOCKS.register("structural_glass_advanced",
-            () -> new com.jykito.industrialcore.block.custom.StructuralGlassBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).sound(SoundType.GLASS)
-                            .noOcclusion().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
-                            .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
     // Late multiblock cores
     public static final DeferredHolder<Block, Block> MULTIBLOCK_MACERATOR = BLOCKS.register("multiblock_macerator",
             () -> new com.jykito.industrialcore.block.custom.LateMachineCoreBlock(

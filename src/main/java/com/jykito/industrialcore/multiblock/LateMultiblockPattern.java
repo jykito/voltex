@@ -17,7 +17,8 @@ import java.util.List;
  * The core stands where the schema has K (usually the first row; rows before it stick out forward), so one schema
  * fits any rotation.
  * <p>
- * Schema symbols: C casing (any port can stand in its place), G structural glass,
+ * Schema symbols: C casing (any port can stand in its place), G an add-on's own glass ({@link #withBlocks};
+ * Voltex has no structural glass since 2026-11, so without one a G cell takes the casing),
  * M mechanism block (an upgrade block can stand in its place), K core, "." not checked,
  * P socket: a port, or casing as a blank plug, U bay slot: an upgrade block, or casing for an empty slot;
  * p, s, n: a bay slot of one kind (parallel, speed, no pause), that kind of upgrade or casing;
@@ -38,7 +39,7 @@ import java.util.List;
  * counts as what it stands for in its own cell ({@link #standsFor}). Such a schema is a full grid (every layer and row of
  * the same size), and its cells are numbered by {@link #place}. {@link #syncFrame} does the swap for the core.
  * <p>
- * {@link #advancedTier()}: a tier two machine, advanced casing and advanced glass instead of the regular ones.
+ * {@link #advancedTier()}: a tier two machine, advanced casing instead of the regular one.
  * {@link #requiresHeat()}: the machine needs at least one heat port.
  * <p>
  * Chemical ports ({@link MultiblockPortBlock#isChemical()}, with Mekanism) are refused by default: Voltex's own machines
@@ -104,7 +105,7 @@ public final class LateMultiblockPattern {
         }
     }
 
-    /** Tier two: advanced casing and glass. */
+    /** Tier two: advanced casing. */
     public LateMultiblockPattern advancedTier() { advanced = true; return this; }
 
     /** Without a heat port the structure is not formed. */
@@ -112,7 +113,7 @@ public final class LateMultiblockPattern {
 
     public boolean needsHeat() { return needsHeat; }
 
-    /** Own frame blocks instead of the Voltex casing and glass (glass may stay null if the schema has no G). */
+    /** Own frame blocks instead of the Voltex casing; glass fills the G cells (null: G cells take the casing). */
     public LateMultiblockPattern withBlocks(java.util.function.Supplier<Block> casing, @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> glass) {
         this.casingBlock = casing; this.glassBlock = glass; return this;
     }
@@ -185,7 +186,7 @@ public final class LateMultiblockPattern {
     private boolean refuses(MultiblockPortBlock port) { return port.isChemical() && !chemical; }
 
     private Block casing() { return casingBlock != null ? casingBlock.get() : advanced ? ModBlocks.MULTIBLOCK_CASING_ADVANCED.get() : ModBlocks.MULTIBLOCK_CASING.get(); }
-    private Block glass()  { return glassBlock != null ? glassBlock.get() : advanced ? ModBlocks.STRUCTURAL_GLASS_ADVANCED.get() : ModBlocks.STRUCTURAL_GLASS.get(); }
+    private Block glass()  { return glassBlock != null ? glassBlock.get() : casing(); }
     private @org.jetbrains.annotations.Nullable Block fixedOrNull() { return fixedBlock == null ? null : fixedBlock.get(); }
 
     private static Cell parse(char c) {
