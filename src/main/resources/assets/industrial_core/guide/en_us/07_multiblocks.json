@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "Mines ore by itself, no digging needed. It is a 3×3×3 cube: the core in the center and 26 casings around it."
+          "text": "Mines ore by itself, no digging needed. It stands on legs, 3×3×5 of miner casing: a 3×3 plinth with a well in its middle, a leg on each of its corners one layer high, and empty space between the legs where the drill spins and steps down into the well. On the legs sits the drill house, three layers, with the core in the middle of its front at its foot. Pipes and cables go to ports in the plinth sockets, any of the eight outer cells: it needs an input port for drill fluid, an output port and an energy port."
         },
         {
           "type": "text",
@@ -22,17 +22,30 @@
           "pattern": {
             "key": {
               "C": "industrial_core:miner_casing",
-              "O": "industrial_core:miner_core"
+              "K": "industrial_core:miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
                 "CCC",
                 "CCC",
+                "IOE"
+              ],
+              [
+                "C.C",
+                "...",
+                "C.C"
+              ],
+              [
+                "CKC",
+                "CCC",
                 "CCC"
               ],
               [
                 "CCC",
-                "COC",
+                "CCC",
                 "CCC"
               ],
               [
@@ -50,13 +63,16 @@
             "industrial_core:miner_core",
             "industrial_core:miner_casing",
             "industrial_core:miner_lens_1",
-            "industrial_core:miner_lens_4"
+            "industrial_core:miner_lens_4",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         }
       ]
     },
     {
-      "name": "Industrial Miner",
+      "name": "Ind. Miner",
       "id": "industrial_miner",
       "elements": [
         {
@@ -70,43 +86,60 @@
         },
         {
           "type": "text",
-          "text": "It is built from frame blocks, with the core in the middle of the front wall, facing out. The space under the floor between the four legs must stay empty: the drill spins there. The structure wand can build it for you."
+          "text": "A tank on legs, 5×5×8 of industrial miner frame: a full 5×5 plinth with a well in its middle, a leg two layers high in the middle of each of its sides, and the core at the foot of the front leg. The space between the legs stays empty: the drill spins there and steps down into the well. On the legs sits a round tank three layers high, and on its lid the receiver mast, two layers. The structure wand can build it for you."
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
               "F": "industrial_core:industrial_miner_frame",
-              "K": "industrial_core:industrial_miner_core"
+              "K": "industrial_core:industrial_miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                "F...F",
-                ".....",
-                ".....",
-                ".....",
-                "F...F"
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FIOEF"
               ],
               [
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF"
+                "..K..",
+                ".....",
+                "F...F",
+                ".....",
+                "..F.."
               ],
               [
-                "FFKFF",
+                "..F..",
+                ".....",
                 "F...F",
-                "F...F",
-                "F...F",
-                "FFFFF"
+                ".....",
+                "..F.."
               ],
               [
+                ".FFF.",
                 "FFFFF",
                 "FFFFF",
                 "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
                 "FFFFF",
-                "FFFFF"
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
               ],
               [
                 ".....",
@@ -128,7 +161,7 @@
         },
         {
           "type": "text",
-          "text": "Every 5 seconds it gives up to 128 ore blocks, split evenly between all enabled beacons. Each block costs 50,000 FE and 250 mB of drill fluid. Power, fluid and output pipes can connect to any frame block."
+          "text": "Every 5 seconds it gives up to 128 ore blocks, split evenly between all enabled beacons. Each block costs 50,000 FE and 250 mB of drill fluid. Power, fluid and output go only through ports in the plinth sockets, any of the sixteen outer cells: it needs an input, an output and an energy port."
         },
         {
           "type": "stats",
@@ -164,7 +197,10 @@
           "items": [
             "industrial_core:industrial_miner_core",
             "industrial_core:industrial_miner_frame",
-            "industrial_core:drill_beacon"
+            "industrial_core:drill_beacon",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         },
         {
@@ -941,7 +977,7 @@
       ]
     },
     {
-      "name": "Industrial Crusher",
+      "name": "Ind. Crusher",
       "id": "late_crusher",
       "elements": [
         {
@@ -1030,7 +1066,7 @@
       ]
     },
     {
-      "name": "Industrial Ore Washer",
+      "name": "Ind. Ore Washer",
       "id": "late_washer",
       "elements": [
         {
@@ -1122,7 +1158,7 @@
       ]
     },
     {
-      "name": "Industrial Furnace",
+      "name": "Ind. Furnace",
       "id": "late_furnace",
       "elements": [
         {
@@ -1216,7 +1252,7 @@
       ]
     },
     {
-      "name": "Industrial Compressor",
+      "name": "Ind. Compressor",
       "id": "late_compressor",
       "elements": [
         {
@@ -1326,7 +1362,7 @@
       ]
     },
     {
-      "name": "Industrial Rolling Mill",
+      "name": "Ind. Rolling Mill",
       "id": "late_rolling",
       "elements": [
         {
@@ -1423,7 +1459,7 @@
       ]
     },
     {
-      "name": "Industrial Assembler",
+      "name": "Ind. Assembler",
       "id": "late_assembler",
       "elements": [
         {
@@ -1511,7 +1547,7 @@
       ]
     },
     {
-      "name": "Industrial Liquefier",
+      "name": "Ind. Liquefier",
       "id": "late_liquefier",
       "elements": [
         {
@@ -1619,7 +1655,7 @@
       ]
     },
     {
-      "name": "Industrial Blast Furnace",
+      "name": "Ind. Blast Furnace",
       "id": "late_blast",
       "elements": [
         {
@@ -1759,7 +1795,7 @@
       ]
     },
     {
-      "name": "Industrial Fluid Enricher",
+      "name": "Ind. Fluid Enricher",
       "id": "late_enricher",
       "elements": [
         {
@@ -1852,7 +1888,7 @@
       ]
     },
     {
-      "name": "Industrial Electromagnet",
+      "name": "Ind. Electromagnet",
       "id": "late_magnet",
       "elements": [
         {

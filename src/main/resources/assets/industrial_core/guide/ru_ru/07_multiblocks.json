@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "Добывает руду сам, копать не нужно. Это куб 3×3×3: ядро в центре и 26 корпусов вокруг."
+          "text": "Добывает руду сам, копать не нужно. Стоит на ногах, 3×3×5 из корпуса шахтёра: цоколь 3×3 с колодцем посередине, на его углах четыре ноги в один ярус, между ногами пусто, там крутится бур и уходит вниз в колодец. На ногах домик бура в три яруса, ядро внизу посередине его лица. Трубы и кабели подводятся к портам в гнёздах цоколя, в любую из восьми клеток по краю: нужны входной порт для бурильной жидкости, выходной и энергетический."
         },
         {
           "type": "text",
@@ -22,17 +22,30 @@
           "pattern": {
             "key": {
               "C": "industrial_core:miner_casing",
-              "O": "industrial_core:miner_core"
+              "K": "industrial_core:miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
                 "CCC",
                 "CCC",
+                "IOE"
+              ],
+              [
+                "C.C",
+                "...",
+                "C.C"
+              ],
+              [
+                "CKC",
+                "CCC",
                 "CCC"
               ],
               [
                 "CCC",
-                "COC",
+                "CCC",
                 "CCC"
               ],
               [
@@ -50,13 +63,16 @@
             "industrial_core:miner_core",
             "industrial_core:miner_casing",
             "industrial_core:miner_lens_1",
-            "industrial_core:miner_lens_4"
+            "industrial_core:miner_lens_4",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         }
       ]
     },
     {
-      "name": "Промышленный шахтёр",
+      "name": "Пром. шахтёр",
       "id": "industrial_miner",
       "elements": [
         {
@@ -70,43 +86,60 @@
         },
         {
           "type": "text",
-          "text": "Строится из каркаса, ядро ставится в середину передней стены лицом наружу. Под полом между четырьмя ногами должно быть пусто, там крутится бур. Структурная палочка соберёт его сама."
+          "text": "Бак на ногах, 5×5×8 из каркаса промышленного шахтёра: полный цоколь 5×5 с колодцем посередине, посередине каждой его стороны нога в два яруса, ядро у подножия передней ноги. Между ногами пусто, там крутится бур и уходит вниз в колодец. На ногах круглый бак в три яруса, на его крышке мачта приёмника в два яруса. Структурная палочка соберёт его сама."
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
               "F": "industrial_core:industrial_miner_frame",
-              "K": "industrial_core:industrial_miner_core"
+              "K": "industrial_core:industrial_miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                "F...F",
-                ".....",
-                ".....",
-                ".....",
-                "F...F"
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FIOEF"
               ],
               [
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF"
+                "..K..",
+                ".....",
+                "F...F",
+                ".....",
+                "..F.."
               ],
               [
-                "FFKFF",
+                "..F..",
+                ".....",
                 "F...F",
-                "F...F",
-                "F...F",
-                "FFFFF"
+                ".....",
+                "..F.."
               ],
               [
+                ".FFF.",
                 "FFFFF",
                 "FFFFF",
                 "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
                 "FFFFF",
-                "FFFFF"
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
               ],
               [
                 ".....",
@@ -128,7 +161,7 @@
         },
         {
           "type": "text",
-          "text": "Раз в 5 секунд выдаёт до 128 блоков руды, поровну со всех включённых маяков. На каждый блок уходит 50 000 FE и 250 мБ бурильной жидкости. Энергию, жидкость и трубы для выхода можно подключать к любому блоку каркаса."
+          "text": "Раз в 5 секунд выдаёт до 128 блоков руды, поровну со всех включённых маяков. На каждый блок уходит 50 000 FE и 250 мБ бурильной жидкости. Энергию, жидкость и выход он берёт только через порты в гнёздах цоколя, в любой из шестнадцати клеток по краю: нужны входной, выходной и энергетический."
         },
         {
           "type": "stats",
@@ -164,7 +197,10 @@
           "items": [
             "industrial_core:industrial_miner_core",
             "industrial_core:industrial_miner_frame",
-            "industrial_core:drill_beacon"
+            "industrial_core:drill_beacon",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         },
         {
@@ -941,7 +977,7 @@
       ]
     },
     {
-      "name": "Промышленный дробитель",
+      "name": "Пром. дробитель",
       "id": "late_crusher",
       "elements": [
         {
@@ -1030,7 +1066,7 @@
       ]
     },
     {
-      "name": "Промышленный промыватель",
+      "name": "Пром. промыватель",
       "id": "late_washer",
       "elements": [
         {
@@ -1122,7 +1158,7 @@
       ]
     },
     {
-      "name": "Промышленная печь",
+      "name": "Пром. печь",
       "id": "late_furnace",
       "elements": [
         {
@@ -1216,7 +1252,7 @@
       ]
     },
     {
-      "name": "Промышленный компрессор",
+      "name": "Пром. компрессор",
       "id": "late_compressor",
       "elements": [
         {
@@ -1326,7 +1362,7 @@
       ]
     },
     {
-      "name": "Промышленный прокатный стан",
+      "name": "Пром. прокатный стан",
       "id": "late_rolling",
       "elements": [
         {
@@ -1423,7 +1459,7 @@
       ]
     },
     {
-      "name": "Промышленный сборщик",
+      "name": "Пром. сборщик",
       "id": "late_assembler",
       "elements": [
         {
@@ -1511,7 +1547,7 @@
       ]
     },
     {
-      "name": "Промышленный сжижитель",
+      "name": "Пром. сжижитель",
       "id": "late_liquefier",
       "elements": [
         {
@@ -1619,7 +1655,7 @@
       ]
     },
     {
-      "name": "Промышленная доменная печь",
+      "name": "Пром. доменная печь",
       "id": "late_blast",
       "elements": [
         {
@@ -1759,7 +1795,7 @@
       ]
     },
     {
-      "name": "Промышленный обогатитель",
+      "name": "Пром. обогатитель",
       "id": "late_enricher",
       "elements": [
         {
@@ -1852,7 +1888,7 @@
       ]
     },
     {
-      "name": "Промышленный электромагнит",
+      "name": "Пром. электромагнит",
       "id": "late_magnet",
       "elements": [
         {
