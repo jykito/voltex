@@ -13,14 +13,14 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Accelerator menu. Slots: 0..7 the input ring, 8 output, 9/10 upgrades (locked for now).
- * Energy syncs through ContainerData(6); fluids are read from the BE directly (getUpdateTag sync).
+ * Accelerator menu. Slots: 0..7 the input ring, 8 output, 9 Phase Lock, 10 the coil (both in the window's side bays).
+ * The core's numbers sync through ContainerData(13). The magnet has no tanks (no recipe of it takes a fluid).
  */
 public class ElectromagnetMenu extends MachineMenu {
     public final ElectromagnetCoreBlockEntity blockEntity;
     private final ContainerData data;
 
-    // 8 input slots: BLUE 0-3 = beam A (left arc), RED 4-7 = beam B (right arc)
+    // 8 input slots in a ring round the output (the recipe takes them in any order)
     private static final int[][] INPUTS = {
         {120, 22}, {97, 31}, {84, 52}, {97, 73},   // blue (A)
         {143, 31}, {156, 52}, {143, 73}, {120, 82} // red (B)
@@ -28,7 +28,7 @@ public class ElectromagnetMenu extends MachineMenu {
     private static final int MACHINE_SLOTS = 11;
 
     public ElectromagnetMenu(int id, Inventory inv, FriendlyByteBuf extra) {
-        this(id, inv, inv.player.level().getBlockEntity(extra.readBlockPos()), new SimpleContainerData(12));
+        this(id, inv, inv.player.level().getBlockEntity(extra.readBlockPos()), new SimpleContainerData(13));
     }
 
     public ElectromagnetMenu(int id, Inventory inv, BlockEntity entity, ContainerData data) {
@@ -42,13 +42,13 @@ public class ElectromagnetMenu extends MachineMenu {
         this.addSlot(new SlotItemHandler(h, 8, 120, 52) {            // output
             @Override public boolean mayPlace(@NotNull ItemStack stack) { return false; }
         });
-        // Upgrade and coil: cells level with the resonance and power bars (y 101..118), with room for the energy bolt below them.
-        this.addSlot(new SlotItemHandler(h, 9, 186, 102) {           // upgrade: Phase Lock (auto x2)
+        // Phase Lock in the resonance bay (right), the coil in the coil bay (left), under the bays' titles.
+        this.addSlot(new SlotItemHandler(h, 9, 197, 29) {            // upgrade: Phase Lock (auto x2)
             @Override public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() == com.jykito.industrialcore.item.ModItems.PHASE_LOCK_UPGRADE.get();
             }
         });
-        this.addSlot(new SlotItemHandler(h, 10, 54, 102) {           // coil: insert/remove (read by the core)
+        this.addSlot(new SlotItemHandler(h, 10, 43, 29) {            // coil: insert/remove (read by the core)
             @Override public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem;
             }
@@ -68,9 +68,15 @@ public class ElectromagnetMenu extends MachineMenu {
     public int getResonanceTarget() { return data.get(9); }   // 0..100 drifting target
     public int getResonanceCharge() { return data.get(10); }  // 0..100 resonance charge
     public int getThrottle()        { return data.get(11); }  // 0..100 throttle position
-    public int getCoilTier() {   // from the coil slot (10), synced by the container, for the info panel (field radius)
+    public int getQuench()          { return data.get(12); }  // 50..110 quench threshold (above 100 the coil cannot quench)
+    public int getCoilTier() {   // from the coil slot (10), synced by the container, for the coil bay
         var c = slots.get(10).getItem();
         return c.getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getTier() : 0;
+    }
+    /** The inserted coil's base crafting speed (1.0 / 1.3 / 1.6), 0 without a coil. */
+    public float getCoilSpeed() {
+        var c = slots.get(10).getItem();
+        return c.getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getCraftSpeed() : 0f;
     }
 
     public int getEnergyStored() { return unpack(data.get(2), data.get(3)); }

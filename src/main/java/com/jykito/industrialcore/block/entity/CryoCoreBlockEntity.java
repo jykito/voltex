@@ -178,7 +178,11 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
     private int progress = 0;
     private int maxProgress = 400;
     private int rodWear = 0;
+    /** The stage the current recipe needs, 0 while no recipe fits: the window shows its depth as the target. */
+    private int requiredStage = 0;
 
+    /** Window data: progress, energy, depth, inflow, formed, the module's cap, the recipe's stage. */
+    public static final int DATA_COUNT = 11;
     protected final ContainerData data;
 
     public CryoCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -197,6 +201,7 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
                     case 7 -> heatInflow;
                     case 8 -> formed ? 1 : 0;
                     case 9 -> allowedStage();
+                    case 10 -> requiredStage;
                     default -> 0;
                 };
             }
@@ -208,10 +213,11 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
                     case 6 -> depth = v;
                     case 7 -> heatInflow = v;
                     case 8 -> formed = v != 0;
+                    case 10 -> requiredStage = v;
                     default -> { }
                 }
             }
-            @Override public int getCount() { return 10; }
+            @Override public int getCount() { return DATA_COUNT; }
         };
     }
 
@@ -275,6 +281,7 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
         if (!formed) {
             if (depth > 0) { depth = Math.max(0, depth - DEPTH_FALL * 4); setChanged(); }
             progress = 0;
+            requiredStage = 0;
             setRunning(level, pos, state, false);
             return;
         }
@@ -293,6 +300,7 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
                     com.jykito.industrialcore.advancement.VoltexEventTrigger.CRYO_STAGE_3);
         lastStage = stage;
         CryoRecipe recipe = findRecipe(level, stage);
+        requiredStage = recipe != null ? recipe.getRequiredStage() : 0;
 
         boolean working = false;
         if (recipe != null) {

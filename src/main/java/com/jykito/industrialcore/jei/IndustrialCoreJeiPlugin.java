@@ -421,7 +421,7 @@ public class IndustrialCoreJeiPlugin implements IModPlugin {
         recipeArea(registration, com.jykito.industrialcore.screen.BioreactorScreen.class,      118,56,16,12, BIOREACTOR);
         recipeArea(registration, com.jykito.industrialcore.screen.LiquefierScreen.class,       105,47,33,28, LIQUEFYING);
         recipeArea(registration, com.jykito.industrialcore.screen.CrystallizerScreen.class,    115,60,23,16, CRYSTALLIZING);
-        recipeArea(registration, com.jykito.industrialcore.screen.CryoChamberScreen.class,     112,37,32,12, CRYO_FREEZING);
+        recipeArea(registration, com.jykito.industrialcore.screen.CryoChamberScreen.class,     106,59,25,25, CRYO_FREEZING);   // the snowflake progress
         recipeArea(registration, com.jykito.industrialcore.screen.PhaseSplitterScreen.class,   108,45,32,46, PHASE_SPLITTING);
         recipeArea(registration, com.jykito.industrialcore.screen.StoneGeneratorScreen.class,  125,66,6,9,   STONE_GEN);
         recipeArea(registration, com.jykito.industrialcore.screen.FluidGeneratorScreen.class,  103,89,50,6, FLUID_GEN);

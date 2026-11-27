@@ -27,9 +27,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,7 +39,8 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Everything goes in and out through the port blocks in its plinth sockets; neither the core nor the frame exposes
  * anything. Each tick of a formed magnet: energy from the energy ports into the core's buffer, items from the input
- * ports into the eight input slots and fluids into its two tanks, the output slot into the output ports. The coil and
+ * ports into the eight input slots, the output slot into the output ports (it has no tanks: no recipe of it takes a
+ * fluid). The coil and
  * Phase Lock go in by hand (the window, or the coil on a holder), as before.
  */
 public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuProvider, LateFrameBlock.FramedCore {
@@ -78,6 +76,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     // ── Coil (inserted with RMB on a holder) + instability ──
     // the coil lives in itemHandler, slot COIL_SLOT (10): a single source of truth (GUI slot + holder)
     private float instability = 0f;               // 0..100 %, synced to the client (field/rotation visuals)
+    private float quenchThreshold = BASE_QUENCH;  // the last quench threshold tickInstability worked out (50..110 %), for the window
     private float throttle = 0f;                  // 0..1 manual power (slider in the GUI); proportional to instability growth + FE usage
     private float effThrottle = 0f;               // effective power: redstone overrides the manual one if there is a signal
     private int   redstonePower = 0;              // input redstone 0..15 -> power
@@ -139,36 +138,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     // draws up to about 960 000 FE a tick, so the whole buffer may be refilled every tick
     private final MachineEnergy energyStorage = MachineEnergy.consumer(1_000_000, 1_000_000);
 
-    // 2 tanks, both input (filled from the input ports, never drained)
-    public final FluidTank tankA = new FluidTank(16_000) {
-        @Override protected void onContentsChanged() {
-            setChanged();
-            if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-        }
-    };
-    public final FluidTank tankB = new FluidTank(16_000) {
-        @Override protected void onContentsChanged() {
-            setChanged();
-            if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-        }
-    };
-    private final IFluidHandler combinedFluidHandler = new IFluidHandler() {
-        @Override public int getTanks() { return 2; }
-        @Override public @NotNull FluidStack getFluidInTank(int tank) { return tank == 0 ? tankA.getFluid() : tankB.getFluid(); }
-        @Override public int getTankCapacity(int tank) { return tank == 0 ? tankA.getCapacity() : tankB.getCapacity(); }
-        @Override public boolean isFluidValid(int tank, @NotNull FluidStack stack) { return true; }
-        @Override public int fill(FluidStack resource, FluidAction action) {
-            int f = tankA.fill(resource, action);
-            if (f < resource.getAmount()) {
-                FluidStack rest = resource.copy(); rest.shrink(f);
-                f += tankB.fill(rest, action);
-            }
-            return f;
-        }
-        @Override public @NotNull FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
-        @Override public @NotNull FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
-    };
-
     private final ContainerData data;
     private float progress = 0f;      // float for a smooth speed proportional to instability
     private int maxProgress = 1;
@@ -190,11 +159,12 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
                     case 9 -> (int) resonanceTarget;    // 0..100 drifting resonance target
                     case 10 -> (int) resonanceCharge;   // 0..100 resonance charge
                     case 11 -> (int) (effThrottle * 100f); // 0..100 effective power (redstone/slider)
+                    case 12 -> (int) quenchThreshold;   // 50..110 % quench threshold (above 100 the coil cannot quench)
                     default -> 0;
                 };
             }
             @Override public void set(int i, int v) { if (i == 0) progress = v; else if (i == 1) maxProgress = v; }
-            @Override public int getCount() { return 12; }
+            @Override public int getCount() { return 13; }
         };
     }
 
@@ -293,8 +263,8 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
 
     /**
      * The exchange with the ports of a formed magnet, once a tick: energy into the core's buffer (each energy port as
-     * much as the core took from a cable, 20 000 FE a tick), items from the input ports into the eight input slots and
-     * fluids into the two tanks, the output slot into the output ports.
+     * much as the core took from a cable, 20 000 FE a tick), items from the input ports into the eight input slots,
+     * the output slot into the output ports.
      */
     private void pumpPorts(Level level) {
         if (structure == null) return;
@@ -312,7 +282,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
             if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
             port.linkCore(worldPosition);   // the pattern port is labelled in the AE2 terminal with this magnet's name
             if (port.acceptsItems()) pullItems(port);
-            if (port.acceptsFluids()) pullFluids(port);
         }
         for (BlockPos p : structure.outputs()) {
             if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
@@ -332,16 +301,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
                 if (moved <= 0) continue;
                 itemHandler.insertItem(slot, from.extractItem(i, moved, false), false);
             }
-        }
-    }
-
-    /** Fluids of an input port into the two tanks, the first one first (any fluid, as from a pipe). */
-    private void pullFluids(ItemFluidPortBlockEntity port) {
-        for (FluidTank t : port.tanks()) {
-            if (t.isEmpty()) continue;
-            int room = combinedFluidHandler.fill(t.getFluid().copy(), IFluidHandler.FluidAction.SIMULATE);
-            if (room <= 0) continue;
-            combinedFluidHandler.fill(t.drain(room, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -397,7 +356,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         float ceiling = tierCeiling(tier);
         if (--coolCd <= 0) { coolCd = 5; cachedCool = columnCooling(level); } // expensive O(columns) scan once every 5 ticks
         float cool = cachedCool;
-        float quenchThreshold = Mth.clamp(BASE_QUENCH + cool * QUENCH_PER_COOL, BASE_QUENCH, MAX_QUENCH); // pylons = safe instability ceiling
+        quenchThreshold = Mth.clamp(BASE_QUENCH + cool * QUENCH_PER_COOL, BASE_QUENCH, MAX_QUENCH); // pylons = safe instability ceiling (kept for the window)
         driftPhase = (driftPhase + 1) % DRIFT_PERIOD;                                          // the resonance target drifts while formed
         // Phase Lock: the module in the upgrade slot holds the window on target by itself -> reliable x2 (but not above the safe ceiling)
         boolean phaseLock = itemHandler.getStackInSlot(9).getItem() == com.jykito.industrialcore.item.ModItems.PHASE_LOCK_UPGRADE.get();
@@ -622,7 +581,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         }
     }
 
-    // ── Menu / client sync (tank fluids are drawn from the BE) ──
+    // ── Menu / client sync ──
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
     @Nullable @Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
@@ -644,8 +603,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         tag.putBoolean("formed", formed);
         tag.put("inventory", itemHandler.serializeNBT(registries));
         tag.putInt("energy", energyStorage.getEnergyStored());
-        tag.put("tankA", tankA.writeToNBT(registries, new CompoundTag()));
-        tag.put("tankB", tankB.writeToNBT(registries, new CompoundTag()));
         tag.putInt("progress", (int) progress);
         tag.putFloat("instability", instability);
         tag.putFloat("throttle", throttle);
@@ -658,8 +615,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         formed = tag.getBoolean("formed");
         itemHandler.deserializeNBT(registries, tag.getCompound("inventory"));
         energyStorage.setEnergy(tag.getInt("energy"));
-        tankA.readFromNBT(registries, tag.getCompound("tankA"));
-        tankB.readFromNBT(registries, tag.getCompound("tankB"));
         progress = tag.getInt("progress");
         // migration of old saves: the coil used to be stored in "coil", move it to slot COIL_SLOT
         if (tag.contains("coil") && getCoil().isEmpty()) {
