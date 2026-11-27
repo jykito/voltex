@@ -1,8 +1,9 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
     "top": "industrial_core:block/multiblock_fluid_enricher_top",
-    "front": "industrial_core:block/multiblock_fluid_enricher_front_off",
-    "side": "industrial_core:block/multiblock_fluid_enricher_side"
+    "bottom": "industrial_core:block/multiblock_fluid_enricher_bottom",
+    "side": "industrial_core:block/multiblock_fluid_enricher_side",
+    "front": "industrial_core:block/multiblock_fluid_enricher_front_off"
   }
 }

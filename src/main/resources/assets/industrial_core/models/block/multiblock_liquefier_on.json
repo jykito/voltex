@@ -1,8 +1,9 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
     "top": "industrial_core:block/multiblock_liquefier_top",
-    "front": "industrial_core:block/multiblock_liquefier_front_on",
-    "side": "industrial_core:block/multiblock_liquefier_side"
+    "bottom": "industrial_core:block/multiblock_liquefier_bottom",
+    "side": "industrial_core:block/multiblock_liquefier_side",
+    "front": "industrial_core:block/multiblock_liquefier_front_on"
   }
 }
