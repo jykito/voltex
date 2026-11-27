@@ -10,8 +10,6 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Port BE on the magnet skeleton blocks. Stores nothing itself and does NOT tick.
  * When forming, the core "adopts" the port (bindCore); if the block is on the input surface (bottom platform),
- * the port exposes the CORE's caps to neighbours: items (input 0-7 / output 8), fluids (fill only), energy (receive only).
+ * the port exposes the CORE's caps to neighbours: items (input 0-7 / output 8) and energy (receive only); the magnet has no tanks.
  * This way wires, pipes and hubs connect to the platform, while physically reaching into the core 3 blocks away.
  *
  * The caps are live proxies (each call resolves the current core by position),
@@ -31,7 +29,6 @@ public class MagnetPortBlockEntity extends BlockEntity {
     private boolean input = false;
 
     private LazyOptional<IItemHandler>   itemCap   = LazyOptional.empty();
-    private LazyOptional<IFluidHandler>  fluidCap  = LazyOptional.empty();
     private LazyOptional<IEnergyStorage> energyCap = LazyOptional.empty();
 
     public MagnetPortBlockEntity(BlockPos pos, BlockState state) {
@@ -52,15 +49,6 @@ public class MagnetPortBlockEntity extends BlockEntity {
         @Override public @NotNull ItemStack extractItem(int s, int a, boolean sim) { var c = core(); return c != null ? c.getExternalItemHandler().extractItem(s, a, sim) : ItemStack.EMPTY; }
         @Override public int getSlotLimit(int s) { var c = core(); return c != null ? c.getExternalItemHandler().getSlotLimit(s) : 0; }
         @Override public boolean isItemValid(int s, @NotNull ItemStack st) { var c = core(); return c != null && c.getExternalItemHandler().isItemValid(s, st); }
-    };
-    private final IFluidHandler fluidProxy = new IFluidHandler() {
-        @Override public int getTanks() { var c = core(); return c != null ? c.getExternalFluidHandler().getTanks() : 0; }
-        @Override public @NotNull FluidStack getFluidInTank(int t) { var c = core(); return c != null ? c.getExternalFluidHandler().getFluidInTank(t) : FluidStack.EMPTY; }
-        @Override public int getTankCapacity(int t) { var c = core(); return c != null ? c.getExternalFluidHandler().getTankCapacity(t) : 0; }
-        @Override public boolean isFluidValid(int t, @NotNull FluidStack st) { var c = core(); return c != null && c.getExternalFluidHandler().isFluidValid(t, st); }
-        @Override public int fill(FluidStack r, IFluidHandler.FluidAction a) { var c = core(); return c != null ? c.getExternalFluidHandler().fill(r, a) : 0; }
-        @Override public @NotNull FluidStack drain(FluidStack r, IFluidHandler.FluidAction a) { var c = core(); return c != null ? c.getExternalFluidHandler().drain(r, a) : FluidStack.EMPTY; }
-        @Override public @NotNull FluidStack drain(int m, IFluidHandler.FluidAction a) { var c = core(); return c != null ? c.getExternalFluidHandler().drain(m, a) : FluidStack.EMPTY; }
     };
     private final IEnergyStorage energyProxy = new IEnergyStorage() {
         @Override public int receiveEnergy(int max, boolean sim) { var c = core(); return c != null ? c.getExternalEnergyHandler().receiveEnergy(max, sim) : 0; }
@@ -101,7 +89,6 @@ public class MagnetPortBlockEntity extends BlockEntity {
     private void refreshCaps() {
         if (input) { // active: keep the caps "alive"
             if (!itemCap.isPresent())   itemCap   = LazyOptional.of(() -> itemProxy);
-            if (!fluidCap.isPresent())  fluidCap  = LazyOptional.of(() -> fluidProxy);
             if (!energyCap.isPresent()) energyCap = LazyOptional.of(() -> energyProxy);
         } else {     // inactive: drop them so pipes disconnect
             dropCaps();
@@ -110,7 +97,6 @@ public class MagnetPortBlockEntity extends BlockEntity {
 
     private void dropCaps() {
         itemCap.invalidate();   itemCap   = LazyOptional.empty();
-        fluidCap.invalidate();  fluidCap  = LazyOptional.empty();
         energyCap.invalidate(); energyCap = LazyOptional.empty();
     }
 
@@ -118,7 +104,6 @@ public class MagnetPortBlockEntity extends BlockEntity {
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (input) {
             if (cap == ForgeCapabilities.ITEM_HANDLER)  return itemCap.cast();
-            if (cap == ForgeCapabilities.FLUID_HANDLER) return fluidCap.cast();
             if (cap == ForgeCapabilities.ENERGY)        return energyCap.cast();
         }
         return super.getCapability(cap, side);

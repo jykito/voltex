@@ -21,7 +21,7 @@ public class CryoChamberMenu extends MachineMenu {
     private final ContainerData data;
 
     public CryoChamberMenu(int containerId, Inventory inv, FriendlyByteBuf buf) {
-        this(containerId, inv, inv.player.level().getBlockEntity(buf.readBlockPos()), new SimpleContainerData(10));
+        this(containerId, inv, inv.player.level().getBlockEntity(buf.readBlockPos()), new SimpleContainerData(CryoCoreBlockEntity.DATA_COUNT));
     }
 
     public CryoChamberMenu(int containerId, Inventory inv, BlockEntity entity, ContainerData data) {
@@ -31,16 +31,17 @@ public class CryoChamberMenu extends MachineMenu {
 
         var h = this.blockEntity.getItemHandler();
 
-        this.addSlot(new SlotItemHandler(h, 0, 92, 35));
-        this.addSlot(new SlotItemHandler(h, 1, 148, 35) {
+        // window 6final (tools/texture_viewer/windows/cryo): input | snowflake progress | output, module under it, rods in a row
+        this.addSlot(new SlotItemHandler(h, 0, 83, 67));
+        this.addSlot(new SlotItemHandler(h, 1, 139, 67) {
             @Override public boolean mayPlace(@NotNull ItemStack stack) { return false; }
         });
         for (int r = 0; r < 3; r++)
-            this.addSlot(new SlotItemHandler(h, 2 + r, 97 + r * 23, 75));
-        this.addSlot(new SlotItemHandler(h, 5, 120, 55));   // depth module
+            this.addSlot(new SlotItemHandler(h, 2 + r, 88 + r * 23, 111));
+        this.addSlot(new SlotItemHandler(h, 5, 111, 89));   // depth module
 
-        // inventory coordinates are the same as the magnet's: the window has the same height
-        addPlayerInventory(inv, 44, 143);
+        // the inventory plate sits under the window frame (window 240 high)
+        addPlayerInventory(inv, 44, 157);
 
         addDataSlots(data);
     }
@@ -52,6 +53,8 @@ public class CryoChamberMenu extends MachineMenu {
     public boolean isFormed()    { return data.get(8) != 0; }
     /** Up to which stage the inserted module allows. */
     public int getAllowedStage() { return data.get(9); }
+    /** The stage the current recipe needs (its target depth), 0 while no recipe fits the input. */
+    public int getRequiredStage() { return data.get(10); }
 
     /** Stage by depth: what decides which recipes are available at all. */
     public int getStage() {

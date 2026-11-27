@@ -1,7 +1,7 @@
 package com.jykito.industrialcore.screen;
 
 import com.jykito.industrialcore.IndustrialCore;
-import com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity;
+import com.jykito.industrialcore.ModStyle;
 import com.jykito.industrialcore.menu.ElectromagnetMenu;
 import com.jykito.industrialcore.networking.MagnetThrottlePacket;
 import com.jykito.industrialcore.networking.ModMessages;
@@ -11,31 +11,47 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
+import java.util.Locale;
+
+/**
+ * Electromagnet window "coil and resonance bays" (the author's pick, 2026-11-27; drawn by
+ * tools/texture_viewer/windows/magnet/build.js, variant c3). The slot ring, the output, his three bars and his progress
+ * shape stay where they were; the two side bays hold the coil (slot, tier lights, speed, status) and the resonance
+ * (Phase Lock, charge, x2, quench threshold). Text at scale 1 or 2 only, so it lands on whole pixels.
+ */
 public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(IndustrialCore.MODID, "textures/gui/electromagnet_gui.png");
 
-    /** Energy: the author's bar with a bolt on the left, like the other machines (tools/gui_gen/mag_cryo/build.js has the same coordinates). */
+    /** Energy: the author's bar with a bolt on the left, like the other machines. */
     private static final int BAR_X = 73, BAR_Y = 122, BAR_H = 6;
-
-    private static final int TANK_W = 16, TANK_H = 64;
-    private static final int TANK_A_X = 54,  TANK_Y = 32;
-    private static final int TANK_B_X = 186;
-    private static final int GLASS_U = 34, GLASS_V = 242;
-
-    // Info fields: instability on the left, status + beams on the right. CRIT = the "about to quench" threshold.
-    private static final int CRIT = 80;
-    private static final int INFO_L_X = 23, INFO_R_X = 204, INFO_Y = 27;
-    private static final float TXT_SCALE = 0.5f; // smaller than the main font, to fit into the info fields
 
     // Resonance/power. The tracks are drawn in the texture; the code draws the slider sprites + the target icon + the animated fill.
     private static final int RES_X = 73, RES_Y = 102, RES_W = 110, RES_H = 6;   // resonance bar (the window slider catches the target icon)
     private static final int THR_X = 73, THR_Y = 112, THR_W = 110, THR_H = 6;   // power bar (animated fill + slider)
-    // Sprites in the main texture (UV): resonance slider 96,264 (5x6, window 3x4); target icon 133,263 (3x6); power slider 74,264 (5x6).
+    // Sprites in the main texture (UV): resonance slider 96,264 (5x6, window 3x4); target icon 133,263 (3x6); power slider 74,264 (5x6);
+    // the quench tick 150,262 (3x10), drawn over the resonance bar at the threshold.
+    private static final int QUENCH_U = 150, QUENCH_V = 262;
     private static final ResourceLocation THROTTLE_FILL = new ResourceLocation(IndustrialCore.MODID, "textures/gui/trottling_bar_anim.png");
     private static final int THR_FILL_H = 6, THR_ANIM_H = 60, THR_FRAMES = 10;  // animated power fill 110x60 = 10 frames of 6px
     // Progress: the author's animated shape (strip 64x1152 = 18 frames of 64x64), the frame is picked by progress, centred on the output (128,60)
     private static final ResourceLocation PROGRESS_ANIM = new ResourceLocation(IndustrialCore.MODID, "textures/gui/progress_bar_magnet_anim.png");
     private static final int PROG_FRAME = 64, PROG_FRAMES = 18, PROG_PX = 97, PROG_PY = 29;
+
+    // The bays (x 22..79 and 176..233 in the texture): their middles, the room inside them for a line of text
+    private static final double BAY_L = 51.0, BAY_R = 205.0;
+    private static final int BAY_TEXT_W = 56;
+    private static final int[] TIER_X = {41, 49, 57};
+    private static final int TIER_Y = 50;                                       // coil tier lights 4x4 (sockets in the texture)
+    private static final int CHARGE_X = 196, CHARGE_Y = 51, CHARGE_W = 18;      // resonance charge 18x2 (socket in the texture)
+    private static final int VALUE_X = 187;                                     // numbers right of the three bars
+    /** Tier light colours (dark, main, light) for copper, superconductor, graviton. */
+    private static final int[][] TIER_COL = {
+            {0xFF9A5A2A, 0xFFD9884A, 0xFFFFD0A8},
+            {0xFF7D5CD6, 0xFFA77BFF, 0xFFE2D4FF},
+            {0xFF4FB8C8, 0xFF8FF0FF, 0xFFE6FFFF}};
+    private static final int C_LABEL = 0xFF9AA0A6, C_VALUE = 0xFFE0E0E0, C_OK = 0xFF6BE06B, C_WARN = 0xFFFFD24A,
+            C_BAD = 0xFFFF7A6B, C_IDLE = 0xFFA0A0A0, C_CHARGE = 0xFF3FE0C8;
+
     private int thrAnimFrame = 0;
     private float throttleLocal = 0f;         // client power value (instant response while dragging)
     private boolean draggingThrottle = false;
@@ -53,9 +69,6 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
     @Override
     protected void renderTooltips(GuiGraphics g, int mouseX, int mouseY) {
         Bars.energy(g, font, mouseX, mouseY, leftPos + BAR_X, topPos + BAR_Y, 110, BAR_H, menu.getEnergyStored(), menu.getMaxEnergy());   // the energy bar's tooltip, as in the furnace's window
-        ElectromagnetCoreBlockEntity be = menu.blockEntity;
-        FluidGauge.tooltip(g, font, mouseX, mouseY, leftPos + TANK_A_X, topPos + TANK_Y, TANK_W, TANK_H, be.tankA.getFluid(), be.tankA.getCapacity());
-        FluidGauge.tooltip(g, font, mouseX, mouseY, leftPos + TANK_B_X, topPos + TANK_Y, TANK_W, TANK_H, be.tankB.getFluid(), be.tankB.getCapacity());
         if (isHover(mouseX, mouseY, RES_X, RES_Y - 1, RES_W, RES_H + 4))
             g.renderComponentTooltip(font, java.util.List.of(
                     Component.translatable("gui.industrial_core.magnet.resonance"),
@@ -75,60 +88,109 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
 
         bars.draw(g, FillBar.ENERGY, leftPos + BAR_X, topPos + BAR_Y, menu.getScaledEnergy(), BAR_H);
 
-        ElectromagnetCoreBlockEntity be = menu.blockEntity;
-        FluidGauge.draw(g, be.tankA.getFluid(), be.tankA.getCapacity(), leftPos + TANK_A_X, topPos + TANK_Y, TANK_W, TANK_H);
-        FluidGauge.draw(g, be.tankB.getFluid(), be.tankB.getCapacity(), leftPos + TANK_B_X, topPos + TANK_Y, TANK_W, TANK_H);
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        g.blit(TEXTURE, leftPos + TANK_A_X, topPos + TANK_Y, GLASS_U, GLASS_V, TANK_W, TANK_H, 256, 315);
-        g.blit(TEXTURE, leftPos + TANK_B_X, topPos + TANK_Y, GLASS_U, GLASS_V, TANK_W, TANK_H, 256, 315);
-        RenderSystem.disableBlend();
-
-        drawReadout(g);
         if (!draggingThrottle) throttleLocal = menu.getThrottle() / 100f; // sync from the server while the slider is not being dragged
         drawResonance(g);
         drawThrottle(g);
         drawProgress(g);
+        drawBays(g);
+        drawValues(g);
     }
 
-    /** Info panels: instability (large) on the left; status + the x1/x2 multiplier large in the centre on the right. */
-    private void drawReadout(GuiGraphics g) {
-        int instab = menu.getInstability();
-        boolean working = menu.isWorking();
-        boolean doubling = menu.isDoubling();
-        int lcx = leftPos + 37, rcx = leftPos + 218, ty = topPos;   // centres of the left/right panels (offset ±15 from the ring)
-        int col = instab >= CRIT ? 0xFF5555 : instab >= 50 ? 0xFFD24A : 0x55FF7A;
+    // ── text at scale 1 or 2, centred on the glyphs (the font's width counts one trailing pixel) ──
 
-        // ── Left panel: instability (large) ──
-        drawScaled(g, Component.translatable("gui.industrial_core.magnet.instab"), lcx, ty + 34, 0xA0A0A0, 0.72f);
-        drawScaled(g, Component.literal(instab + "%"), lcx, ty + 45, col, 1.2f);
-
-        // ── Right panel: status + x1/x2 multiplier (large, centred) ──
-        Component status = instab >= CRIT ? Component.translatable("gui.industrial_core.magnet.critical")
-                : working ? Component.translatable("gui.industrial_core.magnet.working")
-                : Component.translatable("gui.industrial_core.magnet.idle");
-        int scol = instab >= CRIT ? 0xFF5555 : working ? 0x55FF7A : 0xA0A0A0;
-        drawScaled(g, status, rcx, ty + 33, scol, 0.72f);
-        drawScaled(g, Component.literal(doubling ? "×2" : "×1"), rcx, ty + 48, doubling ? 0x55FF7A : 0xA0A0A0, 1.7f);
+    private void text(GuiGraphics g, Component t, int x, int y, int color) {
+        g.drawString(font, t, leftPos + x, topPos + y, color, false);
     }
 
-    /** Scaled text centred on X around (cx); cy is the top of the line. */
-    private void drawScaled(GuiGraphics g, Component text, int cx, int cy, int color, float scale) {
-        float w = font.width(text) * scale;
+    private void centred(GuiGraphics g, Component t, double cx, int y, int color, int scale) {
+        int w = (font.width(t) - 1) * scale;
+        int x = (int) Math.floor(cx - w / 2.0 + 0.5);
+        if (scale == 1) { text(g, t, x, y, color); return; }
         g.pose().pushPose();
-        g.pose().translate(cx - w / 2f, cy, 0);
+        g.pose().translate(leftPos + x, topPos + y, 0);
         g.pose().scale(scale, scale, 1f);
-        g.drawString(font, text, 0, 0, color, false);
+        g.drawString(font, t, 0, 0, color, false);
         g.pose().popPose();
     }
 
-    /** Resonance bar: drifting target icon + instability window slider (catch the target in the window). The target turns green with charge. */
+    /** The colour of the instability number: red right at the threshold, yellow within 10 % of it, green below. */
+    private int instabColor() {
+        int instab = menu.getInstability(), q = menu.getQuench();
+        return instab >= q - 3 ? C_BAD : instab >= q - 10 ? C_WARN : C_OK;
+    }
+
+    /** Coil bay (left) and resonance bay (right). */
+    private void drawBays(GuiGraphics g) {
+        int instab = menu.getInstability(), q = menu.getQuench(), tier = menu.getCoilTier();
+
+        // coil: title, tier lights, speed, status
+        centred(g, Component.translatable("gui.industrial_core.magnet.coil"), BAY_L, 17, C_LABEL, 1);
+        if (tier > 0) {
+            int[] c = TIER_COL[Math.min(tier, 3) - 1];
+            for (int i = 0; i < Math.min(tier, 3); i++) {
+                int x = leftPos + TIER_X[i], y = topPos + TIER_Y;
+                g.fill(x, y, x + 4, y + 4, c[0]);
+                g.fill(x, y, x + 3, y + 3, c[1]);
+                g.fill(x, y, x + 1, y + 1, c[2]);
+            }
+        }
+        centred(g, Component.translatable("gui.industrial_core.magnet.speed"), BAY_L, 59, C_LABEL, 1);
+        float speed = menu.getCoilSpeed();
+        centred(g, Component.literal(speed > 0f ? String.format(Locale.ROOT, "×%.1f", speed) : "-"), BAY_L, 69, speed > 0f ? C_VALUE : C_IDLE, 1);
+        boolean critical = q <= 100 && instab > 0 && instab >= q - 10;
+        Component status = critical ? Component.translatable("gui.industrial_core.magnet.critical")
+                : menu.isWorking() ? Component.translatable("gui.industrial_core.magnet.working")
+                : Component.translatable("gui.industrial_core.magnet.idle");
+        centred(g, status, BAY_L, 85, critical ? C_BAD : menu.isWorking() ? C_OK : C_IDLE, 1);
+
+        // resonance: title, charge, x2, quench threshold
+        centred(g, Component.translatable("gui.industrial_core.magnet.resonance"), BAY_R, 17, C_LABEL, 1);
+        int charge = Math.max(0, Math.min(100, menu.getResonanceCharge()));
+        if (charge > 0) g.fill(leftPos + CHARGE_X, topPos + CHARGE_Y, leftPos + CHARGE_X + Math.round(CHARGE_W * charge / 100f), topPos + CHARGE_Y + 2, C_CHARGE);
+        boolean doubling = menu.isDoubling();
+        centred(g, Component.literal(doubling ? "×2" : "×1"), BAY_R, 59, doubling ? C_OK : C_IDLE, 2);
+        if (q > 100) {
+            centred(g, Component.translatable("gui.industrial_core.magnet.quench_none"), BAY_R, 85, C_LABEL, 1);
+        } else {
+            Component label = Component.translatable("gui.industrial_core.magnet.quench");
+            String value = q + "%";
+            int lw = font.width(label) + font.width(" "), vw = font.width(value) - 1;
+            if (lw + vw > BAY_TEXT_W) {                                          // a long label (some languages): the number alone
+                centred(g, Component.literal(value), BAY_R, 85, C_BAD, 1);
+            } else {
+                int x0 = (int) Math.floor(BAY_R - (lw + vw) / 2.0 + 0.5);
+                text(g, label, x0, 85, C_LABEL);
+                text(g, Component.literal(value), x0 + lw, 85, C_BAD);
+            }
+        }
+    }
+
+    /** Numbers right of the bars: instability, power, the energy stored. */
+    private void drawValues(GuiGraphics g) {
+        text(g, Component.literal(menu.getInstability() + "%"), VALUE_X, RES_Y - 1, instabColor());
+        text(g, Component.literal(Math.round(throttleLocal * 100f) + "%"), VALUE_X, THR_Y - 1, C_VALUE);
+        text(g, Component.literal(shortEnergy(menu.getEnergyStored())), VALUE_X, BAR_Y - 1, ModStyle.ENERGY);
+    }
+
+    private static String shortEnergy(int fe) {
+        if (fe >= 1_000_000) return (fe / 1_000_000) + "M";
+        if (fe >= 1_000) return (fe / 1_000) + "k";
+        return Integer.toString(fe);
+    }
+
+    /**
+     * Resonance bar: drifting target icon + instability window slider (catch the target in the window). The target turns
+     * green with charge. The quench threshold: the stretch past it reddish, a red tick on it (above 100 % there is none).
+     */
     private void drawResonance(GuiGraphics g) {
         int x = leftPos + RES_X, y = topPos + RES_Y;
         int instab = menu.getInstability();
         int target = menu.getResonanceTarget();
         int charge = menu.getResonanceCharge();
+        int q = menu.getQuench();
+        int qx = x + Math.round(q / 100f * RES_W);
+        boolean quenchOnBar = q > 0 && q <= 100;
+        if (quenchOnBar && qx < x + RES_W) g.fill(qx, y, x + RES_W, y + RES_H, 0x38FF4040);
         boolean caught = target > 0 && Math.abs(instab - target) <= 3;                    // caught the target in the window (±3%)
         if (target > 0) {                                                                 // the target icon is drawn UNDER the slider (visible in the 3x4 window)
             int tx = Math.max(x, Math.min(x + Math.round(target / 100f * RES_W) - 1, x + RES_W - 3)); // clamp to the bar bounds
@@ -138,6 +200,7 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
         }
         int hx = Math.max(x, Math.min(x + Math.round(instab / 100f * RES_W) - 2, x + RES_W - 5)); // window slider, clamped to the bar
         g.blit(TEXTURE, hx, y, 96, 264, 5, 6, 256, 315);
+        if (quenchOnBar) g.blit(TEXTURE, Math.min(qx, x + RES_W - 1) - 1, y - 2, QUENCH_U, QUENCH_V, 3, 10, 256, 315);
     }
 
     /** Power bar: animated fill from the left edge to the slider + a slider sprite (dragged with the mouse -> packet to the server). */
@@ -150,7 +213,7 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
         g.blit(TEXTURE, hx, y, 74, 264, 5, 6, 256, 315);
     }
 
-    /** Craft progress: a frame of the animated shape (the author's strip) by progress fraction, centred on the output slot. */
+    /** Craft progress: a frame of the author's shape by progress fraction, centred on the output slot (his contour is in the texture). */
     private void drawProgress(GuiGraphics g) {
         int max = menu.getMaxProgress();
         if (max <= 1) return;                                                             // only while crafting
