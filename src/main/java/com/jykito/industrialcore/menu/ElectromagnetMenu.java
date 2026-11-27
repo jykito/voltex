@@ -19,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 public class ElectromagnetMenu extends MachineMenu {
     public final ElectromagnetCoreBlockEntity blockEntity;
     private final ContainerData data;
-    private final BlockPos anchorPos;   // distance anchor for stillValid: the core when opened normally, the controller when opened remotely
 
     // 8 input slots: BLUE 0-3 = beam A (left arc), RED 4-7 = beam B (right arc)
     private static final int[][] INPUTS = {
@@ -29,22 +28,13 @@ public class ElectromagnetMenu extends MachineMenu {
     private static final int MACHINE_SLOTS = 11;
 
     public ElectromagnetMenu(int id, Inventory inv, FriendlyByteBuf extra) {
-        this(id, inv, extra.readBlockPos(), extra.readBlockPos());
-    }
-
-    private ElectromagnetMenu(int id, Inventory inv, BlockPos corePos, BlockPos anchorPos) {
-        this(id, inv, inv.player.level().getBlockEntity(corePos), new SimpleContainerData(12), anchorPos);
+        this(id, inv, inv.player.level().getBlockEntity(extra.readBlockPos()), new SimpleContainerData(12));
     }
 
     public ElectromagnetMenu(int id, Inventory inv, BlockEntity entity, ContainerData data) {
-        this(id, inv, entity, data, entity.getBlockPos());
-    }
-
-    public ElectromagnetMenu(int id, Inventory inv, BlockEntity entity, ContainerData data, BlockPos anchorPos) {
         super(ModMenuTypes.ELECTROMAGNET_MENU.get(), id);
         this.blockEntity = (ElectromagnetCoreBlockEntity) entity;
         this.data = data;
-        this.anchorPos = anchorPos;
         var h = this.blockEntity.getItemHandler();
 
         for (int i = 0; i < 8; i++) this.addSlot(new SlotItemHandler(h, i, INPUTS[i][0], INPUTS[i][1]));
@@ -118,7 +108,8 @@ public class ElectromagnetMenu extends MachineMenu {
     @Override
     public boolean stillValid(Player player) {
         if (blockEntity == null || blockEntity.getLevel() == null) return false;
-        // distance to the anchor: the core with the normal GUI, the controller with the remote one (the field keeps you away from the core)
-        return player.distanceToSqr(anchorPos.getX() + 0.5, anchorPos.getY() + 0.5, anchorPos.getZ() + 0.5) <= 64.0;
+        // the window stays open within 8 blocks of the core
+        BlockPos core = blockEntity.getBlockPos();
+        return player.distanceToSqr(core.getX() + 0.5, core.getY() + 0.5, core.getZ() + 0.5) <= 64.0;
     }
 }

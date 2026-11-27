@@ -6,8 +6,10 @@ import net.minecraft.world.ItemInteractionResult;
 
 import com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.ModBlockEntities;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,8 +30,13 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Electromagnet core: controller of the accelerator multiblock.
- * When the 7x7x8 structure forms (FORMED) the block model hides and the BER draws the body (OBJ) over the skeleton.
+ * Electromagnet core: the controlling block of the accelerator multiblock
+ * ({@link com.jykito.industrialcore.multiblock.LateMachines#ELECTROMAGNET}), on the walkway in front of the podium.
+ * <p>
+ * RMB opens the accelerator window once the magnet is formed; before that it says what keeps it from forming (the
+ * first block out of place, or the port kind it still lacks). Formed, the magnet is drawn piece by piece, as the late
+ * machines are ({@link LateFrameBlock}): FORMED (the late cores' own property) shows the core's piece of the model, LIT
+ * (the magnet works) runs its light and its coil.
  */
 public class ElectromagnetCoreBlock extends BaseEntityBlock {
 
@@ -38,12 +45,15 @@ public class ElectromagnetCoreBlock extends BaseEntityBlock {
     protected MapCodec<? extends ElectromagnetCoreBlock> codec() { return MapCodec.unit(this); }
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty   FORMED = BooleanProperty.create("formed");
+    /** The magnet is formed and drawn piece by piece: the blockstate shows the core's own piece of the model. */
+    public static final BooleanProperty   FORMED = LateMachineCoreBlock.FORMED;
+    /** The magnet works (a recipe runs): its light runs and its coil turns. */
+    public static final BooleanProperty   LIT    = BlockStateProperties.LIT;
 
     public ElectromagnetCoreBlock(Properties props) {
         super(props);
         registerDefaultState(this.stateDefinition.any()
-                .setValue(FACING, Direction.NORTH).setValue(FORMED, false));
+                .setValue(FACING, Direction.NORTH).setValue(FORMED, false).setValue(LIT, false));
     }
 
     @Nullable
@@ -54,13 +64,13 @@ public class ElectromagnetCoreBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FORMED);
+        builder.add(FACING, FORMED, LIT);
     }
 
+    /** Formed or not, the core shows its model: unformed the plain core, formed its piece of the magnet. */
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        // formed -> hide the block model, the BER draws the body over the skeleton; otherwise the core block is visible
-        return state.getValue(FORMED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+        return RenderShape.MODEL;
     }
 
     @Nullable
@@ -69,24 +79,29 @@ public class ElectromagnetCoreBlock extends BaseEntityBlock {
         return new ElectromagnetCoreBlockEntity(pos, state);
     }
 
-    // RMB on a formed core -> open the accelerator GUI (skeleton blocks do not open the menu)
+    /**
+     * Formed: the accelerator window; not formed: what is in the way, so you do not hunt for it across the build. An
+     * unformed core lets an item in hand act on its own, as it always did: the structure wand completes the magnet, a
+     * block is placed against the core.
+     */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!state.getValue(FORMED) && !heldItem.isEmpty()) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         return BlockUse.toItemResult(use(state, level, pos, player, hand, hit));
     }
 
     /** Formerly Block.use (1.20.1); called from useItemOn for both hands, as before. */
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!state.getValue(FORMED)) return InteractionResult.PASS;
-        if (!level.isClientSide) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof ElectromagnetCoreBlockEntity mag)
-                ((net.minecraft.server.level.ServerPlayer) player).openMenu(mag, buf -> {
-                    buf.writeBlockPos(pos);   // core (data/BE)
-                    buf.writeBlockPos(pos);   // anchor = the core itself
-                });
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(pos) instanceof ElectromagnetCoreBlockEntity mag)) return InteractionResult.PASS;
+        // an unformed magnet does not open its window: the first thing out of place says more
+        MutableComponent miss = mag.firstMismatch(level, pos, state);
+        if (miss != null) {
+            player.displayClientMessage(miss.withStyle(ChatFormatting.RED), false);
+            return InteractionResult.CONSUME;
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        ((net.minecraft.server.level.ServerPlayer) player).openMenu(mag, pos);
+        return InteractionResult.CONSUME;
     }
 
     // ── Redstone output: a comparator reads the resonance error (7 = on target, >7 overshoot, <7 undershoot) ──
@@ -112,11 +127,13 @@ public class ElectromagnetCoreBlock extends BaseEntityBlock {
                 (lvl, pos, st, be) -> ((ElectromagnetCoreBlockEntity) be).tick(lvl, pos, st));
     }
 
-    // the core of a formed multiblock was broken -> make the skeleton visible again
+    /** Broken core: the magnet's frames turn back into structural blocks and coil holders, the hidden ports show again. */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.getBlock() != newState.getBlock() && state.getValue(FORMED)) {
-            ElectromagnetCoreBlockEntity.setShellFormed(level, pos, state.getValue(FACING), false);
+        if (state.getBlock() != newState.getBlock() && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof ElectromagnetCoreBlockEntity mag) {
+            mag.dropContents();   // the slots fall out instead of being lost
+            mag.dismantle(level);
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }

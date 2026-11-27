@@ -36,6 +36,11 @@ public final class ItemRemaps {
         // 2026-11: the upgrade blocks got tiers; speed is speed I, energy efficiency became «no pause»
         block("mechanism_speed", ModBlocks.MECHANISM_SPEED_1, ModItems.MECHANISM_SPEED_1_ITEM);
         block("mechanism_efficiency", ModBlocks.MECHANISM_NO_PAUSE, ModItems.MECHANISM_NO_PAUSE_ITEM);
+
+        // 2026-11: the distant controller was removed with the magnet's field; the item gives back its main part.
+        // The placed block needs no alias: an unknown block in a chunk loads as air and its block entity is skipped,
+        // vanilla only logs a recoverable error for that chunk section.
+        item("distant_controller", ModItems.MAGNET_COPPER_COIL);
     }
 
     /** A renamed block: placed ones and the item both go to the new ID. */

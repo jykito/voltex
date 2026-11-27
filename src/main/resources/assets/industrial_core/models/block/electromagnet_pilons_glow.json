@@ -1,9 +1,0 @@
-{
-    "loader": "neoforge:obj",
-    "model": "industrial_core:models/block/electromagnet_pilons.obj",
-    "flip_v": true,
-    "textures": {
-        "electromagnet_pilons": "industrial_core:block/electromagnet_pilons_emissive",
-        "particle": "industrial_core:block/electromagnet_pilons_emissive"
-    }
-}

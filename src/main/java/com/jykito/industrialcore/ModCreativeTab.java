@@ -285,7 +285,6 @@ public final class ModCreativeTab {
                         output.accept(ModItems.STRUCTURAL_BLOCK_ITEM.get());
                         output.accept(ModItems.COIL_HOLDER_ITEM.get());
                         output.accept(ModItems.ELECTROMAGNET_CORE_ITEM.get());
-                        output.accept(ModItems.DISTANT_CONTROLLER_ITEM.get());
                         output.accept(ModItems.THERMOSTATION_CORE_ITEM.get());
                         output.accept(ModItems.THERMOSTATION_EXPANDER_ITEM.get());
                         output.accept(ModItems.THERMOSTATION_RADIATOR_ITEM.get());

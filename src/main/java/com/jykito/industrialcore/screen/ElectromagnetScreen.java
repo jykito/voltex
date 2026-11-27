@@ -92,7 +92,7 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
         drawProgress(g);
     }
 
-    /** Info panels: instability (large) + field radius on the left; status + the x1/x2 multiplier large in the centre on the right. */
+    /** Info panels: instability (large) on the left; status + the x1/x2 multiplier large in the centre on the right. */
     private void drawReadout(GuiGraphics g) {
         int instab = menu.getInstability();
         boolean working = menu.isWorking();
@@ -100,15 +100,9 @@ public class ElectromagnetScreen extends MachineScreen<ElectromagnetMenu> {
         int lcx = leftPos + 37, rcx = leftPos + 218, ty = topPos;   // centres of the left/right panels (offset ±15 from the ring)
         int col = instab >= CRIT ? 0xFF5555 : instab >= 50 ? 0xFFD24A : 0x55FF7A;
 
-        // ── Left panel: instability (large) + field radius ──
+        // ── Left panel: instability (large) ──
         drawScaled(g, Component.translatable("gui.industrial_core.magnet.instab"), lcx, ty + 34, 0xA0A0A0, 0.72f);
         drawScaled(g, Component.literal(instab + "%"), lcx, ty + 45, col, 1.2f);
-        int tier = menu.getCoilTier();
-        String fr = tier > 0
-                ? String.format(java.util.Locale.ROOT, "%.1f",
-                        com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity.fieldRadius(instab, tier))
-                : "—";
-        drawScaled(g, Component.translatable("gui.industrial_core.magnet.field", fr), lcx, ty + 68, col, 0.72f);
 
         // ── Right panel: status + x1/x2 multiplier (large, centred) ──
         Component status = instab >= CRIT ? Component.translatable("gui.industrial_core.magnet.critical")

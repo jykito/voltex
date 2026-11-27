@@ -122,6 +122,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.ITEM_HUB_BE.get(),
                 LogisticsBeamRenderer::new);
         // Heat pipe: the glow is now static emissive by the blockstate hot (in the chunk mesh), the BER renderer was removed
+        // the electromagnet, drawn piece by piece on the framed machines' pipeline (its coil by tier), with its field
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTROMAGNET_CORE_BE.get(),
                 ElectromagnetCoreBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANTIGRAV_COLUMN_BE.get(),
@@ -156,15 +157,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
-        event.register(ElectromagnetCoreBER.BODY_MODEL);
-        event.register(ElectromagnetCoreBER.PILONS_MODEL);
-        event.register(ElectromagnetCoreBER.COIL_MODEL);
-        event.register(ElectromagnetCoreBER.COIL_MODEL_2);
-        event.register(ElectromagnetCoreBER.COIL_MODEL_3);
-        event.register(ElectromagnetCoreBER.BODY_GLOW);
-        event.register(ElectromagnetCoreBER.PILONS_GLOW);
-        event.register(ElectromagnetCoreBER.COIL_GLOW_2);
-        event.register(ElectromagnetCoreBER.COIL_GLOW_3);
         event.register(AntigravColumnBER.PILON_MODEL);
         event.register(AntigravColumnBER.PILON_GLOW_MODEL);
         event.register(AntigravColumnBER.PILON_CURRENT_MODEL);

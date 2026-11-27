@@ -513,8 +513,6 @@ import com.jykito.industrialcore.IndustrialCore;
                 () -> new BlockItem(ModBlocks.ELECTROMAGNET_CORE.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> ANTIGRAV_COLUMN_ITEM = ITEMS.register("antigrav_column",
                 () -> new BlockItem(ModBlocks.ANTIGRAV_COLUMN.get(), new Item.Properties()));
-        public static final DeferredHolder<Item, Item> DISTANT_CONTROLLER_ITEM = ITEMS.register("distant_controller",
-                () -> new BlockItem(ModBlocks.DISTANT_CONTROLLER.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> THERMOSTATION_CORE_ITEM = ITEMS.register("thermostation_core",
                 () -> new BlockItem(ModBlocks.THERMOSTATION_CORE.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> THERMOSTATION_EXPANDER_ITEM = ITEMS.register("thermostation_expander",

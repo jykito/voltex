@@ -1,7 +1,6 @@
 package com.jykito.industrialcore.screen;
 
 import com.jykito.industrialcore.IndustrialCore;
-import com.jykito.industrialcore.client.ElectromagnetCoreBER;
 import com.jykito.industrialcore.client.LateFramedRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LightTexture;
@@ -67,7 +66,10 @@ final class GuideStructureModels {
             // the miner is drawn piece by piece like the late machines; the guide names its model "miner"
             case "miner" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.MINER_CORE.get(), schema,
                     (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
-            case "magnet" -> ElectromagnetCoreBER.renderModels(ps, buf, 0f, (t * 2f) % 360f, 1, ov);   // with a copper coil
+            // the electromagnet is drawn piece by piece like the late machines, a copper coil turning in it; the guide
+            // names its model "magnet"
+            case "magnet" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.ELECTROMAGNET_CORE.get(), schema,
+                    (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
             // rotor to the north like the schema front, the nacelle swaying a little as if after the wind
             case "wind_turbine" -> com.jykito.industrialcore.client.wind.WindTurbineBER.renderParts(ps, buf,
                     Mth.PI + Mth.sin(t * 0.01f) * 0.4f, t * 0.15f, t * 0.25f,

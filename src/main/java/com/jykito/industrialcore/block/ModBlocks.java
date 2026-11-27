@@ -555,7 +555,8 @@ public class ModBlocks {
             () -> new com.jykito.industrialcore.block.custom.EnergyBankBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(4.0f).requiresCorrectToolForDrops(),
                     com.jykito.industrialcore.block.custom.EnergyBankTier.T3));
 
-    // ── Electromagnet / particle accelerator (multiblock) ──
+    // ── Electromagnet / particle accelerator (multiblock): built of structural blocks and two coil holders, drawn piece
+    // by piece once formed ──
     public static final DeferredHolder<Block, Block> STRUCTURAL_BLOCK = BLOCKS.register("structural_block",
             () -> new com.jykito.industrialcore.block.custom.MultiblockShellBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
@@ -568,9 +569,15 @@ public class ModBlocks {
             () -> new com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock(
                     BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(6.0f, 10.0f).noOcclusion()));
 
-    public static final DeferredHolder<Block, Block> DISTANT_CONTROLLER = BLOCKS.register("distant_controller",
-            () -> new com.jykito.industrialcore.block.custom.DistantControllerBlock(
-                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(4.0f).noOcclusion()));
+    /**
+     * The formed electromagnet's frame blocks, drawn as their pieces of the magnet; as the cryo chamber's frame, but it
+     * stands for the structural block, or the coil holder in the two holder places, and drops it. Its own id: the
+     * blocks players build the magnet of keep theirs. It breaks as the other machines' frames do.
+     */
+    public static final DeferredHolder<Block, Block> ELECTROMAGNET_FRAME = BLOCKS.register("electromagnet_frame",
+            () -> new com.jykito.industrialcore.block.custom.ElectromagnetFrameBlock(
+                    BlockBehaviour.Properties.ofLegacyCopy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     // ── Thermal station (tower: core + expanders + radiators) ──
     public static final DeferredHolder<Block, Block> THERMOSTATION_CORE = BLOCKS.register("thermostation_core",

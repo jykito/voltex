@@ -110,8 +110,9 @@ public class ModRenderTypes extends RenderType {
     public static RenderType plasmaRing() { return PLASMA_RING_TYPE; }
 
     // Magnetic field: translucent arc ribbons without a texture. TRANSLUCENT (not additive): alpha really
-    // controls transparency and intersections do not burn to white. It WRITES depth (COLOR_DEPTH_WRITE),
-    // otherwise clouds (drawn AFTER the BER) show through the field, especially with shaders. sort=true.
+    // controls transparency and intersections do not burn to white. Drawn after the translucent blocks and the
+    // particles (ElectromagnetCoreBER.onRenderLevel), so water behind it is already there; it WRITES depth
+    // (COLOR_DEPTH_WRITE) so the clouds, drawn after it, stay behind it, especially with shaders. sort=true.
     private static final RenderType MAGNET_FIELD = create("ic_magnet_field",
         DefaultVertexFormat.POSITION_COLOR,
         VertexFormat.Mode.QUADS, 4096, false, true,
