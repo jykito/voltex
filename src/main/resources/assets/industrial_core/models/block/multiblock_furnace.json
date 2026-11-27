@@ -1,8 +1,9 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
     "top": "industrial_core:block/multiblock_furnace_top",
-    "front": "industrial_core:block/multiblock_furnace_front_off",
-    "side": "industrial_core:block/multiblock_furnace_side"
+    "bottom": "industrial_core:block/multiblock_furnace_bottom",
+    "side": "industrial_core:block/multiblock_furnace_side",
+    "front": "industrial_core:block/multiblock_furnace_front_off"
   }
 }
