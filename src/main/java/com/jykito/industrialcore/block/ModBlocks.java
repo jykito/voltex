@@ -546,10 +546,6 @@ public class ModBlocks {
             () -> new com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(6.0f, 10.0f).noOcclusion()));
 
-    public static final RegistryObject<Block> DISTANT_CONTROLLER = BLOCKS.register("distant_controller",
-            () -> new com.jykito.industrialcore.block.custom.DistantControllerBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(4.0f).noOcclusion()));
-
     // ── Thermal station (tower: core + expanders + radiators) ──
     public static final RegistryObject<Block> THERMOSTATION_CORE = BLOCKS.register("thermostation_core",
             () -> new com.jykito.industrialcore.block.custom.ThermostationCoreBlock(

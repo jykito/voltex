@@ -265,11 +265,6 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(ElectromagnetCoreBlockEntity::new,
                             ModBlocks.ELECTROMAGNET_CORE.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<DistantControllerBlockEntity>> DISTANT_CONTROLLER_BE =
-            BLOCK_ENTITIES.register("distant_controller_be", () ->
-                    BlockEntityType.Builder.of(DistantControllerBlockEntity::new,
-                            ModBlocks.DISTANT_CONTROLLER.get()).build(null));
-
     public static final RegistryObject<BlockEntityType<CryoCoreBlockEntity>> CRYO_CORE_BE =
             BLOCK_ENTITIES.register("cryo_core_be", () ->
                     BlockEntityType.Builder.of(CryoCoreBlockEntity::new,

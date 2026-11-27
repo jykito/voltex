@@ -65,7 +65,7 @@
         },
         {
           "type": "text",
-          "text": "Use it to link devices. Click a node, then a hub, and they end up in the same network. Two hubs of the same kind can also be linked directly. A link reaches up to 64 blocks. Shift and right-click cancels the selection, or on a node or hub clears all its links. The magnet's distant controller is bound the same way."
+          "text": "Use it to link devices. Click a node, then a hub, and they end up in the same network. Two hubs of the same kind can also be linked directly. A link reaches up to 64 blocks. Shift and right-click cancels the selection, or on a node or hub clears all its links."
         },
         {
           "type": "text",

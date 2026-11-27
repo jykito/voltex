@@ -466,35 +466,6 @@
       ]
     },
     {
-      "name": "远程控制器",
-      "elements": [
-        {
-          "type": "card",
-          "icon": "industrial_core:distant_controller",
-          "title": "远程控制器"
-        },
-        {
-          "type": "text",
-          "text": "运行中的磁力加速器会把周围的一切吸向它的中间，碰到中心的线圈会被直接杀掉。场强随不稳定性增长，所以运行时你该离它远点，可你又需要核心窗口。"
-        },
-        {
-          "type": "text",
-          "text": "**远程控制器** 就是干这个的。把它放在安全的地方，用 **链接器** 连到核心，距离不超过 64 格。点控制器就能打开核心窗口，屏幕上显示正在加速什么、以及当前的不稳定性。"
-        },
-        {
-          "type": "tip",
-          "text": "你离控制器 8 格以内时，窗口会一直开着。控制器不能配工业电磁铁使用。"
-        },
-        {
-          "type": "items",
-          "items": [
-            "industrial_core:distant_controller",
-            "industrial_core:logistics_linker"
-          ]
-        }
-      ]
-    },
-    {
       "name": "相位锁定",
       "elements": [
         {

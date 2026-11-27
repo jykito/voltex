@@ -466,35 +466,6 @@
       ]
     },
     {
-      "name": "Distant Controller",
-      "elements": [
-        {
-          "type": "card",
-          "icon": "industrial_core:distant_controller",
-          "title": "Distant Controller"
-        },
-        {
-          "type": "text",
-          "text": "A running magnet pulls everything around it toward its middle and kills anything at the coil in the center. The field grows with instability, so during a run you should stay away from the magnet, yet you still need the core window."
-        },
-        {
-          "type": "text",
-          "text": "That is what the **distant controller** is for. Place it somewhere safe and link it to the core with the **linker**, no more than 64 blocks away. Clicking the controller opens the core window, and its screen shows what is being accelerated and the current instability."
-        },
-        {
-          "type": "tip",
-          "text": "The window stays open while you are within 8 blocks of the controller. The controller does not work with the industrial electromagnet."
-        },
-        {
-          "type": "items",
-          "items": [
-            "industrial_core:distant_controller",
-            "industrial_core:logistics_linker"
-          ]
-        }
-      ]
-    },
-    {
       "name": "Phase-Lock",
       "elements": [
         {

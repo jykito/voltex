@@ -71,7 +71,6 @@
     "industrial_core:energy_bank_t2",
     "industrial_core:energy_bank_t3",
     "industrial_core:charging_plate",
-    "industrial_core:distant_controller",
     "industrial_core:thermostation_core",
     "industrial_core:thermostation_expander",
     "industrial_core:thermostation_radiator",

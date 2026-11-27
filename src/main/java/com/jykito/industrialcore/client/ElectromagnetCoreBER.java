@@ -24,6 +24,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -33,6 +36,7 @@ import java.util.List;
 import java.util.WeakHashMap;
 
 @OnlyIn(Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = com.jykito.industrialcore.IndustrialCore.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ElectromagnetCoreBER implements BlockEntityRenderer<ElectromagnetCoreBlockEntity> {
 
     // DEBUG: draw the bare geometry in a solid colour without textures (bake diagnostics). false = normal render.
@@ -81,7 +85,7 @@ public class ElectromagnetCoreBER implements BlockEntityRenderer<ElectromagnetCo
         };
         float ang = be.getSpinAngle(partialTick); // accumulated angle of the columns/coil (smooth spin-up in the BE)
 
-        renderField(be, ps, buf, partialTick, yDeg); // magnetic field: blue/red fans of arcs on the sides
+        FIELDS.put(be, yDeg); // magnetic field: drawn later in the frame, after the particles (onRenderLevel)
 
         if (DEBUG_GEOMETRY) {
             ps.pushPose();
@@ -200,8 +204,37 @@ public class ElectromagnetCoreBER implements BlockEntityRenderer<ElectromagnetCo
     private static final Vector3f SCR_TAN = new Vector3f(), SCR_TOCAM = new Vector3f(), SCR_SIDE = new Vector3f();
     private static final Vector3f SCR_A0 = new Vector3f(), SCR_B0 = new Vector3f(), SCR_A1 = new Vector3f(), SCR_B1 = new Vector3f();
 
+    /** The cores whose field shows this frame (their renderer ran, so they are in view), with their turn by facing. */
+    private static final java.util.Map<ElectromagnetCoreBlockEntity, Float> FIELDS = new java.util.IdentityHashMap<>();
+
+    /**
+     * The magnetic field of the cores in view, drawn after the translucent blocks and the particles. Drawn with the block
+     * entities, its depth hid the water behind it, since water comes later in the frame. It still writes depth, so the
+     * clouds drawn after it stay behind it; and a large translucent surface belongs after the particles under a shader
+     * pack too (drawn with the block entities it can spoil the pack's lighting of everything behind it).
+     */
+    @SubscribeEvent
+    public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || FIELDS.isEmpty()) return;
+        net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
+        PoseStack ps = event.getPoseStack();
+        MultiBufferSource.BufferSource bs = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+        float partialTick = event.getPartialTick();
+        for (java.util.Map.Entry<ElectromagnetCoreBlockEntity, Float> e : FIELDS.entrySet()) {
+            ElectromagnetCoreBlockEntity be = e.getKey();
+            if (be.isRemoved() || be.getLevel() == null) continue;
+            net.minecraft.core.BlockPos p = be.getBlockPos();
+            ps.pushPose();
+            ps.translate(p.getX() - cam.x, p.getY() - cam.y, p.getZ() - cam.z);
+            renderField(be, ps, bs, partialTick, e.getValue());
+            ps.popPose();
+        }
+        FIELDS.clear();
+        bs.endBatch(ModRenderTypes.magnetField());
+    }
+
     /** Draws the magnetic field: blue fan on the left (−X), red on the right (+X). Arcs and brightness grow with instability. */
-    private void renderField(ElectromagnetCoreBlockEntity be, PoseStack ps, MultiBufferSource buf,
+    private static void renderField(ElectromagnetCoreBlockEntity be, PoseStack ps, MultiBufferSource buf,
                              float partialTick, float yDeg) {
         if (be.getCoilTier() == 0) return;                              // the coil generates the field: no coil, no field
         float instab = be.getInstability();                             // 0..100 %

@@ -43,7 +43,10 @@ public class ItemRemaps {
 
             // 2026-11: the upgrade blocks got tiers; speed is speed I, energy efficiency became "no pause"
             Map.entry("mechanism_speed",      ModItems.MECHANISM_SPEED_1_ITEM),
-            Map.entry("mechanism_efficiency", ModItems.MECHANISM_NO_PAUSE_ITEM)
+            Map.entry("mechanism_efficiency", ModItems.MECHANISM_NO_PAUSE_ITEM),
+
+            // 2026-11: the distant controller was removed with the magnet's field; the item gives back its main part
+            Map.entry("distant_controller", ModItems.MAGNET_COPPER_COIL)
     );
 
     /** old ID path  ->  new block of this mod: placed blocks go to the new ID (their items are in {@link #REMAP}). */
@@ -66,6 +69,7 @@ public class ItemRemaps {
     /**
      * Removed on purpose with no replacement (2026-09, nuclear branch). Marked as ignore so Forge does not
      * show the missing entries screen; the player was warned by the 2.1.0 changelog.
+     * An ID that is also in {@link #REMAP} keeps its item (remapped first); only its placed block is ignored.
      */
     private static final Set<String> REMOVED = Set.of(
             // blocks (and their items)
@@ -79,7 +83,9 @@ public class ItemRemaps {
             "reactor_scheme_p1", "reactor_scheme_p2", "reactor_scheme_p3", "reactor_scheme_p4",
             "reactor_scheme_m1", "reactor_scheme_m2", "reactor_scheme_m3", "reactor_scheme_m4",
             // reactor block entities and menus
-            "nuclear_reactor_be", "reactor_chamber_be", "nuclear_reactor_menu"
+            "nuclear_reactor_be", "reactor_chamber_be", "nuclear_reactor_menu",
+            // 2026-11: the distant controller was removed with the magnet's field; a placed one turns into air
+            "distant_controller", "distant_controller_be"
     );
 
     @SubscribeEvent

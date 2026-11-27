@@ -68,17 +68,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     private static final int SIZE = 7, HEIGHT = 8;
     private static final int CORE_LAYER = 1, CORE_ROW = 0, CORE_COL = 3;
 
-    // ── TEST: magnetic field (pulls entities to the centre) ──
-    private static final double PULL_RADIUS = 8.0;
-    private static final double PULL_STRENGTH = 0.10;
-    private static final double LIFT_MULT = 1.8; // variant 1: extra lift when the entity is BELOW the centre
-    private static final double DISINTEGRATE_RADIUS = 1.5; // TEST: touching the coil in the centre = disintegration
-    private static final double BURST_RADIUS = 4.5;        // particle spread radius on disintegration
-    // Attraction field: radius and strength grow with instability (0 without a coil). The radius is monitored from afar via the console.
-    /** Attraction field radius (blocks): 0 without a coil, otherwise 2.5 + instab%*0.14. */
-    public static double fieldRadius(float instability, int coilTier) {
-        return coilTier <= 0 ? 0.0 : 2.5 + instability * 0.14;
-    }
 
     private boolean formed = false;
     private boolean working = false;   // no accelerator logic yet -> the columns spin slowly
@@ -104,10 +93,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     private float resonanceCharge = 0f;           // 0..100 resonance charge; full -> x2
     private float cachedCool = 0f;                 // throttle for the expensive column scan (cooling changes slowly)
     private int coolCd = 0;
-    // throttle for the expensive AABB scan of field entities: the list is cached, the pull itself runs every tick (visuals/strength unchanged)
-    private java.util.List<net.minecraft.world.entity.Entity> fieldEntities = java.util.Collections.emptyList();
-    private int fieldScanCd = 0;
-    private static final int FIELD_SCAN_TICKS = 5;
     private static final float RESPONSE_RATE = 0.08f; // fraction of the gap to the target closed per tick: a soft SYMMETRIC response (no dead zone, but no jerks)
     private static final float POWER_SMOOTH  = 0.2f;  // smoothing of the 16-step redstone power -> the slider does not jump and the loop "hunts" less
     private static final int   PHASE_LOCK_COST = 400; // FE/tick for the Phase Lock auto mode (the window holds the target by itself)
@@ -174,7 +159,9 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     public IFluidHandler getExternalFluidHandler() { return combinedFluidHandler; }
     public net.minecraftforge.energy.IEnergyStorage getExternalEnergyHandler() { return energyStorage; }
 
-    private final MachineEnergy energyStorage = MachineEnergy.consumer(1_000_000, 20_000);
+    // takes as much as fits each tick (it was 20 000 a call): the heaviest recipe at full speed with a graviton coil
+    // draws up to about 960 000 FE a tick, so the whole buffer may be refilled every tick
+    private final MachineEnergy energyStorage = MachineEnergy.consumer(1_000_000, 1_000_000);
     private LazyOptional<EnergyStorage> lazyEnergyHandler = LazyOptional.empty();
 
     // 2 tanks, both input (external filling, no draining)
@@ -248,7 +235,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
             else effThrottle = throttle;                                       // manual slider: immediately
             tickInstability(level, pos);  // spin-up and columns first -> fresh instability
             tickProcessing(level);        // craft on fresh instability: exo gate + resonance x2
-            pullEntities(level, pos);     // field side effect (pulls towards the centre)
             updateComparator(level, pos); // redstone output: resonance error
             if (--outputCd <= 0) { outputCd = 8; autoOutput(level, pos); } // auto-output into an adjacent interface
         } else {
@@ -289,12 +275,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     // ── Coil + instability ──
 
     public float getInstability() { return instability; }
-    /** Result of the current recipe (what is being processed), for the distant controller screen; EMPTY if there is no coil/recipe. */
-    public ItemStack getInProgressResult() {
-        if (level == null || getCoilTier() == 0) return ItemStack.EMPTY;
-        var r = findRecipe(level);
-        return r == null ? ItemStack.EMPTY : r.getResult();
-    }
     /** Spin-up throttle 0..1, set by the player (MagnetThrottlePacket). */
     public void setThrottle(float t) { throttle = Mth.clamp(t, 0f, 1f); setChanged(); }
     public float getThrottle() { return throttle; }
@@ -583,72 +563,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         };
     }
 
-    /** TEST: pulls all entities in the radius to the structure centre. */
-    private void pullEntities(Level level, BlockPos core) {
-        if (getCoilTier() == 0) return; // no coil -> no field -> no pull
-        double radius = fieldRadius(instability, getCoilTier()); // growing radius: 2.5 + instab%*0.14
-        net.minecraft.world.phys.Vec3 center = center();
-        net.minecraft.server.level.ServerLevel sl = (net.minecraft.server.level.ServerLevel) level;
-
-        // the expensive AABB scan is throttled (once every FIELD_SCAN_TICKS) and the list is cached; the pull itself runs EVERY tick over the cache,
-        // with fresh positions/distance/strength -> visuals and mechanics 1:1, the heavy getEntities runs 5 times less often.
-        if (--fieldScanCd <= 0) {
-            fieldScanCd = FIELD_SCAN_TICKS;
-            double r = radius + 1.0; // a bit wider than the radius: catch entities entering between scans (and radius growth)
-            AABB box = new AABB(center.x - r, center.y - r, center.z - r, center.x + r, center.y + r, center.z + r);
-            fieldEntities = level.getEntities((net.minecraft.world.entity.Entity) null, box,
-                    en -> !en.isSpectator() && en.isAlive());
-        }
-
-        for (net.minecraft.world.entity.Entity e : fieldEntities) {
-            if (!e.isAlive() || e.isSpectator()) continue;              // may have left or died between scans
-            net.minecraft.world.phys.Vec3 to = center.subtract(e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ());
-            double dist = to.length();
-            if (dist > radius) continue;
-            if (dist < DISINTEGRATE_RADIUS) { disintegrate(sl, e, center); continue; } // touching the coil -> disintegration
-            double force = (1.0 - dist / radius) * PULL_STRENGTH * (1.0 + instability * 0.05); // force scale grows with instability
-            net.minecraft.world.phys.Vec3 pull = to.normalize().scale(force);
-            if (to.y > 0.0) pull = pull.add(0.0, force * LIFT_MULT, 0.0); // below the centre -> toss into an open cell
-            e.setDeltaMovement(e.getDeltaMovement().add(pull));
-            e.hasImpulse = true;
-            if (e instanceof net.minecraft.server.level.ServerPlayer sp) sp.hurtMarked = true;
-        }
-    }
-
-    /** TEST: touching the coil means disintegration: a big particle burst, spiralling into the centre + death. */
-    private void disintegrate(net.minecraft.server.level.ServerLevel sl, net.minecraft.world.entity.Entity e,
-                              net.minecraft.world.phys.Vec3 center) {
-        // spare creative/spectator, so you can safely stand in the centre and test
-        if (e instanceof net.minecraft.world.entity.player.Player p && (p.isCreative() || p.isSpectator())) return;
-        double ex = e.getX(), ey = e.getY() + e.getBbHeight() * 0.5, ez = e.getZ();
-        net.minecraft.core.particles.SimpleParticleType mote = com.jykito.industrialcore.particle.ModParticles.ENERGY_MOTE.get();
-        // a burst of custom motes around the entity; they swirl towards the coil axis and pull into a line
-        // (the orbit centre is passed through the velocity slots of sendParticles with speed=1)
-        for (int i = 0; i < 70; i++) {
-            double az = Math.random() * Math.PI * 2, pol = Math.acos(2 * Math.random() - 1);
-            double rr = Math.cbrt(Math.random()) * BURST_RADIUS;
-            double ox = ex + rr * Math.sin(pol) * Math.cos(az);
-            double oy = ey + rr * Math.cos(pol);
-            double oz = ez + rr * Math.sin(pol) * Math.sin(az);
-            sl.sendParticles(mote, ox, oy, oz, 0, center.x, center.y, center.z, 1.0);
-        }
-        // WAVE: a ring of motes around the coil axis collapses into the centre
-        int ring = 48;
-        for (int i = 0; i < ring; i++) {
-            double a = i * (Math.PI * 2.0 / ring);
-            double ox = center.x + BURST_RADIUS * Math.cos(a);
-            double oz = center.z + BURST_RADIUS * Math.sin(a);
-            sl.sendParticles(mote, ox, center.y, oz, 0, center.x, center.y, center.z, 1.0);
-        }
-        // honest "evaporation": a player is guaranteed to die, bypassing armor/resistance/totem (genericKill, like /kill);
-        // a mob/item is discarded quietly, without drops or a message
-        if (e instanceof net.minecraft.world.entity.player.Player) {
-            e.kill();
-        } else {
-            e.discard();
-        }
-    }
-
     // ── TEST: client spin-up + sound ──
 
     public float getSpinLevel() { return spin01; }
@@ -660,7 +574,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         return (a0 + (a1 - a0) * partialTick) % 360f;
     }
 
-    /** Structure centre (where the field pulls and the sound comes from): core + rot(0,3) horizontally, +3 in Y. */
+    /** Structure centre (where the sound comes from): core + rot(0,3) horizontally, +3 in Y. */
     private net.minecraft.world.phys.Vec3 center() {
         Direction facing = getBlockState().getValue(ElectromagnetCoreBlock.FACING);
         int[] r = rot(0, 3, facing);
@@ -758,11 +672,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         return new ElectromagnetMenu(id, inv, this, this.data);
     }
 
-    /** Menu for the remote console: data from the core, distance validated against anchor (the controller position). */
-    public AbstractContainerMenu remoteMenu(int id, Inventory inv, net.minecraft.core.BlockPos anchor) {
-        return new ElectromagnetMenu(id, inv, this, this.data, anchor);
-    }
-
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (getBlockState().getValue(ElectromagnetCoreBlock.FORMED)) { // the machine is active only when formed
@@ -820,5 +729,14 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         instability = tag.getFloat("instability");
         throttle = tag.getFloat("throttle");
         working = tag.getBoolean("working");
+    }
+
+    /** Broken core: the inputs, the output, Phase Lock and the coil fall out (they used to be lost). */
+    public void dropContents() {
+        if (level == null || level.isClientSide()) return;
+        for (int i = 0; i < itemHandler.getSlots(); i++) {
+            ItemStack s = itemHandler.getStackInSlot(i);
+            if (!s.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), s);
+        }
     }
 }

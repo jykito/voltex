@@ -1,13 +1,11 @@
 package com.jykito.industrialcore.item.custom;
 
-import com.jykito.industrialcore.block.entity.DistantControllerBlockEntity;
 import com.jykito.industrialcore.block.entity.DrillBeaconBlockEntity;
 import com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.IndustrialMinerFrameBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.HubBlockEntity;
 import com.jykito.industrialcore.block.entity.LogisticsNodeBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -106,20 +104,6 @@ public class LogisticsLinkerItem extends Item {
                 return InteractionResult.FAIL;
             }
 
-            // Controller <-> core: linking the console (the core position is stored one way, in the controller)
-            DistantControllerBlockEntity ctrl =
-                    srcBe instanceof DistantControllerBlockEntity cs ? cs
-                  : be    instanceof DistantControllerBlockEntity ct ? ct : null;
-            ElectromagnetCoreBlockEntity linkCore =
-                    srcBe instanceof ElectromagnetCoreBlockEntity ks ? ks
-                  : be    instanceof ElectromagnetCoreBlockEntity kt ? kt : null;
-            if (ctrl != null && linkCore != null) {
-                ctrl.setLinkedCore(linkCore.getBlockPos());
-                clearSource(tag);
-                player.displayClientMessage(msg("msg.industrial_core.linker.connected", ChatFormatting.GREEN), true);
-                return InteractionResult.sidedSuccess(level.isClientSide());
-            }
-
             if (!areCompatible(srcBe, be)) {
                 player.displayClientMessage(msg("msg.industrial_core.linker.incompatible", ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
@@ -182,11 +166,9 @@ public class LogisticsLinkerItem extends Item {
                 || be instanceof HubBlockEntity;
     }
 
-    // The Linker connects everything: logistics (node/hub) + console <-> magnet core
+    // The Linker connects logistics (node/hub) and drill beacons <-> industrial miner
     private static boolean isLinkable(BlockEntity be) {
         return isLogistics(be)
-                || be instanceof DistantControllerBlockEntity
-                || be instanceof ElectromagnetCoreBlockEntity
                 || be instanceof DrillBeaconBlockEntity
                 || be instanceof IndustrialMinerCoreBlockEntity;
     }

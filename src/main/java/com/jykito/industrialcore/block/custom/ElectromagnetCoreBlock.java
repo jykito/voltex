@@ -68,10 +68,7 @@ public class ElectromagnetCoreBlock extends BaseEntityBlock {
         if (!level.isClientSide) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof ElectromagnetCoreBlockEntity mag)
-                net.minecraftforge.network.NetworkHooks.openScreen((net.minecraft.server.level.ServerPlayer) player, mag, buf -> {
-                    buf.writeBlockPos(pos);   // core (data/BE)
-                    buf.writeBlockPos(pos);   // anchor = the core itself
-                });
+                net.minecraftforge.network.NetworkHooks.openScreen((net.minecraft.server.level.ServerPlayer) player, mag, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -102,6 +99,10 @@ public class ElectromagnetCoreBlock extends BaseEntityBlock {
     // the core of a formed multiblock was broken -> make the skeleton visible again
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (state.getBlock() != newState.getBlock() && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof ElectromagnetCoreBlockEntity mag) {
+            mag.dropContents();   // the slots fall out instead of being lost
+        }
         if (state.getBlock() != newState.getBlock() && state.getValue(FORMED)) {
             ElectromagnetCoreBlockEntity.setShellFormed(level, pos, state.getValue(FACING), false);
         }
