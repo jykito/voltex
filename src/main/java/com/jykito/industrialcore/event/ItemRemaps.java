@@ -46,13 +46,19 @@ public class ItemRemaps {
             Map.entry("mechanism_efficiency", ModItems.MECHANISM_NO_PAUSE_ITEM),
 
             // 2026-11: the distant controller was removed with the magnet's field; the item gives back its main part
-            Map.entry("distant_controller", ModItems.MAGNET_COPPER_COIL)
+            Map.entry("distant_controller", ModItems.MAGNET_COPPER_COIL),
+
+            // 2026-11: structural glass was removed (no structure takes it any more); it turns into the casing of its tier
+            Map.entry("structural_glass",          ModItems.MULTIBLOCK_CASING_ITEM),
+            Map.entry("structural_glass_advanced", ModItems.MULTIBLOCK_CASING_ADVANCED_ITEM)
     );
 
     /** old ID path  ->  new block of this mod: placed blocks go to the new ID (their items are in {@link #REMAP}). */
     private static final Map<String, RegistryObject<Block>> MOD_BLOCK_REMAP = Map.of(
             "mechanism_speed",      ModBlocks.MECHANISM_SPEED_1,      // 2026-11, see REMAP
-            "mechanism_efficiency", ModBlocks.MECHANISM_NO_PAUSE
+            "mechanism_efficiency", ModBlocks.MECHANISM_NO_PAUSE,
+            "structural_glass",          ModBlocks.MULTIBLOCK_CASING,            // 2026-11, see REMAP
+            "structural_glass_advanced", ModBlocks.MULTIBLOCK_CASING_ADVANCED
     );
 
     // 2026-09: the nuclear branch was cut (2.1.0). Uranium ore already sits in generated worlds,

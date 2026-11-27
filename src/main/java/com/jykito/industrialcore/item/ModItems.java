@@ -699,10 +699,6 @@
                 () -> new BlockItem(ModBlocks.MULTIBLOCK_CASING.get(), new Item.Properties()));
         public static final RegistryObject<Item> MULTIBLOCK_CASING_ADVANCED_ITEM = ITEMS.register("multiblock_casing_advanced",
                 () -> new BlockItem(ModBlocks.MULTIBLOCK_CASING_ADVANCED.get(), new Item.Properties()));
-        public static final RegistryObject<Item> STRUCTURAL_GLASS_ITEM = ITEMS.register("structural_glass",
-                () -> new BlockItem(ModBlocks.STRUCTURAL_GLASS.get(), new Item.Properties()));
-        public static final RegistryObject<Item> STRUCTURAL_GLASS_ADVANCED_ITEM = ITEMS.register("structural_glass_advanced",
-                () -> new BlockItem(ModBlocks.STRUCTURAL_GLASS_ADVANCED.get(), new Item.Properties()));
         public static final RegistryObject<Item> MULTIBLOCK_MACERATOR_ITEM = ITEMS.register("multiblock_macerator",
                 () -> new BlockItem(ModBlocks.MULTIBLOCK_MACERATOR.get(), new Item.Properties()));
         public static final RegistryObject<Item> MULTIBLOCK_FURNACE_ITEM = ITEMS.register("multiblock_furnace",

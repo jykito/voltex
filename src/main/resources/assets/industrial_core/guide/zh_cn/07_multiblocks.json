@@ -973,7 +973,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_macerator",
               "I": "industrial_core:multiblock_input_port",
@@ -1071,7 +1070,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_washer",
               "I": "industrial_core:multiblock_input_port",
@@ -1156,7 +1154,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_furnace",
               "I": "industrial_core:multiblock_input_port",
@@ -1255,7 +1252,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_compressor",
               "I": "industrial_core:multiblock_input_port",
@@ -1370,7 +1366,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_rolling_mill",
               "I": "industrial_core:multiblock_input_port",
@@ -1460,7 +1455,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_crafter",
               "I": "industrial_core:multiblock_input_port",
@@ -1546,7 +1540,7 @@
         },
         {
           "type": "text",
-          "text": "整台液化机用高级外壳搭成，没有玻璃：底面 6×5，高五格。5×5 的底座上立着一个三层高的宽圆坩埚，腰部围着一圈深色的加热带，顶上是一个低矮的圆顶盖，盖上有加料格栅。从正面看，右边靠后的两格立着带顶冠的加热柱，铜管从它通进坩埚。核心在第二层，坩埚正面中间，窄格栅的下方。坩埚在底座以上的四个角是空的。加热柱前面的右列也是空的，那里没有底座。最顶层只有 3×3 的盖子和加热柱的顶冠。端口只能放在最底层，边缘十七格中的任意一格，热端口也一样。液化机成形后，外壳会变成机器的机身，端口则藏进底座。"
+          "text": "整台液化机用高级外壳搭成：底面 6×5，高五格。5×5 的底座上立着一个三层高的宽圆坩埚，腰部围着一圈深色的加热带，顶上是一个低矮的圆顶盖，盖上有加料格栅。从正面看，右边靠后的两格立着带顶冠的加热柱，铜管从它通进坩埚。核心在第二层，坩埚正面中间，窄格栅的下方。坩埚在底座以上的四个角是空的。加热柱前面的右列也是空的，那里没有底座。最顶层只有 3×3 的盖子和加热柱的顶冠。端口只能放在最底层，边缘十七格中的任意一格，热端口也一样。液化机成形后，外壳会变成机器的机身，端口则藏进底座。"
         },
         {
           "type": "text",
@@ -1557,7 +1551,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing_advanced",
-              "G": "industrial_core:structural_glass_advanced",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_liquefier",
               "I": "industrial_core:multiblock_input_port",
@@ -1659,7 +1652,7 @@
         },
         {
           "type": "text",
-          "text": "整座高炉用高级外壳搭成，没有玻璃，也没有机构块：底面 5×5，高六格。5×5 的底座上立着一个五层高的 3×3 圆形炉身，四角各有一根向下的管子，炉身中部偏下围着一圈深色的环。第五层有一圈宽大的圆形炉领，绕着炉身铺满整个底座的宽度，每一面各有三盏圆灯。炉身顶上盖着带格栅的炉盖，下面透出炉料的光。核心在第二层，炉身正面中间的脚下。核心前方的底座上有一个封住的出铁口，所以底座的前排比核心靠前一格。底座以上、炉身周围是空的：可以沿着底座绕炉身走一圈，炉领下面有三格高的空间。炉领那一层只有四个角是空的。端口只能放在最底层，边缘十六格中的任意一格，热端口也一样。高炉成形后，外壳会变成机器的机身，端口则藏进底座。"
+          "text": "整座高炉用高级外壳搭成，没有机构块：底面 5×5，高六格。5×5 的底座上立着一个五层高的 3×3 圆形炉身，四角各有一根向下的管子，炉身中部偏下围着一圈深色的环。第五层有一圈宽大的圆形炉领，绕着炉身铺满整个底座的宽度，每一面各有三盏圆灯。炉身顶上盖着带格栅的炉盖，下面透出炉料的光。核心在第二层，炉身正面中间的脚下。核心前方的底座上有一个封住的出铁口，所以底座的前排比核心靠前一格。底座以上、炉身周围是空的：可以沿着底座绕炉身走一圈，炉领下面有三格高的空间。炉领那一层只有四个角是空的。端口只能放在最底层，边缘十六格中的任意一格，热端口也一样。高炉成形后，外壳会变成机器的机身，端口则藏进底座。"
         },
         {
           "type": "text",
@@ -1687,7 +1680,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing_advanced",
-              "G": "industrial_core:structural_glass_advanced",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_blast_furnace",
               "I": "industrial_core:multiblock_input_port",
@@ -1803,7 +1795,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing",
-              "G": "industrial_core:structural_glass",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_fluid_enricher",
               "I": "industrial_core:multiblock_input_port",
@@ -1890,7 +1881,7 @@
         },
         {
           "type": "text",
-          "text": "整台电磁铁用高级外壳搭成，没有玻璃，也没有机构块：底面 7×7，高九格。最下面是一块切掉四角的 7×7 底板。底板上立着一个三层高的 3×3 基座，正面和右侧有场格栅。基座周围的四个角上各立着一根两层高的铜线圈柱，每根柱子顶上有一盏信标灯。基座上方是两层高的十字形主干，十字的末端有窄条灯。再往上是两层高的宽大圆形头部，5×5 去掉四角：边缘有一圈流动的等离子带，顶面和底面都有圆灯。最顶层正中立着一根带信标灯的尖顶。核心在第二层，基座正面中间的脚下，所以底板在核心前方凸出两格。底板以上只有基座、柱子、主干、头部和尖顶属于机器，其余都是空的：可以在底板上绕着基座和柱子走，头部下面有五格高的空间。端口只能放在最底层，底板边缘二十格中的任意一格。电磁铁成形后，外壳会变成机器的机身，端口则藏进底板。"
+          "text": "整台电磁铁用高级外壳搭成，没有机构块：底面 7×7，高九格。最下面是一块切掉四角的 7×7 底板。底板上立着一个三层高的 3×3 基座，正面和右侧有场格栅。基座周围的四个角上各立着一根两层高的铜线圈柱，每根柱子顶上有一盏信标灯。基座上方是两层高的十字形主干，十字的末端有窄条灯。再往上是两层高的宽大圆形头部，5×5 去掉四角：边缘有一圈流动的等离子带，顶面和底面都有圆灯。最顶层正中立着一根带信标灯的尖顶。核心在第二层，基座正面中间的脚下，所以底板在核心前方凸出两格。底板以上只有基座、柱子、主干、头部和尖顶属于机器，其余都是空的：可以在底板上绕着基座和柱子走，头部下面有五格高的空间。端口只能放在最底层，底板边缘二十格中的任意一格。电磁铁成形后，外壳会变成机器的机身，端口则藏进底板。"
         },
         {
           "type": "text",
@@ -1901,7 +1892,6 @@
           "pattern": {
             "key": {
               "C": "industrial_core:multiblock_casing_advanced",
-              "G": "industrial_core:structural_glass_advanced",
               "M": "industrial_core:mechanism_block",
               "K": "industrial_core:multiblock_magnet",
               "I": "industrial_core:multiblock_input_port",

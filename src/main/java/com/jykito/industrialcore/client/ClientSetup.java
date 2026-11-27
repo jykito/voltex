@@ -161,20 +161,9 @@ public final class ClientSetup {
         event.register(AntigravColumnBER.PILON_CURRENT_MODEL);
     }
 
-    /**
-     * Advanced structural glass: frame node in the inner corner of an L-shaped build (see {@link GlassCtmModel}). The
-     * regular structural glass is one texture now and is not wrapped.
-     */
+    /** Cables and heat pipes: a cover swaps the model for the cover block's (see CoverModel). */
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        for (net.minecraft.world.level.block.Block block : new net.minecraft.world.level.block.Block[]{
-                com.jykito.industrialcore.block.ModBlocks.STRUCTURAL_GLASS_ADVANCED.get()}) {
-            for (net.minecraft.world.level.block.state.BlockState s : block.getStateDefinition().getPossibleStates()) {
-                ResourceLocation key = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(s);
-                net.minecraft.client.resources.model.BakedModel model = event.getModels().get(key);
-                if (model != null && !(model instanceof GlassCtmModel)) event.getModels().put(key, new GlassCtmModel(model));
-            }
-        }
         // cables and heat pipes: a cover swaps the model for the cover block's (see CoverModel)
         for (net.minecraft.world.level.block.Block block : coverableBlocks()) {
             for (net.minecraft.world.level.block.state.BlockState s : block.getStateDefinition().getPossibleStates()) {

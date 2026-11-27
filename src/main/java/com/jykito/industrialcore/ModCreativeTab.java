@@ -154,8 +154,6 @@ public final class ModCreativeTab {
                         output.accept(ModItems.ELECTRUM_BLOCK_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_CASING_ITEM.get());
                         output.accept(ModItems.MULTIBLOCK_CASING_ADVANCED_ITEM.get());
-                        output.accept(ModItems.STRUCTURAL_GLASS_ITEM.get());
-                        output.accept(ModItems.STRUCTURAL_GLASS_ADVANCED_ITEM.get());
                         output.accept(ModItems.MECHANISM_BLOCK_ITEM.get());
                         output.accept(ModItems.MECHANISM_PARALLEL_1_ITEM.get());
                         output.accept(ModItems.MECHANISM_PARALLEL_2_ITEM.get());
