@@ -164,11 +164,11 @@ import com.jykito.industrialcore.IndustrialCore;
                 () -> new Item(new Item.Properties()));
         // Electromagnet-accelerator coils (tiers): inserted into the controller, they set the level
         public static final DeferredHolder<Item, Item> MAGNET_COPPER_COIL = ITEMS.register("magnet_copper_coil",
-                () -> new com.jykito.industrialcore.item.custom.MagnetCoilItem(1, 1.0f, 0.06f, "tooltip.industrial_core.res_energy", new Item.Properties()));
+                () -> new com.jykito.industrialcore.item.custom.MagnetCoilItem(1, 1.0f, 0.06f, new Item.Properties()));
         public static final DeferredHolder<Item, Item> MAGNET_SUPERCONDUCTOR_COIL = ITEMS.register("magnet_superconductor_coil",
-                () -> new com.jykito.industrialcore.item.custom.MagnetCoilItem(2, 1.5f, 0.11f, "tooltip.industrial_core.res_energy_cryo", new Item.Properties()));
+                () -> new com.jykito.industrialcore.item.custom.MagnetCoilItem(2, 1.5f, 0.11f, new Item.Properties()));
         public static final DeferredHolder<Item, Item> MAGNET_GRAVITON_COIL = ITEMS.register("magnet_graviton_coil",
-                () -> new com.jykito.industrialcore.item.custom.MagnetCoilItem(3, 2.2f, 0.17f, "tooltip.industrial_core.res_energy_contain", new Item.Properties()));
+                () -> new com.jykito.industrialcore.item.custom.MagnetCoilItem(3, 2.2f, 0.17f, new Item.Properties()));
         public static final DeferredHolder<Item, Item> PHASE_LOCK_UPGRADE = ITEMS.register("phase_lock_upgrade",
                 () -> new com.jykito.industrialcore.item.custom.PhaseLockUpgradeItem(new Item.Properties()));
         public static final DeferredHolder<Item, Item> STRUCTURE_WAND = ITEMS.register("structure_wand",
@@ -395,13 +395,13 @@ import com.jykito.industrialcore.IndustrialCore;
         public static final DeferredHolder<Item, Item> BATTERY_CHARGER = ITEMS.register("battery_charger",
                 () -> new BlockItem(ModBlocks.BATTERY_CHARGER.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> WIND_TURBINE_BASE_ITEM = ITEMS.register("wind_turbine_base",
-                () -> new com.jykito.industrialcore.item.custom.TooltipBlockItem(ModBlocks.WIND_TURBINE_BASE.get(), new Item.Properties(), "tooltip.industrial_core.wind_turbine_base"));
+                () -> new BlockItem(ModBlocks.WIND_TURBINE_BASE.get(), new Item.Properties()));
 
         public static final DeferredHolder<Item, Item> WIND_TURBINE_MAST_ITEM = ITEMS.register("wind_turbine_mast",
-                () -> new com.jykito.industrialcore.item.custom.TooltipBlockItem(ModBlocks.WIND_TURBINE_MAST.get(), new Item.Properties(), "tooltip.industrial_core.wind_turbine_mast"));
+                () -> new BlockItem(ModBlocks.WIND_TURBINE_MAST.get(), new Item.Properties()));
 
         public static final DeferredHolder<Item, Item> WIND_TURBINE_NACELLE_ITEM = ITEMS.register("wind_turbine_nacelle",
-                () -> new com.jykito.industrialcore.item.custom.TooltipBlockItem(ModBlocks.WIND_TURBINE_NACELLE.get(), new Item.Properties(), "tooltip.industrial_core.wind_turbine_nacelle"));
+                () -> new BlockItem(ModBlocks.WIND_TURBINE_NACELLE.get(), new Item.Properties()));
 
         // the basic wind turbine rotor; packs and add-ons register their own (block.custom.wind.WindRotors)
         public static final DeferredHolder<Item, Item> WIND_TURBINE_ROTOR = ITEMS.register("wind_turbine_rotor",
@@ -766,11 +766,11 @@ import com.jykito.industrialcore.IndustrialCore;
         public static final DeferredHolder<Item, Item> MINER_CASING_ITEM = ITEMS.register("miner_casing",
                 () -> new BlockItem(ModBlocks.MINER_CASING.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> MINER_CORE_ITEM = ITEMS.register("miner_core",
-                () -> new com.jykito.industrialcore.item.custom.TooltipBlockItem(ModBlocks.MINER_CORE.get(), new Item.Properties(), "tooltip.industrial_core.miner_core"));
+                () -> new BlockItem(ModBlocks.MINER_CORE.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> INDUSTRIAL_MINER_FRAME_ITEM = ITEMS.register("industrial_miner_frame",
                 () -> new BlockItem(ModBlocks.INDUSTRIAL_MINER_FRAME.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> INDUSTRIAL_MINER_CORE_ITEM = ITEMS.register("industrial_miner_core",
-                () -> new com.jykito.industrialcore.item.custom.TooltipBlockItem(ModBlocks.INDUSTRIAL_MINER_CORE.get(), new Item.Properties(), "tooltip.industrial_core.industrial_miner_core"));
+                () -> new BlockItem(ModBlocks.INDUSTRIAL_MINER_CORE.get(), new Item.Properties()));
         public static final DeferredHolder<Item, Item> DRILL_BEACON_ITEM = ITEMS.register("drill_beacon",
                 () -> new com.jykito.industrialcore.item.custom.DrillBeaconItem(ModBlocks.DRILL_BEACON.get(), new Item.Properties(), "tooltip.industrial_core.drill_beacon"));
 
