@@ -15,7 +15,7 @@ public class BlastUpgradeItem extends MachineUpgradeItem {
 
     public enum Type {
         FORCED_AIR(0.70f, 1),
-        OXYGEN_BOOST(0.25f, 4);
+        OXYGEN_BOOST(0.10f, 4);   // smelting time x0.1 (+90 %), 4 at a time (author 2026-11-28)
 
         public final float speedMultiplier;
         public final int parallel;
