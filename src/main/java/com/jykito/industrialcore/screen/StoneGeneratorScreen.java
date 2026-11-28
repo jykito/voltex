@@ -23,7 +23,7 @@ public class StoneGeneratorScreen extends MachineScreen<StoneGeneratorMenu> {
     private static final int LAVA_X = 81, WATER_X = 159, TANK_Y = 40, TANK_W = 16, TANK_H = 48;
     private static final int GLASS_U = 167, GLASS_V = 244;
 
-    private static final int PROG_X = 124, PROG_Y = 66, PROG_W = 8, PROG_H = 9, PROG_U = 117, PROG_V = 270;   // the author's tray-on-legs bar (2026-11-28)
+    private static final int PROG_X = 123, PROG_Y = 66, PROG_W = 10, PROG_H = 9, PROG_U = 113, PROG_V = 270;   // the author's tray-on-legs bar, 2 px lines (2026-11-28)
 
     private static final int MODE_X = 123, MODE_Y = 76, MODE_SZ = 10, ICON_V = 232;
 
