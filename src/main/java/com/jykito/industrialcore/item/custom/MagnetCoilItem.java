@@ -21,14 +21,12 @@ public class MagnetCoilItem extends Item {
     private final int tier;
     private final float spinMult;       // spin multiplier
     private final float instabPerTick;  // instability gain per tick under load
-    private final String resourceKey;   // translatable key of the required power
 
-    public MagnetCoilItem(int tier, float spinMult, float instabPerTick, String resourceKey, Properties props) {
+    public MagnetCoilItem(int tier, float spinMult, float instabPerTick, Properties props) {
         super(props);
         this.tier = tier;
         this.spinMult = spinMult;
         this.instabPerTick = instabPerTick;
-        this.resourceKey = resourceKey;
     }
 
     public int getTier() { return tier; }
@@ -44,8 +42,6 @@ public class MagnetCoilItem extends Item {
                 String.format("%.1f", spinMult)).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.industrial_core.coil_instability",
                 String.format("%.1f", instabPerTick * 20f)).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("tooltip.industrial_core.coil_resource",
-                Component.translatable(resourceKey)).withStyle(ChatFormatting.DARK_GRAY));
         UpgradeTargets.append(tooltip, ModBlocks.ELECTROMAGNET_CORE);
     }
 }

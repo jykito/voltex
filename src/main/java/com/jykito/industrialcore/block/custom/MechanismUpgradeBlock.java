@@ -82,16 +82,13 @@ public class MechanismUpgradeBlock extends Block {
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tip, TooltipFlag flag) {
         String key = "tooltip.industrial_core.mechanism_upgrade.";
         switch (kind) {
-            case PARALLEL -> tip.add(Component.translatable(key + "parallel_total", parallelBonus(),
-                    com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity.BASE_PARALLEL + parallelBonus()).withStyle(ChatFormatting.GRAY));
+            case PARALLEL -> tip.add(Component.translatable(key + "parallel_" + tier, parallelBonus()).withStyle(ChatFormatting.GRAY));
             case SPEED -> {
                 int pct = timePercent(tier);
                 tip.add((pct == 0 ? Component.translatable(key + "speed_tick") : Component.translatable(key + "speed_time", pct))
                         .withStyle(ChatFormatting.GRAY));
-                tip.add(Component.translatable(key + "speed_energy", multiplier(energyPermille(tier))).withStyle(ChatFormatting.GRAY));
             }
             case NO_PAUSE -> tip.add(Component.translatable(key + "no_pause").withStyle(ChatFormatting.GRAY));
         }
-        tip.add(Component.translatable(key + "one_each").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

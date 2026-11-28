@@ -253,12 +253,5 @@ public class StructureWandItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.industrial_core.structure_wand").withStyle(ChatFormatting.GRAY));
-        BlockPos a = getCorner(stack, true), b = getCorner(stack, false);
-        if (a != null && b != null) {
-            int dx = Math.abs(a.getX() - b.getX()) + 1;
-            int dy = Math.abs(a.getY() - b.getY()) + 1;
-            int dz = Math.abs(a.getZ() - b.getZ()) + 1;
-            tooltip.add(Component.literal(dx + " × " + dy + " × " + dz).withStyle(ChatFormatting.AQUA));
-        }
     }
 }
