@@ -1,6 +1,5 @@
 package com.jykito.industrialcore.block.entity;
 
-import com.jykito.industrialcore.Config;
 import com.jykito.industrialcore.block.ModBlocks;
 import com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock;
 import com.jykito.industrialcore.block.custom.MultiblockShellBlock;
@@ -70,11 +69,11 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     private boolean working = false;   // no accelerator logic yet -> the columns spin slowly
     private int checkCooldown = 0;
 
-    // ── TEST: client spin-up and sound (smooth spin01 -> visuals + hum pitch/volume + column passes) ──
+    // ── TEST: client spin-up (smooth spin01 -> column spin and visuals) ──
     private static final float IDLE_DEG = 1.2f;   // deg/tick idle
     private static final float WORK_DEG = 9.0f;   // deg/tick at full spin
     private static final float SPIN_EASE = 0.03f; // spin-up/spin-down rate (lower = slower build-up)
-    private float spin01 = 0f, spin01Prev = 0f;         // 0..1 spin level (client)
+    private float spin01 = 0f;                          // 0..1 spin level (client)
     private float spinAngle = 0f, spinAnglePrev = 0f;   // accumulated angle of the columns/coil (client)
     private static final float INSTAB_SPIN = 0.06f;     // +deg/tick per % of instability
 
@@ -530,7 +529,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         };
     }
 
-    // ── TEST: client spin-up + sound ──
+    // ── TEST: client spin-up ──
 
     public float getSpinLevel() { return spin01; }
 
@@ -541,7 +540,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         return (a0 + (a1 - a0) * partialTick) % 360f;
     }
 
-    /** Structure centre (where the sound comes from): core + rot(0,3) horizontally, +3 in Y. */
+    /** Structure centre: core + rot(0,3) horizontally, +3 in Y. */
     private net.minecraft.world.phys.Vec3 center() {
         Direction facing = getBlockState().getValue(ElectromagnetCoreBlock.FACING);
         int[] r = rot(0, 3, facing);
@@ -552,35 +551,18 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     }
 
     /**
-     * Client tick: smooth spin-up/spin-down (spin01), column angle accumulation + sound:
-     * a looping hum with pitch/volume by speed, a whoosh on every column pass (every 90°), powerup at the start.
+     * Client tick: smooth spin-up/spin-down (spin01) and the columns' angle.
      * TEST spin-up trigger: a redstone signal on the core (replace with accelerator logic later).
      */
     public void clientTick(Level level, BlockPos pos, BlockState state) {
-        if (!state.getValue(ElectromagnetCoreBlock.FORMED)) { spin01 = spin01Prev = 0f; return; }
+        if (!state.getValue(ElectromagnetCoreBlock.FORMED)) { spin01 = 0f; return; }
         boolean hasCoil = getCoilTier() > 0;
         // no coil -> the columns stand still; coil + idle -> slow; working -> fast; instability speeds it up
         float target = !hasCoil ? 0f : (isWorking() ? 1f : 0.30f);
-        spin01Prev = spin01;
         spin01 += (target - spin01) * SPIN_EASE;
         float speed = Mth.lerp(spin01, 0f, WORK_DEG) * coilSpinMult() + instability * INSTAB_SPIN;
         spinAnglePrev = spinAngle;
         spinAngle = (spinAngle + speed) % 360f;
-
-        com.jykito.industrialcore.client.MagnetSoundClient.ensureHum(this); // looping hum (client-only class)
-
-        if (spin01 > 0.2f && spin01Prev <= 0.2f) {            // spin-up start -> powerup
-            net.minecraft.world.phys.Vec3 c = center();
-            level.playLocalSound(c.x, c.y, c.z, com.jykito.industrialcore.sound.ModSounds.MAGNET_POWERUP.get(),
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.9f * (float) Config.soundVolume, 1.0f, false);
-        }
-        int q = (int) (spinAngle / 90f) & 3, qp = (int) (spinAnglePrev / 90f) & 3;
-        if (q != qp) {                                        // a column passed the nearest point -> pass
-            net.minecraft.world.phys.Vec3 c = center();
-            level.playLocalSound(c.x, c.y, c.z, com.jykito.industrialcore.sound.ModSounds.MAGNET_WHOOSH.get(),
-                    net.minecraft.sounds.SoundSource.BLOCKS,
-                    (0.30f + 0.60f * spin01) * (float) Config.soundVolume, 0.80f + 0.35f * spin01, false);
-        }
     }
 
     /** Hides (true) / shows (false) the skeleton blocks so the OBJ body does not z-fight with them. */

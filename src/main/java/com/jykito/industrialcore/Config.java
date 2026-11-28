@@ -48,8 +48,8 @@ public class Config
     private static final ForgeConfigSpec.Builder CLIENT_BUILDER = new ForgeConfigSpec.Builder();
 
     private static final ForgeConfigSpec.DoubleValue SOUND_VOLUME = CLIENT_BUILDER
-            .comment("Volume of this mod's machine sounds (electromagnet hum, column flybys, power-up).",
-                     "1.0 = full, 0.0 = muted. Scales on top of your in-game Blocks volume slider.")
+            .comment("Volume of the drill sound.",
+                     "1.0 = full, 0.0 = muted. Scales on top of your in-game Players volume slider.")
             .defineInRange("soundVolume", 1.0, 0.0, 1.0);
 
     private static final ForgeConfigSpec.BooleanValue CULL_SOLID_FACES = CLIENT_BUILDER
