@@ -1,3 +1,7 @@
 {
-  "parent": "industrial_core:block/multiblock_output_port"
+  "parent": "industrial_core:block/multiblock_port_glow",
+  "textures": {
+    "all": "industrial_core:block/chemical_output_port",
+    "glow": "industrial_core:block/chemical_output_port_glow"
+  }
 }

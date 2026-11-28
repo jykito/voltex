@@ -45,7 +45,9 @@ public class ChemicalPortScreen extends MachineScreen<ChemicalPortMenu> {
 
     public ChemicalPortScreen(ChemicalPortMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        this.texture = ItemFluidPortScreen.texture(menu.isOutput());
+        // own window since 2026-11-28 (the author's pick «Шкала давления»): the item/fluid port layout, gas-tank gauges
+        this.texture = ResourceLocation.fromNamespaceAndPath(com.jykito.industrialcore.IndustrialCore.MODID,
+                menu.isOutput() ? "textures/gui/chemical_output_port_gui.png" : "textures/gui/chemical_input_port_gui.png");
     }
 
     /** Called from the client setup only when Mekanism is installed. */

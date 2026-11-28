@@ -32,9 +32,10 @@ import java.util.List;
  * Registry entries of the chemical ports: their own deferred registers, hooked to the mod bus only when Mekanism is
  * installed (through {@link ChemicalPorts}), so without Mekanism the blocks do not exist at all.
  * <p>
- * Provisional for now: the blocks use the models and textures of the regular input and output ports, and the recipes
- * (data/industrial_core/recipe/chemical_input_port.json and chemical_output_port.json) are a regular port plus a basic
- * chemical tank of Mekanism. The author picks the final look and recipes later.
+ * Look and recipes picked by the author (2026-11-28): the tube-cut sign on the regular ports' frame in Mekanism gas greens
+ * (input: the middle channel lit, output: dark), their own window (textures/gui/chemical_*_port_gui.png), and shaped recipes
+ * (data/industrial_core/recipe/chemical_input_port.json, chemical_output_port.json): a pressurized tube on the side the chemical
+ * comes in, the port frame, a basic chemical tank.
  */
 public final class ChemicalPortContent {
 

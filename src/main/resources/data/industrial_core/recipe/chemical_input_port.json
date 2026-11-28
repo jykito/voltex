@@ -1,20 +1,28 @@
 {
-  "__comment": "Provisional recipe: a regular input port plus a basic chemical tank of Mekanism. The author picks the final one later.",
+  "__comment": "The author's pick (2026-11-28): a pressurized tube on the side the chemical comes in, the port frame, a basic chemical tank; only with Mekanism.",
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
       "modid": "mekanism"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "industrial_core:multiblock_input_port"
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "T",
+    "F",
+    "B"
+  ],
+  "key": {
+    "T": {
+      "item": "mekanism:basic_pressurized_tube"
     },
-    {
+    "F": {
+      "item": "industrial_core:port_frame"
+    },
+    "B": {
       "item": "mekanism:basic_chemical_tank"
     }
-  ],
+  },
   "result": {
     "id": "industrial_core:chemical_input_port",
     "count": 1
