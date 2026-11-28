@@ -58,6 +58,7 @@ public class IndustrialCore {
         NeoForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.NexiteArmorEventHandler());
         NeoForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.PlasmaArmorEventHandler());
         NeoForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.weapon.WeaponEventHandler());
+        NeoForge.EVENT_BUS.register(new com.jykito.industrialcore.module.ArmorModuleEvents());
         NeoForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.PreArmorDamage());
         container.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);

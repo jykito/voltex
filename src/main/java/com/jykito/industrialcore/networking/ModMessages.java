@@ -23,6 +23,10 @@ public class ModMessages {
         net.playToServer(ExportRecipePacket.TYPE, ExportRecipePacket.STREAM_CODEC, ExportRecipePacket::handle);
         net.playToServer(MagnetThrottlePacket.TYPE, MagnetThrottlePacket.STREAM_CODEC, MagnetThrottlePacket::handle);
         net.playToServer(MePortPacket.TYPE, MePortPacket.STREAM_CODEC, MePortPacket::handle);
+        // modules: settings, the drill filter list, the jetpack state
+        net.playToServer(ModuleSettingPacket.TYPE, ModuleSettingPacket.STREAM_CODEC, ModuleSettingPacket::handle);
+        net.playToServer(ModuleFilterPacket.TYPE, ModuleFilterPacket.STREAM_CODEC, ModuleFilterPacket::handle);
+        net.playToServer(JetpackPacket.TYPE, JetpackPacket.STREAM_CODEC, JetpackPacket::handle);
 
         net.playToClient(AtlasSyncPacket.TYPE, AtlasSyncPacket.STREAM_CODEC, AtlasSyncPacket::handle);
         net.playToClient(GaussShotPacket.TYPE, GaussShotPacket.STREAM_CODEC, GaussShotPacket::handle);

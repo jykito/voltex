@@ -145,6 +145,9 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<EnergyBankMenu>> ENERGY_BANK_MENU =
             MENUS.register("energy_bank_menu", () -> IMenuTypeExtension.create(EnergyBankMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<AssemblyTableMenu>> ASSEMBLY_TABLE_MENU =
+            MENUS.register("assembly_table_menu", () -> IMenuTypeExtension.create((id, inv, buf) -> new AssemblyTableMenu(id, inv)));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

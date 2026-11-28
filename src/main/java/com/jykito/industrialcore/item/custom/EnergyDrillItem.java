@@ -66,6 +66,7 @@ public abstract class EnergyDrillItem extends DiggerItem implements EnergyItem {
     }
 
     public static boolean drainEnergy(ItemStack stack, int amount) {
+        amount = com.jykito.industrialcore.module.DrillModules.cost(stack, amount);   // energy saving module
         int stored = getStoredEnergy(stack);
         if (stored < amount) return false;
         setStoredEnergy(stack, stored - amount);
@@ -73,6 +74,23 @@ public abstract class EnergyDrillItem extends DiggerItem implements EnergyItem {
     }
 
     protected int getMinCost(ItemStack stack) { return 1; }
+
+    // ── modules instead of vanilla enchanting (module/DrillModules) ──
+
+    @Override public boolean isEnchantable(ItemStack stack) { return false; }
+    @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+    @Override public int getEnchantmentValue() { return 0; }
+    @Override public boolean supportsEnchantment(ItemStack stack, net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) { return false; }
+    @Override public boolean isPrimaryItemFor(ItemStack stack, net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) { return false; }
+    /** No glint: the enchantments only carry the modules' levels. */
+    @Override public boolean isFoil(ItemStack stack) { return false; }
+
+    /** Keeps the enchantments equal to the installed modules; enchantments from before the modules come off here. */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (!level.isClientSide() && entity.tickCount % 20 == 0)
+            com.jykito.industrialcore.module.DrillModules.syncEnchantments(stack, level.registryAccess());
+    }
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
@@ -115,6 +133,7 @@ public abstract class EnergyDrillItem extends DiggerItem implements EnergyItem {
         @Nullable Level level = context.level();
         tooltip.add(Component.literal(getStoredEnergy(stack) + " / " + capacity + " FE")
                 .withStyle(com.jykito.industrialcore.ModStyle.ENERGY_STYLE));
+        com.jykito.industrialcore.module.ModuleTooltip.append(stack, tooltip);
         super.appendHoverText(stack, context, tooltip, flag);
     }
 

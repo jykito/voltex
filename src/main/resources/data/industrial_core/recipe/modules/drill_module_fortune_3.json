@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BPB",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "industrial_core:cryo_crystal"
+    },
+    "K": {
+      "item": "industrial_core:resonant_catalyst"
+    },
+    "B": {
+      "tag": "c:plates/emerald"
+    },
+    "P": {
+      "item": "industrial_core:drill_module_fortune_2"
+    },
+    "C": {
+      "item": "industrial_core:data_card_crystallography"
+    }
+  },
+  "result": {
+    "id": "industrial_core:drill_module_fortune_3",
+    "count": 1
+  }
+}

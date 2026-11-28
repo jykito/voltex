@@ -569,6 +569,54 @@ import com.jykito.industrialcore.IndustrialCore;
         public static final DeferredHolder<Item, Item> INDUSTRIAL_DRILL = ITEMS.register("industrial_drill",
                 () -> new com.jykito.industrialcore.item.custom.IndustrialDrillItem(new Item.Properties().stacksTo(1)));
 
+        // ── modules (2026-11-28): the assembly table and the boards it solders into suit pieces and drills (module/) ──
+        public static final DeferredHolder<Item, Item> ASSEMBLY_TABLE_ITEM = ITEMS.register("assembly_table",
+                () -> new BlockItem(ModBlocks.ASSEMBLY_TABLE.get(), new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_NIGHT_VISION = ITEMS.register("armor_module_night_vision",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.NIGHT_VISION, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_FEEDING = ITEMS.register("armor_module_feeding",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.FEEDING, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_BATTERY = ITEMS.register("armor_module_battery",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.BATTERY, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_JETPACK = ITEMS.register("armor_module_jetpack",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.JETPACK, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_FLIGHT_SPEED = ITEMS.register("armor_module_flight_speed",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.FLIGHT_SPEED, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_VERTICAL_FLIGHT = ITEMS.register("armor_module_vertical_flight",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.VERTICAL_FLIGHT, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_AIR_MINING = ITEMS.register("armor_module_air_mining",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.AIR_MINING, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_RUN_SPEED = ITEMS.register("armor_module_run_speed",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.RUN_SPEED, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> ARMOR_MODULE_JUMP = ITEMS.register("armor_module_jump",
+                () -> new com.jykito.industrialcore.module.ArmorModuleItem(com.jykito.industrialcore.module.ArmorModule.JUMP, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_FORTUNE_1 = ITEMS.register("drill_module_fortune_1",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.FORTUNE, 1, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_FORTUNE_2 = ITEMS.register("drill_module_fortune_2",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.FORTUNE, 2, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_FORTUNE_3 = ITEMS.register("drill_module_fortune_3",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.FORTUNE, 3, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_EFFICIENCY_1 = ITEMS.register("drill_module_efficiency_1",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.EFFICIENCY, 1, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_EFFICIENCY_2 = ITEMS.register("drill_module_efficiency_2",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.EFFICIENCY, 2, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_EFFICIENCY_3 = ITEMS.register("drill_module_efficiency_3",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.EFFICIENCY, 3, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_EFFICIENCY_4 = ITEMS.register("drill_module_efficiency_4",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.EFFICIENCY, 4, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_EFFICIENCY_5 = ITEMS.register("drill_module_efficiency_5",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.EFFICIENCY, 5, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_SILK_TOUCH = ITEMS.register("drill_module_silk_touch",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.SILK_TOUCH, 1, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_FILTER = ITEMS.register("drill_module_filter",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.FILTER, 1, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_ENERGY_SAVING_1 = ITEMS.register("drill_module_energy_saving_1",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.ENERGY_SAVING, 1, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_ENERGY_SAVING_2 = ITEMS.register("drill_module_energy_saving_2",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.ENERGY_SAVING, 2, new Item.Properties()));
+        public static final DeferredHolder<Item, Item> DRILL_MODULE_ENERGY_SAVING_3 = ITEMS.register("drill_module_energy_saving_3",
+                () -> new com.jykito.industrialcore.module.DrillModuleItem(com.jykito.industrialcore.module.DrillModule.ENERGY_SAVING, 3, new Item.Properties()));
+
         // weapons: the energy blade (pairs with Nexite armor) and the gauss rifle (pairs with Plasma armor)
         public static final DeferredHolder<Item, Item> ENERGY_BLADE = ITEMS.register("energy_blade",
                 () -> new com.jykito.industrialcore.item.custom.weapon.EnergyBladeItem(new Item.Properties().stacksTo(1)));

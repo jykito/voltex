@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BXB",
+    "GCG"
+  ],
+  "key": {
+    "A": {
+      "item": "industrial_core:composite"
+    },
+    "K": {
+      "item": "industrial_core:fluid_valve"
+    },
+    "B": {
+      "type": "neoforge:components",
+      "items": "industrial_core:capsule",
+      "components": {
+        "industrial_core:fluid_content": {
+          "id": "minecraft:lava",
+          "amount": 1000
+        }
+      }
+    },
+    "X": {
+      "item": "industrial_core:advanced_heat_vent"
+    },
+    "G": {
+      "item": "industrial_core:bare_gold_wire"
+    },
+    "C": {
+      "item": "industrial_core:carbon_plate"
+    }
+  },
+  "result": {
+    "id": "industrial_core:armor_module_jetpack",
+    "count": 1
+  }
+}

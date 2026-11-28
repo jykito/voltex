@@ -138,6 +138,7 @@
     "industrial_core:charging_plate",
     "industrial_core:wind_turbine_base",
     "industrial_core:wind_turbine_mast",
-    "industrial_core:wind_turbine_nacelle"
+    "industrial_core:wind_turbine_nacelle",
+    "industrial_core:assembly_table"
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BXB",
+    "GCG"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:dusts/redstone"
+    },
+    "K": {
+      "item": "industrial_core:transistor"
+    },
+    "B": {
+      "item": "industrial_core:copper_solenoid"
+    },
+    "X": {
+      "item": "industrial_core:electric_motor"
+    },
+    "G": {
+      "item": "industrial_core:bare_gold_wire"
+    },
+    "C": {
+      "item": "industrial_core:carbon_plate"
+    }
+  },
+  "result": {
+    "id": "industrial_core:drill_module_efficiency_1",
+    "count": 1
+  }
+}

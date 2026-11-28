@@ -51,6 +51,7 @@ public final class ClientSetup {
     public static void onRegisterMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.ELECTROMAGNET_MENU.get(), ElectromagnetScreen::new);
+        event.register(ModMenuTypes.ASSEMBLY_TABLE_MENU.get(), com.jykito.industrialcore.screen.AssemblyTableScreen::new);
         event.register(ModMenuTypes.CRUSHER_MENU.get(), CrusherScreen::new);
         event.register(ModMenuTypes.ELECTRIC_FURNACE_MENU.get(), ElectricFurnaceScreen::new);
         event.register(ModMenuTypes.COMPRESSOR_MENU.get(), CompressorScreen::new);

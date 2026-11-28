@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BXB",
+    "GCG"
+  ],
+  "key": {
+    "A": {
+      "item": "industrial_core:kronit"
+    },
+    "K": {
+      "item": "minecraft:sugar"
+    },
+    "B": {
+      "item": "industrial_core:hardened_steel_rod"
+    },
+    "X": {
+      "item": "industrial_core:electric_motor_advanced"
+    },
+    "G": {
+      "item": "industrial_core:bare_gold_wire"
+    },
+    "C": {
+      "item": "industrial_core:carbon_plate"
+    }
+  },
+  "result": {
+    "id": "industrial_core:armor_module_run_speed",
+    "count": 1
+  }
+}

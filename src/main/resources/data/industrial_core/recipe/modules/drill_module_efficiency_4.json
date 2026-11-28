@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BPB",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "K": {
+      "item": "industrial_core:accelerator"
+    },
+    "B": {
+      "tag": "c:plates/diamond"
+    },
+    "P": {
+      "item": "industrial_core:drill_module_efficiency_3"
+    },
+    "C": {
+      "item": "industrial_core:crystal_plate"
+    }
+  },
+  "result": {
+    "id": "industrial_core:drill_module_efficiency_4",
+    "count": 1
+  }
+}

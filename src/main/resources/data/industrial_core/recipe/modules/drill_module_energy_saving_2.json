@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BPB",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/electrum"
+    },
+    "K": {
+      "item": "industrial_core:heat_exchanger"
+    },
+    "B": {
+      "item": "industrial_core:thermal_insulation"
+    },
+    "P": {
+      "item": "industrial_core:drill_module_energy_saving_1"
+    },
+    "C": {
+      "item": "industrial_core:lithium_battery"
+    }
+  },
+  "result": {
+    "id": "industrial_core:drill_module_energy_saving_2",
+    "count": 1
+  }
+}

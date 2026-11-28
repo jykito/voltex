@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BPB",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/emerald"
+    },
+    "K": {
+      "item": "industrial_core:basic_catalyst"
+    },
+    "B": {
+      "tag": "c:plates/diamond"
+    },
+    "P": {
+      "item": "industrial_core:drill_module_fortune_1"
+    },
+    "C": {
+      "item": "industrial_core:amethyst_crystal"
+    }
+  },
+  "result": {
+    "id": "industrial_core:drill_module_fortune_2",
+    "count": 1
+  }
+}

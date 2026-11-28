@@ -24,7 +24,16 @@ public class ModKeyBindings {
             "key.categories.industrial_core"
     );
 
+    /** Opens the module panel of the worn suit. */
+    public static final KeyMapping SUIT_PANEL = new KeyMapping(
+            "key.industrial_core.suit_panel",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_K,
+            "key.categories.industrial_core"
+    );
+
     public static void register(RegisterKeyMappingsEvent event) {
+        event.register(SUIT_PANEL);
         event.register(DRILL_MODE);
         event.register(PLASMA_BURST);
     }

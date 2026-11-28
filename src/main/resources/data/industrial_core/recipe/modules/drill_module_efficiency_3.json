@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BPB",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/invar"
+    },
+    "K": {
+      "item": "industrial_core:electric_motor_advanced"
+    },
+    "B": {
+      "tag": "c:plates/electrum"
+    },
+    "P": {
+      "item": "industrial_core:drill_module_efficiency_2"
+    },
+    "C": {
+      "item": "industrial_core:hardened_steel_rod"
+    }
+  },
+  "result": {
+    "id": "industrial_core:drill_module_efficiency_3",
+    "count": 1
+  }
+}

@@ -63,5 +63,22 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BANK_RESERVE =
             COMPONENTS.registerComponentType("bank_reserve", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    // ── modules (2026-11-28, module/ModuleData): what a suit piece or drill holds, and a module board's own setting ──
+
+    /** Modules installed in a suit piece or a drill, by slot. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.jykito.industrialcore.module.ModuleList>> MODULES =
+            COMPONENTS.registerComponentType("modules", b -> b.persistent(com.jykito.industrialcore.module.ModuleList.CODEC)
+                    .networkSynchronized(com.jykito.industrialcore.module.ModuleList.STREAM_CODEC));
+    /** A toggle module switched off. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> MODULE_OFF =
+            COMPONENTS.registerComponentType("module_off", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** A slider module's value or the jetpack's mode. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MODULE_VALUE =
+            COMPONENTS.registerComponentType("module_value", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** The drill filter module's list, by cell. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.jykito.industrialcore.module.ModuleList>> MODULE_FILTER =
+            COMPONENTS.registerComponentType("module_filter", b -> b.persistent(com.jykito.industrialcore.module.ModuleList.CODEC)
+                    .networkSynchronized(com.jykito.industrialcore.module.ModuleList.STREAM_CODEC));
+
     public static void register(IEventBus bus) { COMPONENTS.register(bus); }
 }

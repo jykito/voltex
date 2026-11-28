@@ -80,6 +80,7 @@ public final class ClientForgeEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         com.jykito.industrialcore.client.drill.DrillSound.clientTick(mc);   // drill sound while digging
+        ModuleClientHooks.clientTick(mc);   // suit modules: jetpack, vertical flight, suit panel key
 
         if (mc.screen == null) {
             while (ModKeyBindings.DRILL_MODE.consumeClick()) {

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ITI",
+    "GWG",
+    "ISI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "T": {
+      "item": "industrial_core:textolite_board"
+    },
+    "G": {
+      "item": "industrial_core:gold_conductor"
+    },
+    "W": {
+      "item": "minecraft:crafting_table"
+    },
+    "S": {
+      "item": "industrial_core:solder"
+    }
+  },
+  "result": {
+    "id": "industrial_core:assembly_table",
+    "count": 1
+  }
+}
