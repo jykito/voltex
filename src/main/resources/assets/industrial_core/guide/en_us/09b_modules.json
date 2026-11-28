@@ -1,0 +1,366 @@
+{
+  "name": "Modules",
+  "entries": [
+    {
+      "name": "Assembly Table",
+      "id": "assembly_table",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:assembly_table",
+          "title": "Assembly Table",
+          "subtitle": "Where boards go into armor and drills"
+        },
+        {
+          "type": "text",
+          "text": "A plain table, like a crafting table: it needs no power and keeps nothing itself. Put a Nexite or Plasma armor piece or a drill into the niche on the left, and its slots show up on the right. Put module boards in, and they go straight into the item. Take the item out, and the modules go with it."
+        },
+        {
+          "type": "text",
+          "text": "A piece has as many slots as there are modules for it: 2 on the helmet, 5 on the Nexite chestplate, 4 on the Plasma chestplate, one each on the leggings and boots. A drill has 4 slots, each for its own kind of board. The same module cannot go in twice."
+        },
+        {
+          "type": "text",
+          "text": "An installed module gets its control right in its row: a slider, a switch, or three positions for the jetpack. Whatever you set is kept on the board itself."
+        },
+        {
+          "type": "tip",
+          "text": "You can change settings without the table too. **Shift + right click** with a piece in hand opens its modules, and the **K** key opens the modules of the suit you wear. Boards go in and out only at the table."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:assembly_table"
+          ]
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Armor modules",
+              "to": "armor_modules"
+            },
+            {
+              "text": "Drill modules",
+              "to": "drill_modules"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Armor Modules",
+      "id": "armor_modules",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:armor_module_night_vision",
+          "title": "Armor Modules"
+        },
+        {
+          "type": "text",
+          "text": "They fit both Nexite and Plasma. Each module uses the power of the piece it sits in."
+        },
+        {
+          "type": "stats",
+          "rows": [
+            {
+              "key": "Night Vision",
+              "value": "helmet, 2 FE/t"
+            },
+            {
+              "key": "Feeding",
+              "value": "helmet, 1000 FE per item"
+            },
+            {
+              "key": "Extra Battery",
+              "value": "chestplate, store x2"
+            },
+            {
+              "key": "Jetpack",
+              "value": "Nexite chestplate"
+            },
+            {
+              "key": "Flight Speed",
+              "value": "chestplate, 50 to 250%"
+            },
+            {
+              "key": "Ascent and Descent",
+              "value": "chestplate, 100 to 300%"
+            },
+            {
+              "key": "Mining in Flight",
+              "value": "chestplate"
+            },
+            {
+              "key": "Run Speed",
+              "value": "leggings, up to +60%"
+            },
+            {
+              "key": "Jump",
+              "value": "boots, up to 3 blocks"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Night vision** and **feeding** are switched on and off in the window. Feeding eats only plain food without effects and leaves golden apples, stews and anything harmful alone. It kicks in once your hunger drops by three shanks."
+        },
+        {
+          "type": "text",
+          "text": "**Flight speed** speeds up the full Plasma set's flight and costs power only above 100%, up to 5 FE/t at the top. **Ascent and descent** speeds up going up and down. With **mining in flight** you dig in the air as fast as standing on the ground."
+        },
+        {
+          "type": "text",
+          "text": "**Run speed** uses up to 3 FE/t and only while you move. A **jump** costs 50 FE, and you set the height with the slider."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_helmet",
+            "industrial_core:plasma_helmet"
+          ],
+          "label": "Helmet"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_night_vision",
+            "industrial_core:armor_module_feeding"
+          ],
+          "label": "The helmet takes"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_chestplate",
+            "industrial_core:plasma_chestplate"
+          ],
+          "label": "Chestplate"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_battery",
+            "industrial_core:armor_module_jetpack",
+            "industrial_core:armor_module_flight_speed",
+            "industrial_core:armor_module_vertical_flight",
+            "industrial_core:armor_module_air_mining"
+          ],
+          "label": "The chestplate takes (the jetpack only on Nexite)"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_leggings",
+            "industrial_core:plasma_leggings"
+          ],
+          "label": "Leggings"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_run_speed"
+          ],
+          "label": "The leggings take"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_boots",
+            "industrial_core:plasma_boots"
+          ],
+          "label": "Boots"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_jump"
+          ],
+          "label": "The boots take"
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Jetpack",
+              "to": "jetpack"
+            },
+            {
+              "text": "Assembly table",
+              "to": "assembly_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jetpack",
+      "id": "jetpack",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:armor_module_jetpack",
+          "title": "Jetpack"
+        },
+        {
+          "type": "text",
+          "text": "Simple flight for Nexite armor, it goes only into its chestplate. Hold jump in the air and the jetpack pushes you up, at 25 FE/t. Let go and you fall as usual."
+        },
+        {
+          "type": "text",
+          "text": "In the **Hover** position you do not drop like a stone without thrust, you sink slowly, at 5 FE/t. Hold Shift to sink faster. You cannot hang in place for free."
+        },
+        {
+          "type": "text",
+          "text": "Flight speed and ascent and descent work on the jetpack too: the first makes it faster in the air, the second raises its thrust limit. Mining in flight removes the slowdown while you hang there."
+        },
+        {
+          "type": "tip",
+          "text": "Run out of power and the jetpack stops. Nexite boots soak the fall while they have charge."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_jetpack",
+            "industrial_core:nexite_chestplate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drill Modules",
+      "id": "drill_modules",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:drill_module_fortune_3",
+          "title": "Drill Modules"
+        },
+        {
+          "type": "text",
+          "text": "Drills take no regular enchantments: the enchanting table and the anvil refuse them, and any enchantments a drill had before come off. Boards at the assembly table take their place. They fit both drills."
+        },
+        {
+          "type": "stats",
+          "rows": [
+            {
+              "key": "Slot 1",
+              "value": "Fortune I, II, III or Silk Touch"
+            },
+            {
+              "key": "Slot 2",
+              "value": "Efficiency I to V"
+            },
+            {
+              "key": "Slot 3",
+              "value": "Energy Saving I, II, III"
+            },
+            {
+              "key": "Slot 4",
+              "value": "Filter"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Fortune, silk touch and efficiency work just like the enchantments of the same name, and the **industrial drill** with Efficiency V breaks stone and anything softer instantly. **Energy saving** cuts the power per block by 15, 30 or 45%. Each next level of a board is made from the previous one."
+        },
+        {
+          "type": "text",
+          "text": "With the industrial drill in 3×3 mode, fortune, silk touch and the filter work on all nine blocks."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:electric_drill",
+            "industrial_core:industrial_drill"
+          ],
+          "label": "Both drills take the same boards"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_fortune_1",
+            "industrial_core:drill_module_fortune_2",
+            "industrial_core:drill_module_fortune_3",
+            "industrial_core:drill_module_silk_touch"
+          ],
+          "label": "Slot 1"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_efficiency_1",
+            "industrial_core:drill_module_efficiency_2",
+            "industrial_core:drill_module_efficiency_3",
+            "industrial_core:drill_module_efficiency_4",
+            "industrial_core:drill_module_efficiency_5"
+          ],
+          "label": "Slot 2"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_energy_saving_1",
+            "industrial_core:drill_module_energy_saving_2",
+            "industrial_core:drill_module_energy_saving_3"
+          ],
+          "label": "Slot 3"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_filter"
+          ],
+          "label": "Slot 4"
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Drill filter",
+              "to": "drill_filter"
+            },
+            {
+              "text": "Assembly table",
+              "to": "assembly_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drill Filter",
+      "id": "drill_filter",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:drill_module_filter",
+          "title": "Drill Filter"
+        },
+        {
+          "type": "text",
+          "text": "With a filter in the drill, a row of nine cells shows up under its line in the table window. Click a cell with an item to add it to the list, and right-click to clear a cell. You can also drag an item straight from JEI."
+        },
+        {
+          "type": "text",
+          "text": "Anything on the list vanishes right when you mine it and never hits the ground. Handy for cobblestone, dirt, gravel and tuff while you dig a mine."
+        },
+        {
+          "type": "tip",
+          "text": "The list is kept on the filter board itself: move it to another drill and the list goes with it."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_filter"
+          ]
+        }
+      ]
+    }
+  ]
+}

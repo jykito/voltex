@@ -47,6 +47,16 @@
             "industrial_core:netherite_drill_tip",
             "industrial_core:tool_base"
           ]
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Drill modules",
+              "to": "drill_modules"
+            }
+          ]
         }
       ]
     },
@@ -92,6 +102,20 @@
             "industrial_core:nexite_leggings",
             "industrial_core:nexite_boots"
           ]
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Armor modules",
+              "to": "armor_modules"
+            },
+            {
+              "text": "Jetpack",
+              "to": "jetpack"
+            }
+          ]
         }
       ]
     },
@@ -114,6 +138,16 @@
             "industrial_core:plasma_chestplate",
             "industrial_core:plasma_leggings",
             "industrial_core:plasma_boots"
+          ]
+        },
+        {
+          "type": "links",
+          "label": "See also",
+          "links": [
+            {
+              "text": "Armor modules",
+              "to": "armor_modules"
+            }
           ]
         }
       ]

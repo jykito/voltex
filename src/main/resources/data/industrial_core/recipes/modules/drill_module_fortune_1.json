@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BXB",
+    "GCG"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "K": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "B": {
+      "tag": "forge:plates/gold"
+    },
+    "X": {
+      "tag": "forge:gems/diamond"
+    },
+    "G": {
+      "item": "industrial_core:bare_gold_wire"
+    },
+    "C": {
+      "item": "industrial_core:carbon_plate"
+    }
+  },
+  "result": {
+    "item": "industrial_core:drill_module_fortune_1",
+    "count": 1
+  }
+}

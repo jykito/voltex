@@ -46,12 +46,14 @@ public class IndustrialCore {
         ModMenuTypes.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModCreativeTab.CREATIVE_MODE_TABS.register(modEventBus);
+        com.jykito.industrialcore.module.DrillFilterModifier.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.NexiteArmorEventHandler());
         MinecraftForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.PlasmaArmorEventHandler());
         MinecraftForge.EVENT_BUS.register(new com.jykito.industrialcore.item.custom.weapon.WeaponEventHandler());
+        MinecraftForge.EVENT_BUS.register(new com.jykito.industrialcore.module.ArmorModuleEvents());
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
     }

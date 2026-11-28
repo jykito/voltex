@@ -84,6 +84,20 @@ public class PlasmaArmorItem extends ArmorItem implements com.jykito.industrialc
         });
     }
 
+    /** Shift+RMB with a piece that has modules opens its module panel (otherwise the piece is put on as usual). */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player,
+                                                                      net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && com.jykito.industrialcore.module.ModuleData.hasAny(stack)) {
+            if (level.isClientSide())
+                net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                        () -> () -> com.jykito.industrialcore.client.ModuleClientHooks.openHandPanel(hand));
+            return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
+        return super.use(level, player, hand);
+    }
+
     @Override
     public boolean isDamageable(ItemStack stack) { return false; }
 
@@ -105,7 +119,7 @@ public class PlasmaArmorItem extends ArmorItem implements com.jykito.industrialc
     }
 
     public static void setEnergy(ItemStack stack, int amount) {
-        stack.getOrCreateTag().putInt("Energy", Math.max(0, Math.min(amount, CAPACITY)));
+        com.jykito.industrialcore.module.SuitEnergy.set(stack, amount);
     }
 
     public static int getBurstCharge(ItemStack stack) {
@@ -121,10 +135,11 @@ public class PlasmaArmorItem extends ArmorItem implements com.jykito.industrialc
                                 List<Component> lines, TooltipFlag flag) {
         int energy = getEnergy(stack);
         int burst  = getBurstCharge(stack);
-        lines.add(Component.literal(String.format("%,d / %,d FE", energy, CAPACITY))
+        lines.add(Component.literal(String.format("%,d / %,d FE", energy, com.jykito.industrialcore.module.SuitEnergy.capacity(stack)))
                 .withStyle(com.jykito.industrialcore.ModStyle.ENERGY_STYLE));
         lines.add(Component.literal(String.format("⚡ %d / %d", burst, BURST_MAX))
                 .withStyle(ChatFormatting.RED));
+        com.jykito.industrialcore.module.ModuleTooltip.append(stack, lines);
     }
 
     @Override
@@ -132,7 +147,7 @@ public class PlasmaArmorItem extends ArmorItem implements com.jykito.industrialc
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return com.jykito.industrialcore.ModStyle.energyBar(getEnergy(stack), CAPACITY);
+        return com.jykito.industrialcore.ModStyle.energyBar(getEnergy(stack), com.jykito.industrialcore.module.SuitEnergy.capacity(stack));
     }
 
     @Override
@@ -146,7 +161,7 @@ public class PlasmaArmorItem extends ArmorItem implements com.jykito.industrialc
         @Override
         public int receiveEnergy(int maxReceive, boolean simulate) {
             int stored   = getEnergyStored();
-            int received = Math.min(MAX_TRANSFER, Math.min(maxReceive, CAPACITY - stored));
+            int received = Math.min(MAX_TRANSFER, Math.min(maxReceive, Math.max(0, com.jykito.industrialcore.module.SuitEnergy.capacity(stack) - stored)));
             if (!simulate && received > 0) setEnergy(stack, stored + received);
             return received;
         }
@@ -160,7 +175,7 @@ public class PlasmaArmorItem extends ArmorItem implements com.jykito.industrialc
         }
 
         @Override public int getEnergyStored()    { return PlasmaArmorItem.getEnergy(stack); }
-        @Override public int getMaxEnergyStored()  { return CAPACITY; }
+        @Override public int getMaxEnergyStored()  { return com.jykito.industrialcore.module.SuitEnergy.capacity(stack); }
         @Override public boolean canExtract()      { return true; }
         @Override public boolean canReceive()      { return true; }
     }

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BPB",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "tag": "forge:plates/aluminum"
+    },
+    "K": {
+      "item": "industrial_core:logic_board"
+    },
+    "B": {
+      "item": "industrial_core:condensator"
+    },
+    "P": {
+      "item": "industrial_core:drill_module_efficiency_1"
+    },
+    "C": {
+      "item": "industrial_core:gold_conductor"
+    }
+  },
+  "result": {
+    "item": "industrial_core:drill_module_efficiency_2",
+    "count": 1
+  }
+}

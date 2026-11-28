@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "industrial_core:block/assembly_table"
+    },
+    "facing=east": {
+      "model": "industrial_core:block/assembly_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industrial_core:block/assembly_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industrial_core:block/assembly_table",
+      "y": 270
+    }
+  }
+}

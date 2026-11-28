@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BXB",
+    "GCG"
+  ],
+  "key": {
+    "A": {
+      "item": "industrial_core:transistor"
+    },
+    "K": {
+      "item": "minecraft:lava_bucket"
+    },
+    "B": {
+      "item": "minecraft:obsidian"
+    },
+    "X": {
+      "item": "minecraft:hopper"
+    },
+    "G": {
+      "item": "industrial_core:bare_gold_wire"
+    },
+    "C": {
+      "item": "industrial_core:carbon_plate"
+    }
+  },
+  "result": {
+    "item": "industrial_core:drill_module_filter",
+    "count": 1
+  }
+}

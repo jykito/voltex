@@ -602,6 +602,10 @@ public class ModBlocks {
     public static final RegistryObject<Block> CREATIVE_BARREL = BLOCKS.register("creative_barrel",
             () -> new com.jykito.industrialcore.block.custom.CreativeBarrelBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(5.0f).requiresCorrectToolForDrops().noOcclusion()));
 
+    /** «Монтажный стол»: modules are soldered into suit pieces and drills here (block/custom/AssemblyTableBlock). */
+    public static final RegistryObject<Block> ASSEMBLY_TABLE = BLOCKS.register("assembly_table",
+            () -> new com.jykito.industrialcore.block.custom.AssemblyTableBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0f).requiresCorrectToolForDrops()));
+
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
     }

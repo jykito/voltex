@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AKA",
+    "BXB",
+    "GCG"
+  ],
+  "key": {
+    "A": {
+      "item": "industrial_core:kronit"
+    },
+    "K": {
+      "item": "minecraft:feather"
+    },
+    "B": {
+      "item": "minecraft:piston"
+    },
+    "X": {
+      "item": "industrial_core:superconducting_winding"
+    },
+    "G": {
+      "item": "industrial_core:bare_gold_wire"
+    },
+    "C": {
+      "item": "industrial_core:carbon_plate"
+    }
+  },
+  "result": {
+    "item": "industrial_core:armor_module_vertical_flight",
+    "count": 1
+  }
+}

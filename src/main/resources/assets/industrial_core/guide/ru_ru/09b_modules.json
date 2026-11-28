@@ -1,0 +1,366 @@
+{
+  "name": "Модули",
+  "entries": [
+    {
+      "name": "Монтажный стол",
+      "id": "assembly_table",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:assembly_table",
+          "title": "Монтажный стол",
+          "subtitle": "Здесь платы ставят в броню и буры"
+        },
+        {
+          "type": "text",
+          "text": "Простой стол, как верстак: энергия ему не нужна, и сам он ничего не хранит. Кладёшь в нишу слева деталь брони Nexite или Plasma или бур, и справа появляются его слоты. Вставляешь платы модулей, и они сразу оказываются внутри предмета. Забираешь предмет, и модули уходят вместе с ним."
+        },
+        {
+          "type": "text",
+          "text": "Слотов у детали столько, сколько модулей ей подходит: у шлема 2, у нагрудника Nexite 5, у нагрудника Plasma 4, у поножей и ботинок по одному. У бура 4 слота, и каждый под свой вид платы. Один и тот же модуль дважды не поставить."
+        },
+        {
+          "type": "text",
+          "text": "У вставленного модуля в его строке сразу есть управление: ползунок, переключатель или три положения у ранца. Всё, что выставил, хранится на самой плате."
+        },
+        {
+          "type": "tip",
+          "text": "Настройки можно менять и без стола. **Shift + ПКМ** с деталью в руке открывает её модули, а клавиша **K** открывает модули надетого костюма. Вставлять и вынимать платы можно только на столе."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:assembly_table"
+          ]
+        },
+        {
+          "type": "links",
+          "label": "Смотри также",
+          "links": [
+            {
+              "text": "Модули брони",
+              "to": "armor_modules"
+            },
+            {
+              "text": "Модули бура",
+              "to": "drill_modules"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Модули брони",
+      "id": "armor_modules",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:armor_module_night_vision",
+          "title": "Модули брони"
+        },
+        {
+          "type": "text",
+          "text": "Подходят и к Nexite, и к Plasma. Каждый модуль тратит энергию той детали, в которой стоит."
+        },
+        {
+          "type": "stats",
+          "rows": [
+            {
+              "key": "Ночное зрение",
+              "value": "шлем, 2 FE в тик"
+            },
+            {
+              "key": "Кормление",
+              "value": "шлем, 1000 FE за кусок"
+            },
+            {
+              "key": "Доп. батарея",
+              "value": "нагрудник, запас ×2"
+            },
+            {
+              "key": "Ранец",
+              "value": "нагрудник Nexite"
+            },
+            {
+              "key": "Скорость полёта",
+              "value": "нагрудник, от 50 до 250%"
+            },
+            {
+              "key": "Подъём и спуск",
+              "value": "нагрудник, от 100 до 300%"
+            },
+            {
+              "key": "Копание в полёте",
+              "value": "нагрудник"
+            },
+            {
+              "key": "Скорость бега",
+              "value": "поножи, до +60%"
+            },
+            {
+              "key": "Прыжок",
+              "value": "ботинки, до 3 блоков"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Ночное зрение** и **кормление** включаются и выключаются в окне. Кормление ест только обычную еду без эффектов, а золотые яблоки, рагу и всё вредное не трогает. Срабатывает, когда голод просел на три окорочка."
+        },
+        {
+          "type": "text",
+          "text": "**Скорость полёта** ускоряет полёт полного комплекта Plasma и платит энергией только выше 100%, до 5 FE в тик на максимуме. **Подъём и спуск** ускоряет движение вверх и вниз. С **копанием в полёте** в воздухе копаешь так же быстро, как стоя на земле."
+        },
+        {
+          "type": "text",
+          "text": "**Скорость бега** тратит до 3 FE в тик и только пока ты идёшь. **Прыжок** стоит 50 FE за прыжок, а высоту выставляешь ползунком."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_helmet",
+            "industrial_core:plasma_helmet"
+          ],
+          "label": "Шлем"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_night_vision",
+            "industrial_core:armor_module_feeding"
+          ],
+          "label": "В шлем ставятся"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_chestplate",
+            "industrial_core:plasma_chestplate"
+          ],
+          "label": "Нагрудник"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_battery",
+            "industrial_core:armor_module_jetpack",
+            "industrial_core:armor_module_flight_speed",
+            "industrial_core:armor_module_vertical_flight",
+            "industrial_core:armor_module_air_mining"
+          ],
+          "label": "В нагрудник ставятся (ранец только в Nexite)"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_leggings",
+            "industrial_core:plasma_leggings"
+          ],
+          "label": "Поножи"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_run_speed"
+          ],
+          "label": "В поножи ставится"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_boots",
+            "industrial_core:plasma_boots"
+          ],
+          "label": "Ботинки"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_jump"
+          ],
+          "label": "В ботинки ставится"
+        },
+        {
+          "type": "links",
+          "label": "Смотри также",
+          "links": [
+            {
+              "text": "Ранец",
+              "to": "jetpack"
+            },
+            {
+              "text": "Монтажный стол",
+              "to": "assembly_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ранец",
+      "id": "jetpack",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:armor_module_jetpack",
+          "title": "Ранец"
+        },
+        {
+          "type": "text",
+          "text": "Простой полёт для брони Nexite, ставится только в её нагрудник. Держишь пробел в воздухе, и ранец тянет вверх, это 25 FE за тик. Отпускаешь, и падаешь как обычно."
+        },
+        {
+          "type": "text",
+          "text": "В положении **Парение** без тяги ты не падаешь камнем, а медленно опускаешься, это стоит 5 FE за тик. С Shift опускаешься быстрее. Зависнуть на месте даром не выйдет."
+        },
+        {
+          "type": "text",
+          "text": "Скорость полёта, подъём и спуск работают и на ранце: первый модуль ускоряет его в воздухе, второй поднимает предел тяги. Копание в полёте убирает замедление, пока висишь."
+        },
+        {
+          "type": "tip",
+          "text": "Кончилась энергия, и ранец отключается. Падение гасят ботинки Nexite, пока в них есть заряд."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_jetpack",
+            "industrial_core:nexite_chestplate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Модули бура",
+      "id": "drill_modules",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:drill_module_fortune_3",
+          "title": "Модули бура"
+        },
+        {
+          "type": "text",
+          "text": "Обычных зачарований у буров нет: стол зачарований и наковальня их не берут, а чары, что стояли на буре раньше, слетают. Вместо них платы на монтажном столе. Подходят к обоим бурам."
+        },
+        {
+          "type": "stats",
+          "rows": [
+            {
+              "key": "Слот 1",
+              "value": "Удача I, II, III или Шёлковое касание"
+            },
+            {
+              "key": "Слот 2",
+              "value": "Эффективность от I до V"
+            },
+            {
+              "key": "Слот 3",
+              "value": "Экономия энергии I, II, III"
+            },
+            {
+              "key": "Слот 4",
+              "value": "Фильтр"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Удача, шёлковое касание и эффективность работают так же, как одноимённые чары, а **промышленный бур** с Эффективностью V ломает камень и всё мягче мгновенно. **Экономия энергии** снижает расход на каждый блок на 15, 30 или 45%. Плата следующего уровня собирается из предыдущей."
+        },
+        {
+          "type": "text",
+          "text": "У промышленного бура в режиме 3×3 удача, шёлковое касание и фильтр работают на все девять блоков."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:electric_drill",
+            "industrial_core:industrial_drill"
+          ],
+          "label": "Оба бура берут одни и те же платы"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_fortune_1",
+            "industrial_core:drill_module_fortune_2",
+            "industrial_core:drill_module_fortune_3",
+            "industrial_core:drill_module_silk_touch"
+          ],
+          "label": "Слот 1"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_efficiency_1",
+            "industrial_core:drill_module_efficiency_2",
+            "industrial_core:drill_module_efficiency_3",
+            "industrial_core:drill_module_efficiency_4",
+            "industrial_core:drill_module_efficiency_5"
+          ],
+          "label": "Слот 2"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_energy_saving_1",
+            "industrial_core:drill_module_energy_saving_2",
+            "industrial_core:drill_module_energy_saving_3"
+          ],
+          "label": "Слот 3"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_filter"
+          ],
+          "label": "Слот 4"
+        },
+        {
+          "type": "links",
+          "label": "Смотри также",
+          "links": [
+            {
+              "text": "Фильтр бура",
+              "to": "drill_filter"
+            },
+            {
+              "text": "Монтажный стол",
+              "to": "assembly_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Фильтр бура",
+      "id": "drill_filter",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:drill_module_filter",
+          "title": "Фильтр бура"
+        },
+        {
+          "type": "text",
+          "text": "Когда в буре стоит фильтр, в окне стола под его строкой появляется ряд из девяти ячеек. Кликаешь в ячейку предметом, и он попадает в список, а правый клик очищает ячейку. Предмет можно перетащить и прямо из JEI."
+        },
+        {
+          "type": "text",
+          "text": "Всё, что есть в списке, исчезает сразу при копке и на землю не падает. Удобно для булыжника, земли, гравия и туфа, когда копаешь шахту."
+        },
+        {
+          "type": "tip",
+          "text": "Список хранится на самой плате фильтра: переставишь её в другой бур, и список уедет вместе с ней."
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_filter"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -44,6 +44,7 @@ public final class ClientSetup {
 
             MenuScreens.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
             MenuScreens.register(ModMenuTypes.ELECTROMAGNET_MENU.get(), ElectromagnetScreen::new);
+            MenuScreens.register(ModMenuTypes.ASSEMBLY_TABLE_MENU.get(), com.jykito.industrialcore.screen.AssemblyTableScreen::new);
             MenuScreens.register(ModMenuTypes.CRUSHER_MENU.get(), CrusherScreen::new);
             MenuScreens.register(ModMenuTypes.ELECTRIC_FURNACE_MENU.get(), ElectricFurnaceScreen::new);
             MenuScreens.register(ModMenuTypes.COMPRESSOR_MENU.get(), CompressorScreen::new);

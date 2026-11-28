@@ -404,6 +404,7 @@ public class IndustrialCoreJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(HubScreen.class, new HubGhostHandler());
+        registration.addGhostIngredientHandler(com.jykito.industrialcore.screen.AssemblyTableScreen.class, new AssemblyTableGhostHandler());
         registration.addGhostIngredientHandler(MePortScreen.class, new MePortGhostHandler());
 
         recipeArea(registration, com.jykito.industrialcore.screen.CrusherScreen.class,         117,61,16,12, CRUSHING);
@@ -470,6 +471,27 @@ public class IndustrialCoreJeiPlugin implements IModPlugin {
                 });
             return targets;
         }
+        @Override public void onComplete() {}
+    }
+
+    /** The drill filter list of the assembly table: an item dropped on a cell fills it. */
+    private static class AssemblyTableGhostHandler implements IGhostIngredientHandler<com.jykito.industrialcore.screen.AssemblyTableScreen> {
+        @Override
+        public <I> List<Target<I>> getTargetsTyped(com.jykito.industrialcore.screen.AssemblyTableScreen gui, ITypedIngredient<I> ingredient, boolean doStart) {
+            if (ingredient.getType() != VanillaTypes.ITEM_STACK || !gui.filterOpen()) return List.of();
+            List<Target<I>> targets = new ArrayList<>();
+            for (int i = 0; i < com.jykito.industrialcore.module.DrillModule.FILTER_CELLS; i++) {
+                final int cell = i;
+                int x = gui.getGuiLeft() + com.jykito.industrialcore.screen.AssemblyTableScreen.GHOST_X + com.jykito.industrialcore.screen.AssemblyTableScreen.GHOST_STEP * i + 1;
+                int y = gui.getGuiTop() + com.jykito.industrialcore.screen.AssemblyTableScreen.GHOST_Y + 1;
+                targets.add(new Target<>() {
+                    @Override public Rect2i getArea() { return new Rect2i(x, y, 16, 16); }
+                    @Override public void accept(I value) { if (value instanceof ItemStack stack) gui.setFilter(cell, stack); }
+                });
+            }
+            return targets;
+        }
+
         @Override public void onComplete() {}
     }
 

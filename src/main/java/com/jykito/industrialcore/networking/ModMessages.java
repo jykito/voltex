@@ -96,6 +96,23 @@ public class ModMessages {
                 .consumerMainThread(MePortPacket::handle)
                 .add();
 
+        // modules: settings, the drill filter list, the jetpack state
+        net.messageBuilder(ModuleSettingPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(ModuleSettingPacket::new)
+                .encoder(ModuleSettingPacket::toBytes)
+                .consumerMainThread(ModuleSettingPacket::handle)
+                .add();
+        net.messageBuilder(ModuleFilterPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(ModuleFilterPacket::new)
+                .encoder(ModuleFilterPacket::toBytes)
+                .consumerMainThread(ModuleFilterPacket::handle)
+                .add();
+        net.messageBuilder(JetpackPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(JetpackPacket::new)
+                .encoder(JetpackPacket::toBytes)
+                .consumerMainThread(JetpackPacket::handle)
+                .add();
+
     }
 
     public static <MSG> void sendToPlayer(MSG message, net.minecraft.server.level.ServerPlayer player) {

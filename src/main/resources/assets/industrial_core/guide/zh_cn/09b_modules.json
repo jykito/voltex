@@ -1,0 +1,366 @@
+{
+  "name": "模块",
+  "entries": [
+    {
+      "name": "装配台",
+      "id": "assembly_table",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:assembly_table",
+          "title": "装配台",
+          "subtitle": "在这里把电路板装进盔甲和钻头"
+        },
+        {
+          "type": "text",
+          "text": "一张普通的台子，和工作台一样：不需要能量，自己也不储存任何东西。把奈克希特或等离子盔甲部件，或者钻头放进左边的槽里，右边就会出现它的模块槽。放入模块板，它们会直接装进物品里。取出物品，模块也随之带走。"
+        },
+        {
+          "type": "text",
+          "text": "部件的槽位数等于适用于它的模块数：头盔 2 个，奈克希特胸甲 5 个，等离子胸甲 4 个，护腿和靴子各 1 个。钻头有 4 个槽，每个槽对应一种电路板。同一个模块不能装两次。"
+        },
+        {
+          "type": "text",
+          "text": "装好的模块在它那一行立刻有对应的控件：滑块、开关，或者喷气背包的三档开关。你设置的一切都保存在电路板本身上。"
+        },
+        {
+          "type": "tip",
+          "text": "不用装配台也能调整设置。手持部件按 **Shift + 右键** 打开它的模块，**K** 键打开身上所穿套装的模块。装入和取出电路板只能在装配台上进行。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:assembly_table"
+          ]
+        },
+        {
+          "type": "links",
+          "label": "另见",
+          "links": [
+            {
+              "text": "盔甲模块",
+              "to": "armor_modules"
+            },
+            {
+              "text": "钻头模块",
+              "to": "drill_modules"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "盔甲模块",
+      "id": "armor_modules",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:armor_module_night_vision",
+          "title": "盔甲模块"
+        },
+        {
+          "type": "text",
+          "text": "奈克希特和等离子盔甲都能用。每个模块消耗它所在部件的能量。"
+        },
+        {
+          "type": "stats",
+          "rows": [
+            {
+              "key": "夜视",
+              "value": "头盔，2 FE/t"
+            },
+            {
+              "key": "自动进食",
+              "value": "头盔，每份 1000 FE"
+            },
+            {
+              "key": "额外电池",
+              "value": "胸甲，储存 ×2"
+            },
+            {
+              "key": "喷气背包",
+              "value": "奈克希特胸甲"
+            },
+            {
+              "key": "飞行速度",
+              "value": "胸甲，50% 至 250%"
+            },
+            {
+              "key": "升降速度",
+              "value": "胸甲，100% 至 300%"
+            },
+            {
+              "key": "空中挖掘",
+              "value": "胸甲"
+            },
+            {
+              "key": "奔跑速度",
+              "value": "护腿，最多 +60%"
+            },
+            {
+              "key": "跳跃",
+              "value": "靴子，最高 3 格"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**夜视**和**自动进食**在窗口里开关。自动进食只吃没有效果的普通食物，不碰金苹果、炖菜和有害的东西。饥饿值下降三格鸡腿时开始进食。"
+        },
+        {
+          "type": "text",
+          "text": "**飞行速度**加快等离子全套的飞行，只有超过 100% 才耗能，最高每刻 5 FE。**升降速度**加快上升和下降。有了**空中挖掘**，在空中挖掘和站在地上一样快。"
+        },
+        {
+          "type": "text",
+          "text": "**奔跑速度**最多每刻 3 FE，只在移动时消耗。**跳跃**每次 50 FE，高度用滑块设置。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_helmet",
+            "industrial_core:plasma_helmet"
+          ],
+          "label": "头盔"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_night_vision",
+            "industrial_core:armor_module_feeding"
+          ],
+          "label": "头盔可装"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_chestplate",
+            "industrial_core:plasma_chestplate"
+          ],
+          "label": "胸甲"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_battery",
+            "industrial_core:armor_module_jetpack",
+            "industrial_core:armor_module_flight_speed",
+            "industrial_core:armor_module_vertical_flight",
+            "industrial_core:armor_module_air_mining"
+          ],
+          "label": "胸甲可装（喷气背包仅限奈克希特）"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_leggings",
+            "industrial_core:plasma_leggings"
+          ],
+          "label": "护腿"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_run_speed"
+          ],
+          "label": "护腿可装"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:nexite_boots",
+            "industrial_core:plasma_boots"
+          ],
+          "label": "靴子"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_jump"
+          ],
+          "label": "靴子可装"
+        },
+        {
+          "type": "links",
+          "label": "另见",
+          "links": [
+            {
+              "text": "喷气背包",
+              "to": "jetpack"
+            },
+            {
+              "text": "装配台",
+              "to": "assembly_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "喷气背包",
+      "id": "jetpack",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:armor_module_jetpack",
+          "title": "喷气背包"
+        },
+        {
+          "type": "text",
+          "text": "奈克希特盔甲的简易飞行，只能装在它的胸甲上。在空中按住跳跃键，背包把你往上推，每刻 25 FE。松开就照常下落。"
+        },
+        {
+          "type": "text",
+          "text": "在**悬浮**档，不推进时你不会像石头一样掉下去，而是缓慢下降，每刻 5 FE。按住 Shift 下降更快。不能免费悬停在原地。"
+        },
+        {
+          "type": "text",
+          "text": "飞行速度和升降速度模块对喷气背包同样有效：前者让它在空中更快，后者提高推力上限。空中挖掘消除悬在空中时的挖掘减速。"
+        },
+        {
+          "type": "tip",
+          "text": "能量耗尽时喷气背包会停止。只要靴子还有电，奈克希特靴子会吸收掉落伤害。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:armor_module_jetpack",
+            "industrial_core:nexite_chestplate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "钻头模块",
+      "id": "drill_modules",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:drill_module_fortune_1",
+          "title": "钻头模块"
+        },
+        {
+          "type": "text",
+          "text": "钻头不能用普通附魔：附魔台和铁砧都不接受，钻头原有的附魔会被移除。取而代之的是装配台上的电路板。两种钻头都能用。"
+        },
+        {
+          "type": "stats",
+          "rows": [
+            {
+              "key": "槽位 1",
+              "value": "时运 I、II、III 或精准采集"
+            },
+            {
+              "key": "槽位 2",
+              "value": "效率 I 至 V"
+            },
+            {
+              "key": "槽位 3",
+              "value": "节能 I、II、III"
+            },
+            {
+              "key": "槽位 4",
+              "value": "过滤器"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "时运、精准采集和效率与同名附魔效果相同，**工业钻头**装上效率 V 后能瞬间破坏石头及更软的方块。**节能**让每个方块的耗能减少 15%、30% 或 45%。下一级电路板由上一级制作。"
+        },
+        {
+          "type": "text",
+          "text": "工业钻头在 3×3 模式下，时运、精准采集和过滤器对全部九个方块都有效。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:electric_drill",
+            "industrial_core:industrial_drill"
+          ],
+          "label": "两种钻头使用相同的电路板"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_fortune_1",
+            "industrial_core:drill_module_fortune_2",
+            "industrial_core:drill_module_fortune_3",
+            "industrial_core:drill_module_silk_touch"
+          ],
+          "label": "槽位 1"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_efficiency_1",
+            "industrial_core:drill_module_efficiency_2",
+            "industrial_core:drill_module_efficiency_3",
+            "industrial_core:drill_module_efficiency_4",
+            "industrial_core:drill_module_efficiency_5"
+          ],
+          "label": "槽位 2"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_energy_saving_1",
+            "industrial_core:drill_module_energy_saving_2",
+            "industrial_core:drill_module_energy_saving_3"
+          ],
+          "label": "槽位 3"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_filter"
+          ],
+          "label": "槽位 4"
+        },
+        {
+          "type": "links",
+          "label": "另见",
+          "links": [
+            {
+              "text": "钻头过滤器",
+              "to": "drill_filter"
+            },
+            {
+              "text": "装配台",
+              "to": "assembly_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "钻头过滤器",
+      "id": "drill_filter",
+      "elements": [
+        {
+          "type": "card",
+          "icon": "industrial_core:drill_module_filter",
+          "title": "钻头过滤器"
+        },
+        {
+          "type": "text",
+          "text": "钻头装有过滤器时，装配台窗口里它那一行下方会出现一排九个格子。用物品点击格子就加入列表，右键清空格子。也可以直接从 JEI 拖入物品。"
+        },
+        {
+          "type": "text",
+          "text": "列表里的东西在挖掘时立即消失，不会掉到地上。挖矿井时处理圆石、泥土、沙砾和凝灰岩很方便。"
+        },
+        {
+          "type": "tip",
+          "text": "列表保存在过滤器电路板本身上：把它换到另一个钻头上，列表也会随之带走。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "industrial_core:drill_module_filter"
+          ]
+        }
+      ]
+    }
+  ]
+}

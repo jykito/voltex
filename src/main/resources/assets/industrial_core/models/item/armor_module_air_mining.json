@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "industrial_core:item/armor_module_air_mining"
+  }
+}

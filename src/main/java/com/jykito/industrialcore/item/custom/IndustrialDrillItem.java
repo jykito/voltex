@@ -57,7 +57,9 @@ public class IndustrialDrillItem extends EnergyDrillItem {
 
                 if (!bs.is(BlockTags.MINEABLE_WITH_PICKAXE) && !bs.is(BlockTags.MINEABLE_WITH_SHOVEL)) continue;
                 drainEnergy(stack, COST_3x3);
-                level.destroyBlock(bp, true, entity);
+                // dropped with the drill as the tool, so its fortune or silk touch and the filter apply to all nine blocks
+                net.minecraft.world.level.block.Block.dropResources(bs, level, bp, level.getBlockEntity(bp), entity, stack);
+                level.destroyBlock(bp, false, entity);
             }
         } else {
             drainEnergy(stack, COST_NORMAL);
