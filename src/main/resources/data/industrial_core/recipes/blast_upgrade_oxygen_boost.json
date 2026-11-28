@@ -1,28 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "EFE"
+    "VHV",
+    "CFC",
+    "XMX"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:gunpowder"
+    "V": {
+      "item": "industrial_core:fluid_valve"
     },
-    "B": {
+    "H": {
       "item": "industrial_core:advanced_heat_vent"
     },
     "C": {
-      "item": "industrial_core:heat_exchanger"
-    },
-    "D": {
-      "item": "industrial_core:blast_upgrade_forced_air"
-    },
-    "E": {
-      "item": "industrial_core:composite"
+      "type": "forge:nbt",
+      "item": "industrial_core:capsule",
+      "nbt": "{Fluid:{Amount:1000,FluidName:\"industrial_core:coolant\"}}"
     },
     "F": {
-      "item": "industrial_core:condensator"
+      "item": "industrial_core:blast_upgrade_forced_air"
+    },
+    "X": {
+      "item": "industrial_core:heat_exchanger"
+    },
+    "M": {
+      "item": "industrial_core:microcontroller"
     }
   },
   "result": {
