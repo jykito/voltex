@@ -1,7 +1,6 @@
 package com.jykito.industrialcore.block.entity;
 import net.minecraft.core.HolderLookup;
 
-import com.jykito.industrialcore.Config;
 import com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock;
 import com.jykito.industrialcore.block.custom.LateFrameBlock;
 import com.jykito.industrialcore.energy.MachineEnergy;
@@ -65,13 +64,9 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     private float coilTurn;
     private int coilSeen = Integer.MIN_VALUE;
 
-    // ── TEST: client spin-up and sound (smooth spin01 -> field brightness + hum pitch/volume + column passes) ──
-    private static final float IDLE_DEG = 1.2f;   // deg/tick idle
-    private static final float WORK_DEG = 9.0f;   // deg/tick at full spin
+    // ── TEST: client spin-up (smooth spin01 -> field brightness and the coil's turn) ──
     private static final float SPIN_EASE = 0.03f; // spin-up/spin-down rate (lower = slower build-up)
-    private float spin01 = 0f, spin01Prev = 0f;         // 0..1 spin level (client)
-    private float spinAngle = 0f, spinAnglePrev = 0f;   // accumulated spin angle for the passes' sound (client; the coil's look turns on coilTick)
-    private static final float INSTAB_SPIN = 0.06f;     // +deg/tick per % of instability
+    private float spin01 = 0f;                    // 0..1 spin level (client)
 
     // ── Coil (inserted with RMB on a holder) + instability ──
     // the coil lives in itemHandler, slot COIL_SLOT (10): a single source of truth (GUI slot + holder)
@@ -326,9 +321,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     public int getCoilTier() {
         return getCoil().getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getTier() : 0;
     }
-    private float coilSpinMult() {
-        return getCoil().getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getSpinMult() : 1f;
-    }
 
     /** Puts the coil (1 item) into the slot if the slot is empty and it is a coil. */
     public boolean installCoil(ItemStack stack) {
@@ -521,14 +513,14 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         setChanged();
     }
 
-    // ── TEST: client spin-up + sound ──
+    // ── TEST: client spin-up ──
 
     public float getSpinLevel() { return spin01; }
 
     /**
      * Client: the light tick the coil stands at, for the renderer's coil groups. It follows the renderer's light clock
      * {@code tick} at the spin level, as the old magnet did: about a third of the speed with a coil and no recipe, full
-     * speed while a recipe runs, easing between the two with the hum ({@link #spin01}). Without a coil it eases to a
+     * speed while a recipe runs, easing between the two ({@link #spin01}). Without a coil it eases to a
      * stop and keeps the frame it stopped on.
      */
     public int coilTick(int tick) {
@@ -538,7 +530,7 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     }
 
     /**
-     * Structure centre, the middle of the coil (where the field shows and the sound comes from): {@link #FIELD_BACK}
+     * Structure centre, the middle of the coil (where the field shows): {@link #FIELD_BACK}
      * behind the core, {@link #FIELD_UP} above the middle of its block.
      */
     private net.minecraft.world.phys.Vec3 center() {
@@ -550,35 +542,15 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     }
 
     /**
-     * Client tick: smooth spin-up/spin-down (spin01: the hum and the field's brightness), the spin angle for the sound:
-     * a looping hum with pitch/volume by speed, a whoosh on every column pass (every 90°), powerup at the start.
+     * Client tick: smooth spin-up/spin-down (spin01: the field's brightness and the coil's speed).
      * The coil's look turns on its own clock ({@link #coilTick}).
      */
     public void clientTick(Level level, BlockPos pos, BlockState state) {
-        if (!state.getValue(ElectromagnetCoreBlock.FORMED)) { spin01 = spin01Prev = 0f; return; }
+        if (!state.getValue(ElectromagnetCoreBlock.FORMED)) { spin01 = 0f; return; }
         boolean hasCoil = getCoilTier() > 0;
-        // no coil -> silent; coil + idle -> low; working -> full; instability speeds it up
+        // no coil -> still; coil + idle -> low; working -> full
         float target = !hasCoil ? 0f : (isWorking() ? 1f : 0.30f);
-        spin01Prev = spin01;
         spin01 += (target - spin01) * SPIN_EASE;
-        float speed = Mth.lerp(spin01, 0f, WORK_DEG) * coilSpinMult() + instability * INSTAB_SPIN;
-        spinAnglePrev = spinAngle;
-        spinAngle = (spinAngle + speed) % 360f;
-
-        com.jykito.industrialcore.client.MagnetSoundClient.ensureHum(this); // looping hum (client-only class)
-
-        if (spin01 > 0.2f && spin01Prev <= 0.2f) {            // spin-up start -> powerup
-            net.minecraft.world.phys.Vec3 c = center();
-            level.playLocalSound(c.x, c.y, c.z, com.jykito.industrialcore.sound.ModSounds.MAGNET_POWERUP.get(),
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.9f * (float) Config.soundVolume, 1.0f, false);
-        }
-        int q = (int) (spinAngle / 90f) & 3, qp = (int) (spinAnglePrev / 90f) & 3;
-        if (q != qp) {                                        // a column passed the nearest point -> pass
-            net.minecraft.world.phys.Vec3 c = center();
-            level.playLocalSound(c.x, c.y, c.z, com.jykito.industrialcore.sound.ModSounds.MAGNET_WHOOSH.get(),
-                    net.minecraft.sounds.SoundSource.BLOCKS,
-                    (0.30f + 0.60f * spin01) * (float) Config.soundVolume, 0.80f + 0.35f * spin01, false);
-        }
     }
 
     // ── Menu / client sync ──
