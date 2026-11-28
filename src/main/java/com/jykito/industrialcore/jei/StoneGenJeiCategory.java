@@ -27,7 +27,7 @@ public class StoneGenJeiCategory implements IRecipeCategory<StoneGeneratorMode> 
     private static final int WATER_X = 30, LAVA_X = 108, TANK_Y = 10, TANK_W = 16, TANK_H = 48, GLASS_U = 115, GLASS_V = 91;
     private static final int OUT_X = 69, OUT_Y = 27;
     private static final int EBAR_X = 49, EBAR_Y = 65, EBAR_W = 56;
-    private static final int PROG_GX = 74, PROG_GY = 44, PROG_W = 6, PROG_H = 9, PROG_U = 28, PROG_V = 115;
+    private static final int PROG_GX = 73, PROG_GY = 44, PROG_W = 8, PROG_H = 9, PROG_U = 28, PROG_V = 115;   // the same bar as the window (2026-11-28)
     private static final int INFO_X = 49, INFO_Y = 9;
 
     private final RecipeType<StoneGeneratorMode> recipeType;
