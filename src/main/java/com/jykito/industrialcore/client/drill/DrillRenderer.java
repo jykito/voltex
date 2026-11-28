@@ -24,8 +24,8 @@ import java.util.List;
 /**
  * Volumetric drills in hand, on the ground and in item frames (in the inventory the item keeps a flat animated icon:
  * the item model is forge:separate_transforms, the gui view is item/generated). Geometry from the sketch
- * tools/texture_viewer/drills2.html: an octagon = 4 bars rotated 0/45/90/135° around the axis, a "cone" tip
- * of two twisted segments (drills3.html, variant B3). The drill sits in item space like a vanilla tool on an icon: bit diagonally
+ * tools/texture_viewer/drills2.html: an octagon = 4 bars rotated 0/45/90/135° around the axis, a short tip
+ * of three or four twisted segments with a blunt end (drills3.html, variant B1). The drill sits in item space like a vanilla tool on an icon: bit diagonally
  * up and to the right, handle at the bottom left, so the item/handheld display settings fit.
  * The bit always spins, and while the player breaks a block the drill shakes slightly (the drills' arm swing is cancelled); the charge lights on the left side of the body (in first person it faces the centre of the screen) light up by energy level; on the industrial one in 3x3 mode
  * three small bits extend.
@@ -39,8 +39,15 @@ public final class DrillRenderer extends BlockEntityWithoutLevelRenderer {
     enum Mat { BLUE, BLUE_D, CYAN, GRAPH, STEEL, RUBBER, IRON, NETH, LED_ON, LED_OFF, CYAN_GLOW, HOT;
         boolean glow() { return this == LED_ON || this == CYAN_GLOW || this == HOT; } }
 
-    /** A w x h x d bar (pixels) centred at (x, y, z) and rotated around the z axis. */
-    private record Cube(float w, float h, float d, float x, float y, float z, float zRot, Mat mat) {}
+    /**
+     * A w x h x d bar (pixels) centred at (x, y, z) and rotated around the z axis. kind: BOX draws all six faces,
+     * SIDES leaves out the two z faces (the bars of an octagon), OCT_CAPS draws the two end caps of an octagon
+     * with apothem w and length d.
+     */
+    private record Cube(float w, float h, float d, float x, float y, float z, float zRot, Mat mat, int kind) {
+        Cube(float w, float h, float d, float x, float y, float z, float zRot, Mat mat) { this(w, h, d, x, y, z, zRot, mat, BOX); }
+    }
+    private static final int BOX = 0, SIDES = 1, OCT_CAPS = 2;
 
     /** Drill shape. grip: handle bars (rotated gripAngle around x at gripPivot), hand: where the hand holds it. */
     private static final class Shape {
@@ -50,9 +57,12 @@ public final class DrillRenderer extends BlockEntityWithoutLevelRenderer {
 
         static void oct(List<Cube> to, float a, float z1, float z2, Mat m, float tw) {
             float s = 2 * a * (float) Math.tan(Math.toRadians(22.5)), len = Math.abs(z2 - z1), zc = (z1 + z2) / 2;
-            for (float r : new float[]{0, 45, 90, 135}) to.add(new Cube(2 * a, s, len, 0, 0, zc, r + tw, m));
+            // the four bars without their z faces: those lay in one plane with differently rotated texture and fought
+            // each other (z-fighting); one octagon cap per end instead
+            for (float r : new float[]{0, 45, 90, 135}) to.add(new Cube(2 * a, s, len, 0, 0, zc, r + tw, m, SIDES));
+            to.add(new Cube(a, a, len, 0, 0, zc, tw, m, OCT_CAPS));
         }
-        /** "Cone" tip: segments {apothem, length}, each twisted by twist, with a blunt end tip x tip x tipLen. */
+        /** Tip: segments {apothem, length}, each twisted by twist, with a blunt end tip x tip x tipLen. */
         static void bit(List<Cube> to, float z0, float[][] segs, Mat m, float twist, float tip, float tipLen) {
             float z = z0; int k = 0;
             for (float[] s : segs) { oct(to, s[0], z, z - s[1], m, k * twist); z -= s[1]; k++; }
@@ -78,7 +88,7 @@ public final class DrillRenderer extends BlockEntityWithoutLevelRenderer {
         e.body.add(new Cube(0.4f, 1.6f, 4.2f, -4.1f, 0, 5.7f, 0, Mat.GRAPH));    // charge bar on the left side, behind the ring
         for (int i = 0; i < 3; i++) e.leds.add(new Cube(0.4f, 1, 1, -4.25f, 0, 7 - i * 1.3f, 0, Mat.LED_ON));
         e.body.add(new Cube(1, 0.6f, 1, 0, 4.1f, 6.5f, 0, Mat.LED_ON));       // status light
-        Shape.bit(e.bit, -8, new float[][]{{1.6f, 2.6f}, {1.1f, 2.2f}}, Mat.IRON, 22.5f, 0.8f, 0.5f);
+        Shape.bit(e.bit, -8, new float[][]{{1.6f, 2.2f}, {1.3f, 2.2f}, {0.95f, 1.6f}}, Mat.IRON, 22.5f, 1.0f, 0.5f);
         e.handY = -7.4f; e.handZ = 4.4f; e.scale = 0.55f;
 
         Shape n = INDUSTRIAL;
@@ -101,9 +111,9 @@ public final class DrillRenderer extends BlockEntityWithoutLevelRenderer {
         n.body.add(new Cube(0.4f, 1.9f, 3.7f, -5.1f, 0, -0.75f, 0, Mat.GRAPH));  // charge bar behind the blue ring
         for (int i = 0; i < 4; i++) n.leds.add(new Cube(0.4f, 1.2f, 0.7f, -5.25f, 0, 0.6f - i * 0.9f, 0, Mat.LED_ON));
         n.body.add(new Cube(1.2f, 0.6f, 1.2f, 0, 5.1f, 9.5f, 0, Mat.LED_ON));
-        Shape.bit(n.bit, -9.5f, new float[][]{{2.4f, 3.4f}, {1.65f, 3}}, Mat.NETH, 22.5f, 1.1f, 0.6f);
+        Shape.bit(n.bit, -9.5f, new float[][]{{2.4f, 2.8f}, {2.0f, 2.8f}, {1.55f, 2.4f}, {1.1f, 1.6f}}, Mat.NETH, 22.5f, 1.4f, 0.6f);
         Shape.oct(n.sub, 0.9f, 0, 2.2f, Mat.STEEL, 0);
-        Shape.bit(n.subBit, 0, new float[][]{{0.8f, 1.8f}}, Mat.NETH, 0, 0.5f, 0.4f);
+        Shape.bit(n.subBit, 0, new float[][]{{0.8f, 1.4f}, {0.55f, 1.2f}}, Mat.NETH, 25, 0.5f, 0.4f);
         n.subRadius = 4.2f; n.subZ = -12;
         n.handY = -8.9f; n.handZ = 6.8f; n.scale = 0.48f;
     }
@@ -209,7 +219,13 @@ public final class DrillRenderer extends BlockEntityWithoutLevelRenderer {
         float[] half = {c.w * PX / 2, c.h * PX / 2, c.d * PX / 2};
         float[] size = {c.w, c.h, c.d};
         float u0 = (c.mat.ordinal() % 4) * 16, v0 = (c.mat.ordinal() / 4) * 16;
+        if (c.kind == OCT_CAPS) {
+            octCaps(vc, pose, normal, c, lt, overlay, u0, v0);
+            ps.popPose();
+            return;
+        }
         for (int axis = 0; axis < 3; axis++) {
+            if (axis == 2 && c.kind == SIDES) continue;
             int b = (axis + 1) % 3, cc = (axis + 2) % 3;
             float du = Math.min(16, size[b]) / 64f, dv = Math.min(16, size[cc]) / 64f, u = u0 / 64f, v = v0 / 64f;
             for (int sign = -1; sign <= 1; sign += 2) {
@@ -226,5 +242,24 @@ public final class DrillRenderer extends BlockEntityWithoutLevelRenderer {
             }
         }
         ps.popPose();
+    }
+
+    /** Octagon end caps (apothem c.w, length c.d), three quads each, the material tile laid flat across the cap. */
+    private static void octCaps(VertexConsumer vc, Matrix4f pose, Matrix3f normal, Cube c, int lt, int overlay, float u0, float v0) {
+        float r = c.w / (float) Math.cos(Math.toRadians(22.5));   // corner radius, pixels
+        float[][] p = new float[8][];
+        for (int k = 0; k < 8; k++) {
+            double t = Math.toRadians(22.5 + 45 * k);
+            p[k] = new float[]{(float) (r * Math.cos(t)), (float) (r * Math.sin(t))};
+        }
+        int[][] quads = {{0, 1, 2, 3}, {0, 3, 4, 7}, {4, 5, 6, 7}};   // counter-clockwise seen from +z
+        for (int sign = -1; sign <= 1; sign += 2) {
+            float z = sign * c.d * PX / 2;
+            for (int[] q : quads) for (int k = 0; k < 4; k++) {
+                float[] v = p[q[sign > 0 ? k : 3 - k]];
+                float u = (u0 + Math.min(16, v[0] + r)) / 64f, w = (v0 + Math.min(16, r - v[1])) / 64f;
+                vc.vertex(pose, v[0] * PX, v[1] * PX, z).color(1f, 1f, 1f, 1f).uv(u, w).overlayCoords(overlay).uv2(lt).normal(normal, 0, 0, sign).endVertex();
+            }
+        }
     }
 }
