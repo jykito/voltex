@@ -140,7 +140,10 @@ public class ElectricWrenchItem extends Item {
         ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
         // covers come off any block that has one (add-on pipes too); removing blocks stays for Voltex blocks only
         boolean covered = com.jykito.industrialcore.block.custom.cover.Covers.isCovered(state);
-        if (!covered && (id == null || !IndustrialCore.MODID.equals(id.getNamespace()))) return InteractionResult.PASS;
+        // Voltex blocks, and solar panels built on BaseSolarPanel under any namespace (add-on and pack script panels)
+        boolean ours = id != null && (IndustrialCore.MODID.equals(id.getNamespace())
+                || block instanceof com.jykito.industrialcore.block.custom.BaseSolarPanel);
+        if (!covered && !ours) return InteractionResult.PASS;
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) return InteractionResult.PASS;
 

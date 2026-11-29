@@ -189,10 +189,21 @@ public final class ClientSetup {
             return level.getBlockEntity(pos) instanceof com.jykito.industrialcore.block.custom.cover.CoverHolder h && h.getCover() != null
                     ? colors.getColor(h.getCover(), level, pos, tint) : -1;
         }, coverableBlocks().toArray(net.minecraft.world.level.block.Block[]::new));
+        // solar panels from the registry with a tint: over the top face (tintindex 0 of solar_panel_custom_tinted)
+        for (var panel : com.jykito.industrialcore.block.custom.CustomSolarPanels.blocks()) {
+            if (panel.tint() < 0) continue;
+            int rgb = panel.tint();
+            event.register((state, level, pos, tint) -> tint == 0 ? rgb : -1, panel);
+        }
     }
 
     @SubscribeEvent
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        for (var panel : com.jykito.industrialcore.block.custom.CustomSolarPanels.blocks()) {
+            if (panel.tint() < 0) continue;
+            int rgb = panel.tint();
+            event.register((stack, tintIndex) -> tintIndex == 0 ? rgb : -1, panel);
+        }
 
         event.register((stack, tintIndex) -> {
             if (tintIndex != 1) return 0xFFFFFFFF;

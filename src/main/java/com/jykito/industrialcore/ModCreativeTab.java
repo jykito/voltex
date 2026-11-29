@@ -63,6 +63,8 @@ public final class ModCreativeTab {
                         output.accept(ModItems.SOLAR_PANEL_T8_ITEM.get());
                         output.accept(ModItems.SOLAR_PANEL_T9_ITEM.get());
                         output.accept(ModItems.SOLAR_PANEL_T10_ITEM.get());
+                        // panels from add-ons and pack scripts (solar panel registry)
+                        com.jykito.industrialcore.block.custom.CustomSolarPanels.blocks().forEach(output::accept);
                         output.accept(ModItems.PANEL_COMBINER_ITEM.get());
                         output.accept(ModItems.CRUSHER_ITEM.get());
                         output.accept(ModItems.ELECTRIC_FURNACE_ITEM.get());

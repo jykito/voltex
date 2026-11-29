@@ -2,10 +2,26 @@ package com.jykito.industrialcore.compat.kubejs;
 
 import com.jykito.industrialcore.IndustrialCore;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
+import dev.latvian.mods.kubejs.client.LangEventJS;
+import dev.latvian.mods.kubejs.generator.AssetJsonGenerator;
 import dev.latvian.mods.kubejs.recipe.schema.RegisterRecipeSchemasEvent;
 import dev.latvian.mods.kubejs.script.ScriptType;
 
+/**
+ * KubeJS integration: recipe schemas for every machine, the startup events for solar panels, the restructor and wind
+ * rotors, and the generated client assets of script solar panels.
+ */
 public class ICKubeJSPlugin extends KubeJSPlugin {
+
+    @Override
+    public void generateAssetJsons(AssetJsonGenerator generator) {
+        SolarPanelAssets.generate(generator);
+    }
+
+    @Override
+    public void generateLang(LangEventJS event) {
+        SolarPanelAssets.lang(event);
+    }
 
     @Override
     public void registerEvents() {

@@ -58,6 +58,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements MenuProvider {
 
     public int getTierLevel() {
         Block b = getBlockState().getBlock();
+        if (b instanceof com.jykito.industrialcore.block.custom.CustomSolarPanelBlock custom) return custom.windowTier();
         return b instanceof com.jykito.industrialcore.block.custom.SolarPanelBlock spb ? spb.tier.tierNum : 1;
     }
 
