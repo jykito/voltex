@@ -26,7 +26,7 @@ public class NexiteArmorItem extends ArmorItem implements com.jykito.industrialc
 
     public static final int CAPACITY     = 200_000;
     public static final int MAX_TRANSFER = 200_000;
-    public static final int FE_PER_DMG   = 100;
+    public static final int FE_PER_DMG   = 400;   // FE per point of damage absorbed (was 100: a charged suit outlasted almost anything)
 
     public NexiteArmorItem(ArmorMaterial material, Type type, Properties properties) {
         super(material, type, properties);
