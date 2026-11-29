@@ -337,6 +337,13 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of((pos, state) -> new SolarPanelBlockEntity(ModBlockEntities.SOLAR_PANEL_T10_BE.get(), pos, state),
                             ModBlocks.SOLAR_PANEL_T10.get()).build(null));
 
+    /** One type for every panel from the solar panel registry (add-ons, pack scripts); the blocks exist by now. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolarPanelBlockEntity>> CUSTOM_SOLAR_PANEL_BE =
+            BLOCK_ENTITIES.register("custom_solar_panel_be", () ->
+                    BlockEntityType.Builder.of((pos, state) -> new SolarPanelBlockEntity(ModBlockEntities.CUSTOM_SOLAR_PANEL_BE.get(), pos, state),
+                            com.jykito.industrialcore.block.custom.CustomSolarPanels.blocks()
+                                    .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PanelCombinerBlockEntity>> PANEL_COMBINER_BE =
             BLOCK_ENTITIES.register("panel_combiner_be", () ->
                     BlockEntityType.Builder.of(PanelCombinerBlockEntity::new,

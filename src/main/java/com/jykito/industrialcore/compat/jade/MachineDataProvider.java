@@ -129,7 +129,9 @@ public enum MachineDataProvider implements IServerDataProvider<BlockAccessor>, I
     /** Jade calls the provider for any block under the crosshair; other mods' blocks are cut off right away. */
     private static boolean isOurs(BlockAccessor accessor) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(accessor.getBlock());
-        return id != null && IndustrialCore.MODID.equals(id.getNamespace());
+        // Voltex blocks, and solar panels built on BaseSolarPanel under any namespace (add-on and pack script panels)
+        return id != null && (IndustrialCore.MODID.equals(id.getNamespace())
+                || accessor.getBlock() instanceof com.jykito.industrialcore.block.custom.BaseSolarPanel);
     }
 
     /** 1500000 -> "1.5M": full energy bank numbers do not fit into the tooltip. */

@@ -51,6 +51,8 @@ public class IndustrialCore {
         ModRecipes.register(modEventBus);
         ModCreativeTab.CREATIVE_MODE_TABS.register(modEventBus);
         com.jykito.industrialcore.advancement.VoltexEventTrigger.TRIGGERS.register(modEventBus);
+        // solar panels from add-ons and pack scripts: blocks and items made from the registry while the registries fill
+        modEventBus.addListener(com.jykito.industrialcore.block.custom.CustomSolarPanels::onRegister);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ModMessages::register);
