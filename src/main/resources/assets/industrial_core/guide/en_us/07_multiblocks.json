@@ -904,7 +904,7 @@
         },
         {
           "type": "text",
-          "text": "The ports are the same ones. Put a port next to advanced casing and it darkens to match on its own. It works exactly the same."
+          "text": "The ports are the same ones and look the same next to either casing."
         },
         {
           "type": "itemlist",
