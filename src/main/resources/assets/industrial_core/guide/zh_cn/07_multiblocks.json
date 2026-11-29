@@ -342,7 +342,7 @@
         },
         {
           "type": "text",
-          "text": "一台巨大的机器：7×7×8 的结构方块框架，两个线圈支架和一个电磁铁核心。"
+          "text": "一台大型机器：用结构方块搭成 5×5×7 的开放式笼架，两个线圈支架和一个电磁铁核心。5×5 的整块底座，四角各有一根立柱撑起 5×5 的顶盖，中间是 3×3 的平台，核心立在平台前的走道上。管道和线缆接到底座插槽里的端口上，外圈十六格任选：需要一个输入端口、一个输出端口和一个能量端口。结构法杖可以帮你搭好。"
         },
         {
           "type": "multiblock",
@@ -350,80 +350,60 @@
             "key": {
               "S": "industrial_core:structural_block",
               "H": "industrial_core:coil_holder",
-              "C": "industrial_core:electromagnet_core"
+              "K": "industrial_core:electromagnet_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                ".SSSSS.",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                ".SSSSS."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SIOES"
               ],
               [
-                "...C...",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "S.K.S",
+                ".SSS.",
+                ".SSS.",
+                ".SSS.",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
-              ],
-              [
-                ".......",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS"
               ]
             ],
             "model": "magnet"
@@ -443,6 +423,9 @@
             "industrial_core:structural_block",
             "industrial_core:coil_holder",
             "industrial_core:electromagnet_core",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port",
             "industrial_core:antigrav_column"
           ],
           "label": "框架"
@@ -902,7 +885,7 @@
         },
         {
           "type": "text",
-          "text": "放下核心，用法杖点它一下：整台机器就搭起来了。生存模式下方块从你的背包里出，缺什么法杖会在聊天栏里告诉你。凑齐了再点一次。深冷室、磁力加速器和工业采矿机也能这样搭。"
+          "text": "放下核心，用法杖点它一下：整台机器就搭起来了。生存模式下方块从你的背包里出，缺什么法杖会在聊天栏里告诉你。凑齐了再点一次。深冷室、磁力加速器、采矿机和工业采矿机也能这样搭。"
         },
         {
           "type": "text",
@@ -940,7 +923,7 @@
         },
         {
           "type": "text",
-          "text": "端口还是那些端口。把端口放在高级外壳旁边，它会自己变深来配色。用法完全一样。"
+          "text": "端口还是那些端口，在两种外壳旁边看起来都一样。"
         },
         {
           "type": "itemlist",

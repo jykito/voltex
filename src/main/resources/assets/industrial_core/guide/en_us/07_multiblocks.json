@@ -342,7 +342,7 @@
         },
         {
           "type": "text",
-          "text": "A huge machine: a 7×7×8 frame of structural blocks, two coil holders and an electromagnet core."
+          "text": "A big machine: a 5×5×7 open cage of structural blocks, two coil holders and an electromagnet core. A full 5×5 plinth, a post on each of its corners holding a 5×5 lid, and in the middle a 3×3 podium with the core on the walkway in front of it. Pipes and cables go to ports in the plinth sockets, any of the sixteen outer cells: it needs an input port, an output port and an energy port. The structure wand can build it."
         },
         {
           "type": "multiblock",
@@ -350,80 +350,60 @@
             "key": {
               "S": "industrial_core:structural_block",
               "H": "industrial_core:coil_holder",
-              "C": "industrial_core:electromagnet_core"
+              "K": "industrial_core:electromagnet_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                ".SSSSS.",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                ".SSSSS."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SIOES"
               ],
               [
-                "...C...",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "S.K.S",
+                ".SSS.",
+                ".SSS.",
+                ".SSS.",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
-              ],
-              [
-                ".......",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS"
               ]
             ],
             "model": "magnet"
@@ -443,6 +423,9 @@
             "industrial_core:structural_block",
             "industrial_core:coil_holder",
             "industrial_core:electromagnet_core",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port",
             "industrial_core:antigrav_column"
           ],
           "label": "Frame"
@@ -902,7 +885,7 @@
         },
         {
           "type": "text",
-          "text": "Place the core and click it with the wand: it builds out the whole machine. In survival the blocks come from your inventory, and if something is missing the wand tells you in chat what. Grab the rest and click again. It builds the cryo chamber, the magnet accelerator and the industrial miner the same way."
+          "text": "Place the core and click it with the wand: it builds out the whole machine. In survival the blocks come from your inventory, and if something is missing the wand tells you in chat what. Grab the rest and click again. It builds the cryo chamber, the magnet accelerator, the miner and the industrial miner the same way."
         },
         {
           "type": "text",
@@ -940,7 +923,7 @@
         },
         {
           "type": "text",
-          "text": "The ports are the same ones. Put a port next to advanced casing and it darkens to match on its own. It works exactly the same."
+          "text": "The ports are the same ones and look the same next to either casing."
         },
         {
           "type": "itemlist",
