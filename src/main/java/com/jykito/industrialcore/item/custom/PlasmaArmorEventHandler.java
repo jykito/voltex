@@ -30,7 +30,7 @@ public class PlasmaArmorEventHandler {
             case 1 -> 0.25f;
             case 2 -> 0.50f;
             case 3 -> 0.75f;
-            case 4 -> 1.00f;
+            case 4 -> 0.95f;   // the full set lets 5 % through, so a charged suit no longer makes you immortal
             default -> 0.0f;
         };
     }

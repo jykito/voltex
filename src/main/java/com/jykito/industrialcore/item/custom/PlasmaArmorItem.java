@@ -27,7 +27,7 @@ public class PlasmaArmorItem extends ArmorItem implements EnergyItem, com.jykito
 
     public static final int CAPACITY     = 1_000_000;
     public static final int MAX_TRANSFER = 1_000_000;
-    public static final int FE_PER_DMG   = 100;
+    public static final int FE_PER_DMG   = 400;   // FE per point of damage absorbed (was 100: a charged suit outlasted almost anything)
     public static final int BURST_MAX    = 500;
 
     public PlasmaArmorItem(net.minecraft.core.Holder<ArmorMaterial> material, Type type, Properties properties) {
