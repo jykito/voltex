@@ -142,9 +142,49 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
             int ny = MODE_Y + (menu.modeCount() > 1 ? LINE : 0) + (menu.usesHeat() ? LINE : 0);
             drawText(g, tr("no_pause"), x + INFO_X, y + ny, C_OK);
         }
+        drawAddonUpgrades(g, x, y);
+    }
+
+    /**
+     * The upgrades of add-on kinds (API), by name and tier, on the free lines under the mode, the heat and the no-pause
+     * block; when they are more than the free lines, the last free line takes the rest side by side. With no free line
+     * left they show on hovering over the parallel line ({@link #renderTooltips}). A machine without them draws nothing.
+     */
+    private void drawAddonUpgrades(GuiGraphics g, int x, int y) {
+        List<com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity.ShownUpgrade> ups = menu.blockEntity.addonUpgrades();
+        if (ups.isEmpty()) return;
+        int uy = addonUpgradesY();
+        int free = uy > LAST_LINE_Y ? 0 : (LAST_LINE_Y - uy) / LINE + 1;
+        for (int i = 0; i < ups.size() && free > 0; i++, uy += LINE, free--) {
+            if (free == 1 && i < ups.size() - 1) {   // the last free line: the rest side by side
+                drawText(g, joined(ups.subList(i, ups.size())).getString(), x + INFO_X, y + uy, C_OK);
+                return;
+            }
+            drawText(g, upgradeName(ups.get(i)).getString(), x + INFO_X, y + uy, C_OK);
+        }
+    }
+
+    /** The first line under the mode, the heat and the no-pause block. */
+    private int addonUpgradesY() {
+        return MODE_Y + (menu.modeCount() > 1 ? LINE : 0) + (menu.usesHeat() ? LINE : 0) + (menu.noPause() ? LINE : 0);
+    }
+
+    private static Component upgradeName(com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity.ShownUpgrade u) {
+        return u.kind().name(u.tier());
+    }
+
+    private static Component joined(List<com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity.ShownUpgrade> ups) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (int i = 0; i < ups.size(); i++) {
+            if (i > 0) out.append(Component.translatable("gui.industrial_core.late_core.upgrade_separator"));
+            out.append(upgradeName(ups.get(i)));
+        }
+        return out;
     }
 
     private static final int MODE_Y = INFO_Y + 3 * LINE;
+    /** The last line the info column may use: the inventory plate starts below it. */
+    private static final int LAST_LINE_Y = MODE_Y + 2 * LINE;
     private static final int C_MODE = 0xFFE0C060, C_HEAT = 0xFFFFA347;
     private int modeW, lastMx, lastMy;
 
@@ -175,6 +215,13 @@ public class LateMachineCoreScreen extends MachineScreen<LateMachineCoreMenu> {
         else if (in(mx, my, PRODUCT_X, PRODUCT_Y, 16, 16) && !menu.productFluid().isEmpty()) {
             FluidStack fluid = menu.productFluid();
             g.renderTooltip(font, fluid.getFluidType().getDescription(fluid), mx, my);
+        }
+        // add-on upgrades with no free line left: listed on hovering over the parallel line
+        var ups = menu.blockEntity.addonUpgrades();
+        if (!ups.isEmpty() && addonUpgradesY() > LAST_LINE_Y && in(mx, my, INFO_X - 2, INFO_Y - 2, BAR_W, LINE)) {
+            List<Component> lines = new java.util.ArrayList<>();
+            for (var u : ups) lines.add(upgradeName(u));
+            g.renderComponentTooltip(font, lines, mx, my);
         }
         if (menu.nanite && hoveredSlot != null && hoveredSlot.index == 0 && !hoveredSlot.hasItem()) {
             g.renderComponentTooltip(font, List.of(Component.literal(tr("nanite_slot")), Component.literal(tr("nanite_slot_hint"))), mx, my);

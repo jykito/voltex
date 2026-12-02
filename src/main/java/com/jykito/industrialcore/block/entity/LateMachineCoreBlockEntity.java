@@ -44,7 +44,9 @@ import java.util.List;
  * as many as the inputs and output room allow. Time comes from the recipe, energy is the recipe usage times the number of
  * operations. Upgrades (at most one of each kind, {@link MechanismUpgradeBlock}): parallel raises the operations; speed
  * shortens the batch to a share of the recipe's time (tier III: one tick) while the batch's energy is the recipe's times a
- * surcharge, drawn over the shorter batch; no pause starts the next batch right after a finished one.
+ * surcharge, drawn over the shorter batch; no pause starts the next batch right after a finished one. Upgrades of add-on
+ * kinds (API) do nothing here: an add-on core reads them with {@link #upgradeLevel} and applies them itself; the window
+ * lists them ({@link #addonUpgrades}).
  * <p>
  * Energy is paid tick by tick: a tick's step of the batch is taken once its share is drawn from the energy ports. When
  * the ports hold less than a step (a very short batch can cost more than their buffer), the share is gathered over
@@ -160,6 +162,41 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     private boolean renderFormed;
     private List<String> renderSockets = List.of();
 
+    /** An upgrade of an add-on's kind in the machine and its tier, as the core window lists it. */
+    public record ShownUpgrade(com.jykito.industrialcore.api.UpgradeKind kind, int tier) {}
+
+    /** The upgrades of add-on kinds in the formed machine, as last sent to the client (Voltex's own kinds are not in it). */
+    private List<ShownUpgrade> shownUpgrades = List.of();
+
+    /**
+     * Client and server: the upgrades of add-on kinds in the formed machine with their tiers, in schema order, for the
+     * core window (on the client as last sent). Voltex's built-in kinds are left out: the window shows them by their effect.
+     */
+    public List<ShownUpgrade> addonUpgrades() { return shownUpgrades; }
+
+    /** Server: the tier of the upgrade of this kind in the formed machine, 0 without one (API). */
+    public int upgradeLevel(com.jykito.industrialcore.api.UpgradeKind kind) {
+        return structure == null || !structure.formed() ? 0 : structure.level(kind);
+    }
+
+    /** Server: the tier of every upgrade kind in the formed machine, built-in and add-on kinds (API). */
+    public java.util.Map<com.jykito.industrialcore.api.UpgradeKind, Integer> upgrades() {
+        return structure == null || !structure.formed() ? java.util.Map.of() : structure.upgrades();
+    }
+
+    /** Sends the add-on upgrades to the client when they changed; a machine without any never sends anything here. */
+    private void syncAddonUpgrades(Level level, BlockState state) {
+        List<ShownUpgrade> now = new ArrayList<>();
+        if (structure.formed())
+            for (java.util.Map.Entry<com.jykito.industrialcore.api.UpgradeKind, Integer> e : structure.upgrades().entrySet())
+                if (!com.jykito.industrialcore.api.VoltexUpgradeKinds.isBuiltIn(e.getKey())) now.add(new ShownUpgrade(e.getKey(), e.getValue()));
+        if (!now.equals(shownUpgrades)) {
+            shownUpgrades = List.copyOf(now);
+            setChanged();
+            level.sendBlockUpdated(worldPosition, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
     /** Client: whether the machine is formed, for a renderer that draws the whole machine. */
     public boolean isFormedForRender() { return renderFormed; }
     /** Client: the port standing in each socket in schema order, as a block id, or "" for a blank plug. */
@@ -214,6 +251,17 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
         for (String s : renderSockets) l.add(net.minecraft.nbt.StringTag.valueOf(s));
         t.put("RSockets", l);
+        // the add-on upgrades only when there are any, so a machine without them sends what it always did
+        if (!shownUpgrades.isEmpty()) {
+            net.minecraft.nbt.ListTag u = new net.minecraft.nbt.ListTag();
+            for (ShownUpgrade s : shownUpgrades) {
+                CompoundTag e = new CompoundTag();
+                e.putString("kind", s.kind().id().toString());
+                e.putInt("tier", s.tier());
+                u.add(e);
+            }
+            t.put("RUpgrades", u);
+        }
         return t;
     }
 
@@ -223,6 +271,14 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         List<String> l = new ArrayList<>();
         for (net.minecraft.nbt.Tag e : tag.getList("RSockets", net.minecraft.nbt.Tag.TAG_STRING)) l.add(e.getAsString());
         renderSockets = List.copyOf(l);
+        List<ShownUpgrade> u = new ArrayList<>();
+        for (net.minecraft.nbt.Tag e : tag.getList("RUpgrades", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) e;
+            ResourceLocation id = ResourceLocation.tryParse(c.getString("kind"));
+            com.jykito.industrialcore.api.UpgradeKind kind = id == null ? null : com.jykito.industrialcore.api.VoltexUpgradeKinds.get(id);
+            if (kind != null) u.add(new ShownUpgrade(kind, c.getInt("tier")));
+        }
+        shownUpgrades = List.copyOf(u);
     }
 
     @Nullable @Override
@@ -266,6 +322,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
             // a machine drawn piece by piece: formed, its casing turns into the frame; else its frames back into casing
             if (block.pattern().isFramed()) state = block.pattern().syncFrame(level, pos, state, structure.formed());
             if (block.pattern().isConcealed()) syncConcealed(level, state, block.pattern());
+            syncAddonUpgrades(level, state);
         }
         List<EnergyPortBlockEntity> energy = energyPorts(level);
         energyStored = 0; energyCap = 0;
