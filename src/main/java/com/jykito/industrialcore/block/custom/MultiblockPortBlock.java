@@ -45,7 +45,9 @@ import org.jetbrains.annotations.Nullable;
  * multiblock, with the role given by {@link #kind()}. An add-on port type extends this block, returns its own
  * {@link ItemFluidPortBlockEntity} subclass from {@link #newBlockEntity} (with its own block entity type) and its own ticker
  * with {@link ItemFluidPortBlockEntity#serverTick}, like the ME ports do. A port type that late patterns should take only
- * on request overrides {@link #isChemical()}, like the chemical ports do.
+ * on request overrides {@link #isChemical()}, like the chemical ports do. An add-on energy port has {@link Kind#ENERGY}
+ * and a block entity of any class that implements {@link com.jykito.industrialcore.api.MultiblockEnergyPort}: the cores
+ * draw energy through that interface.
  */
 public class MultiblockPortBlock extends BaseEntityBlock {
 

@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.api.MultiblockEnergyPort;
 import net.minecraft.core.HolderLookup;
 
 import com.jykito.industrialcore.block.ModBlocks;
@@ -250,11 +251,9 @@ public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider, L
         for (BlockPos p : structure.energy()) {
             int room = energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored();
             if (room <= 0) break;
-            if (!(level.getBlockEntity(p) instanceof EnergyPortBlockEntity port)) continue;
-            int take = Math.min(room, port.getEnergy().getEnergyStored());
+            if (!(level.getBlockEntity(p) instanceof MultiblockEnergyPort port)) continue;
+            int take = port.drawEnergy(room);
             if (take <= 0) continue;
-            port.getEnergy().consumeEnergy(take);
-            port.setChanged();
             energyStorage.addEnergy(take);
             setChanged();
         }

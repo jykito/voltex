@@ -1,6 +1,7 @@
 package com.jykito.industrialcore.block.entity;
 import net.minecraft.core.HolderLookup;
 
+import com.jykito.industrialcore.api.MultiblockEnergyPort;
 import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.menu.LateMachineCoreMenu;
@@ -203,6 +204,70 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
     public List<String> socketPorts() { return renderSockets; }
 
     /**
+     * The last check of the structure (API 3): {@code formed()} and the positions of its input, output, energy and heat
+     * ports. Null before the first check after loading. With the hooks below an add-on core reads port types of its own
+     * here, the chemical ports among them.
+     */
+    public @Nullable LateMultiblockPattern.Result structure() { return structure; }
+
+    /** The block entities of the input ports of the formed structure, of every port type (API 3); empty when it is not formed. */
+    public List<BlockEntity> inputPortEntities() { return portEntities(true); }
+
+    /** The block entities of the output ports of the formed structure, of every port type (API 3); empty when it is not formed. */
+    public List<BlockEntity> outputPortEntities() { return portEntities(false); }
+
+    private List<BlockEntity> portEntities(boolean inputs) {
+        List<BlockEntity> out = new ArrayList<>();
+        if (level == null || structure == null || !structure.formed()) return out;
+        for (BlockPos p : inputs ? structure.inputs() : structure.outputs()) {
+            BlockEntity be = level.getBlockEntity(p);
+            if (be != null) out.add(be);
+        }
+        return out;
+    }
+
+    // ── add-on hooks (API 3): inputs and outputs of the add-on's own; Voltex's machines leave them as they are ──
+
+    /**
+     * How many operations of {@code recipe} the add-on's own inputs allow (a chemical, data in an item, anything in its
+     * ports), on top of the recipe's items and fluid. Asked when a batch is looked for (only for a recipe whose items and
+     * fluid are there) and again when it ends: a batch whose inputs are gone by then is dropped, as with items.
+     * Default: no limit.
+     */
+    protected int addonAvailable(Level level, LateRecipe recipe) { return Integer.MAX_VALUE; }
+
+    /**
+     * How many operations of {@code recipe} the add-on's own outputs have room for. Asked like {@link #addonAvailable};
+     * when the room is short at the end, the batch waits, as with a full output port. Default: no limit.
+     */
+    protected int addonRoom(Level level, LateRecipe recipe) { return Integer.MAX_VALUE; }
+
+    /**
+     * Whether {@code recipe} makes something of the add-on's own in {@link #onBatchDone}, so it runs without an item or
+     * fluid result (loot rolled from what went in, say); the core skips a recipe with neither otherwise. Default: no.
+     */
+    protected boolean addonResult(LateRecipe recipe) { return false; }
+
+    /**
+     * The end of a batch of {@code ops} operations, after the recipe's items and fluid are taken and its results given:
+     * take the add-on's own inputs, give its own outputs, or change an item in a port (write data into a catalyst, say).
+     * Server side; {@link #addonAvailable} and {@link #addonRoom} have just allowed {@code ops}. Default: nothing.
+     */
+    protected void onBatchDone(Level level, LateRecipe recipe, int ops) {}
+
+    /** Operations the inputs allow: the recipe's items and fluid, then the add-on's own (asked only when the first allow any). */
+    private int availableOps(Level level, Ports ports, LateRecipe r) {
+        int ops = available(ports, r);
+        return ops <= 0 ? ops : Math.min(ops, addonAvailable(level, r));
+    }
+
+    /** Operations the outputs have room for: the recipe's results, then the add-on's own (asked only when the first fit any). */
+    private int roomOps(Level level, Ports ports, LateRecipe r) {
+        int ops = outputRoom(ports, r);
+        return ops <= 0 ? ops : Math.min(ops, addonRoom(level, r));
+    }
+
+    /**
      * Called when the structure forms or breaks apart (and once on the first check after loading). Add-on machines hide
      * or show their own frame here; the ports in sockets are handled by the core itself. Must be idempotent.
      */
@@ -324,11 +389,11 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
             if (block.pattern().isConcealed()) syncConcealed(level, state, block.pattern());
             syncAddonUpgrades(level, state);
         }
-        List<EnergyPortBlockEntity> energy = energyPorts(level);
+        List<MultiblockEnergyPort> energy = energyPorts(level);
         energyStored = 0; energyCap = 0;
-        for (EnergyPortBlockEntity e : energy) {
-            energyStored = (int) Math.min(Integer.MAX_VALUE, (long) energyStored + e.getEnergy().getEnergyStored());
-            energyCap = (int) Math.min(Integer.MAX_VALUE, (long) energyCap + e.getEnergy().getMaxEnergyStored());
+        for (MultiblockEnergyPort e : energy) {
+            energyStored = (int) Math.min(Integer.MAX_VALUE, (long) energyStored + e.energyStored());
+            energyCap = (int) Math.min(Integer.MAX_VALUE, (long) energyCap + e.energyCapacity());
         }
         heat = heat(level);
 
@@ -353,8 +418,8 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
             return;
         }
         // cycle done: deliver if the input is still there and the output fits; otherwise wait
-        if (available(ports, job) < jobOps) { resetJob(); setChanged(); return; }
-        if (outputRoom(ports, job) < jobOps) { setLit(level, pos, state, false); return; }
+        if (availableOps(level, ports, job) < jobOps) { resetJob(); setChanged(); return; }
+        if (roomOps(level, ports, job) < jobOps) { setLit(level, pos, state, false); return; }
         consume(ports, job, jobOps);
         // the chance is rolled for each operation separately, like a single machine; room is reserved for the worst case
         if (!job.result().isEmpty()) {
@@ -365,6 +430,7 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         if (!job.byproduct().isEmpty())
             insert(ports.outputs, job.byproduct(), job.byproduct().getCount() * rolls(level, jobOps, job.byproductChance()));
         if (!job.fluidResult().isEmpty()) fill(ports.fluidOutputs, job.fluidResult(), job.fluidResult().getAmount() * jobOps);
+        onBatchDone(level, job, jobOps);
         resetJob();
         // no pause: the next batch is looked for on the next tick (a failed look still waits, as without the block)
         if (noPause()) idleTimer = IDLE_INTERVAL;
@@ -375,12 +441,12 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         idleTimer = 0;
         int wanted = 0;
         for (LateRecipe r : block.recipes(mode).all(level)) {
-            if (r.result().isEmpty() && r.fluidResult().isEmpty()) continue;
+            if (r.result().isEmpty() && r.fluidResult().isEmpty() && !addonResult(r)) continue;
             if (r.heat() > heat) {
-                if (available(ports, r) > 0 && outputRoom(ports, r) > 0) wanted = wanted == 0 ? r.heat() : Math.min(wanted, r.heat());
+                if (availableOps(level, ports, r) > 0 && roomOps(level, ports, r) > 0) wanted = wanted == 0 ? r.heat() : Math.min(wanted, r.heat());
                 continue;
             }
-            int ops = Math.min(parallel(), Math.min(available(ports, r), outputRoom(ports, r)));
+            int ops = Math.min(parallel(), Math.min(availableOps(level, ports, r), roomOps(level, ports, r)));
             if (ops <= 0) continue;
             job = r; jobId = r.id(); jobOps = ops;
             heatWanted = 0;
@@ -466,11 +532,12 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
         return (int) Math.min(Integer.MAX_VALUE, sum);
     }
 
-    private List<EnergyPortBlockEntity> energyPorts(Level level) {
-        List<EnergyPortBlockEntity> out = new ArrayList<>();
+    /** The energy ports of the structure: Voltex's connector or any add-on port whose block entity is a {@link MultiblockEnergyPort}. */
+    private List<MultiblockEnergyPort> energyPorts(Level level) {
+        List<MultiblockEnergyPort> out = new ArrayList<>();
         if (structure == null) return out;
         for (BlockPos p : structure.energy())
-            if (level.getBlockEntity(p) instanceof EnergyPortBlockEntity port) out.add(port);
+            if (level.getBlockEntity(p) instanceof MultiblockEnergyPort port) out.add(port);
         return out;
     }
 
@@ -625,15 +692,11 @@ public class LateMachineCoreBlockEntity extends BlockEntity implements MenuProvi
      * Draws up to {@code need} FE from the energy ports and returns how much it drew. A step that the ports can pay at once
      * is paid at once; one larger than what they hold is paid in parts over the following ticks.
      */
-    private static long drawEnergy(List<EnergyPortBlockEntity> ports, long need) {
+    private static long drawEnergy(List<MultiblockEnergyPort> ports, long need) {
         long drawn = 0;
-        for (EnergyPortBlockEntity e : ports) {
+        for (MultiblockEnergyPort e : ports) {
             if (need - drawn <= 0) break;
-            int take = (int) Math.min(need - drawn, e.getEnergy().getEnergyStored());
-            if (take <= 0) continue;
-            e.getEnergy().consumeEnergy(take);
-            e.setChanged();
-            drawn += take;
+            drawn += e.drawEnergy((int) Math.min(need - drawn, Integer.MAX_VALUE));
         }
         return drawn;
     }

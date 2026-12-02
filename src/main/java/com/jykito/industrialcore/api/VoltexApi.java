@@ -9,7 +9,9 @@ package com.jykito.industrialcore.api;
  *   <li>{@link VoltexWind}: wind turbine rotors (packs: the KubeJS startup event {@code ICStartupEvents.windRotor}).</li>
  *   <li>{@link WandAssemblable}: multiblocks the structure wand completes.</li>
  *   <li>{@code LateMachineCoreBlock} / {@code LateMachineCoreBlockEntity} / {@code LateMultiblockPattern}: machines on the
- *       late multiblock logic, with own frame blocks, sockets and concealed (model-drawn) structures.</li>
+ *       late multiblock logic, with own frame blocks, sockets and concealed (model-drawn) structures, and recipes that
+ *       need and make things of the add-on's own (the core's {@code addonAvailable}, {@code addonRoom},
+ *       {@code addonResult} and {@code onBatchDone}).</li>
  *   <li>{@link VoltexUpgradeKinds} / {@link UpgradeKind}: add-on kinds of late multiblock upgrade blocks, made with
  *       {@code new MechanismUpgradeBlock(props, kind, tier)}, taken in an add-on pattern's own bay slots
  *       ({@code LateMultiblockPattern.bayKind} / {@code bayAny}), read with {@code Result.level(kind)} or
@@ -22,7 +24,8 @@ package com.jykito.industrialcore.api;
  *       {@code getItems()} / {@code activeSlots()}, {@code tanks()} / {@code openTanks()} / {@code getTank(int)},
  *       {@code getFluids()} with the tank choice rule, {@code insertOutput}, {@code linkCore}, and the protected
  *       extension points {@code extraTick}, {@code initDefaults}, {@code tierChanged}, {@code extraFits}, {@code tankCount}),
- *       {@code block.entity.EnergyPortBlockEntity} ({@code getEnergy()}), {@code block.entity.HeatPortBlockEntity}
+ *       {@link MultiblockEnergyPort} (what a core draws energy from: Voltex's {@code block.entity.EnergyPortBlockEntity}
+ *       or the block entity of an add-on energy port), {@code block.entity.HeatPortBlockEntity}
  *       ({@code getHeat()}), {@code item.upgrade.PortUpgradeItem} (the numbers per tier). A core finds its ports with
  *       {@code LateMultiblockPattern.validate}: {@code Result.inputs() / outputs() / energy() / heat()}; a multiblock of
  *       its own checks {@code MultiblockPortBlock.kind()} on the block and the block entity class at each position.</li>
@@ -50,7 +53,9 @@ public final class VoltexApi {
      * 3: add-on upgrade kinds for late multiblocks ({@link VoltexUpgradeKinds}, {@link UpgradeKind}, upgrade blocks of any
      *    kind, the pattern's {@code bayKind} / {@code bayAny} slots, {@code Result.level}, the core's {@code upgradeLevel}),
      *    listed in the core window and drawn as bay cards; add-on machines on the Voltex framed renderer
-     *    ({@code api.client.FramedMachines}).
+     *    ({@code api.client.FramedMachines}); add-on energy ports, whose block entity implements {@link MultiblockEnergyPort};
+ *    inputs and outputs of the add-on's own in late machines (the core's {@code addonAvailable}, {@code addonRoom},
+ *    {@code addonResult}, {@code onBatchDone}, {@code structure()} and the port block entities).
      */
     public static final int VERSION = 3;
 

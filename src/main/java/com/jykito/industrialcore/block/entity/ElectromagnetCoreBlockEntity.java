@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.api.MultiblockEnergyPort;
 import net.minecraft.core.HolderLookup;
 
 import com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock;
@@ -265,12 +266,12 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         if (structure == null) return;
         // energy: the core keeps its own buffer, the window shows it
         for (BlockPos p : structure.energy()) {
-            if (!(level.getBlockEntity(p) instanceof EnergyPortBlockEntity port)) continue;
-            int take = energyStorage.receiveEnergy(port.getEnergy().getEnergyStored(), true);
+            if (!(level.getBlockEntity(p) instanceof MultiblockEnergyPort port)) continue;
+            int take = energyStorage.receiveEnergy(port.energyStored(), true);
             if (take <= 0) continue;
-            port.getEnergy().consumeEnergy(take);
-            port.setChanged();
-            energyStorage.receiveEnergy(take, false);
+            int got = port.drawEnergy(take);
+            if (got <= 0) continue;
+            energyStorage.receiveEnergy(got, false);
             setChanged();
         }
         for (BlockPos p : structure.inputs()) {
