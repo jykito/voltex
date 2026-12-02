@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.api.MultiblockEnergyPort;
 
 import com.jykito.industrialcore.energy.MachineEnergy;
 import com.jykito.industrialcore.item.upgrade.PortUpgradeItem;
@@ -25,9 +26,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Multiblock energy connector: FE input only, gives nothing outside. Capacity is set by
- * the port upgrade. The core takes energy directly through {@link #getEnergy()}.
+ * the port upgrade. The core takes energy through {@link MultiblockEnergyPort}, like from any add-on energy port.
  */
-public class EnergyPortBlockEntity extends BlockEntity implements MenuProvider {
+public class EnergyPortBlockEntity extends BlockEntity implements MenuProvider, MultiblockEnergyPort {
 
     /** Buffer with variable capacity: no per-call intake limit, nothing goes outside. */
     public static class PortEnergy extends MachineEnergy {
@@ -75,6 +76,18 @@ public class EnergyPortBlockEntity extends BlockEntity implements MenuProvider {
 
     public PortEnergy getEnergy()       { return energy; }
     public ItemStackHandler getUpgrade() { return upgrade; }
+
+    @Override public int energyStored()   { return energy.getEnergyStored(); }
+    @Override public int energyCapacity() { return energy.getMaxEnergyStored(); }
+
+    @Override
+    public int drawEnergy(int max) {
+        int take = Math.min(max, energy.getEnergyStored());
+        if (take <= 0) return 0;
+        energy.consumeEnergy(take);
+        setChanged();
+        return take;
+    }
 
     private void applyTier() {
         tier = PortUpgradeItem.tierOf(upgrade.getStackInSlot(0));

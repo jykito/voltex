@@ -96,6 +96,10 @@ dependencies {
     compileOnly fg.deobf("dev.architectury:architectury-forge:9.1.12")
     compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:2001.6.5-build.26")
 
+    // Mekanism: optional, for the chemical multiblock ports. The API jar only; classes using it live in compat/mekanism
+    // and load only when Mekanism is installed.
+    compileOnly fg.deobf("mekanism:Mekanism:${mekanism_version}:api")
+
 }
 
 tasks.named('processResources', ProcessResources).configure {

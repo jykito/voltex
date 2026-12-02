@@ -41,7 +41,10 @@ import org.jetbrains.annotations.Nullable;
  * Part of the add-on API ({@code api.VoltexApi}): any block of this class (or a subclass) counts as a port in a late
  * multiblock, with the role given by {@link #kind()}. An add-on port type extends this block, returns its own
  * {@link ItemFluidPortBlockEntity} subclass from {@link #newBlockEntity} (with its own block entity type) and its own ticker
- * with {@link ItemFluidPortBlockEntity#serverTick}, like the ME ports do.
+ * with {@link ItemFluidPortBlockEntity#serverTick}, like the ME ports do. A port type that late patterns should take only
+ * on request overrides {@link #isChemical()}, like the chemical ports do. An add-on energy port has {@link Kind#ENERGY}
+ * and a block entity of any class that implements {@link com.jykito.industrialcore.api.MultiblockEnergyPort}: the cores
+ * draw energy through that interface.
  */
 public class MultiblockPortBlock extends BaseEntityBlock {
 
@@ -63,6 +66,13 @@ public class MultiblockPortBlock extends BaseEntityBlock {
     }
 
     public Kind kind() { return kind; }
+
+    /**
+     * Whether the port carries Mekanism chemicals (the chemical ports in {@code compat.mekanism}, API). Voltex's own
+     * machines do not work with chemicals: a {@link com.jykito.industrialcore.multiblock.LateMultiblockPattern} refuses
+     * such a port unless the pattern opts in with {@code acceptsChemicalPorts()}. A multiblock of its own checks this itself.
+     */
+    public boolean isChemical() { return false; }
 
     @Override public RenderShape getRenderShape(BlockState s) { return s.getValue(CONCEALED) ? RenderShape.INVISIBLE : RenderShape.MODEL; }
 

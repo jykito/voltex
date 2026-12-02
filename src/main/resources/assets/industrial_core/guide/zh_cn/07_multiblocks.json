@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "自己就能采矿，不用你去挖。它是一个 3×3×3 的立方体：核心在正中，四周 26 个外壳。"
+          "text": "自己就能采矿，不用你去挖。它立在腿上，用采矿机外壳搭成 3×3×5：3×3 的底座中间有一口井，底座四角各有一条一层高的腿，腿之间空着，钻头在那里转动并向下钻进井里。腿上是三层高的钻房，核心在钻房正面中间的底部。管道和线缆接到底座插槽里的端口上，外圈八格任选：需要一个输入端口（钻探液）、一个输出端口和一个能量端口。"
         },
         {
           "type": "text",
@@ -22,17 +22,30 @@
           "pattern": {
             "key": {
               "C": "industrial_core:miner_casing",
-              "O": "industrial_core:miner_core"
+              "K": "industrial_core:miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
                 "CCC",
                 "CCC",
+                "IOE"
+              ],
+              [
+                "C.C",
+                "...",
+                "C.C"
+              ],
+              [
+                "CKC",
+                "CCC",
                 "CCC"
               ],
               [
                 "CCC",
-                "COC",
+                "CCC",
                 "CCC"
               ],
               [
@@ -50,7 +63,10 @@
             "industrial_core:miner_core",
             "industrial_core:miner_casing",
             "industrial_core:miner_lens_1",
-            "industrial_core:miner_lens_4"
+            "industrial_core:miner_lens_4",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         }
       ]
@@ -70,43 +86,60 @@
         },
         {
           "type": "text",
-          "text": "它用框架块搭建，核心在前墙正中、朝外。底板下面四条腿之间必须空着，钻头在那里转。结构法杖可以替你把它搭起来。"
+          "text": "一座立在腿上的储罐，用工业采矿机框架搭成 5×5×8：完整的 5×5 底座中间有一口井，底座每一边的中间各有一条两层高的腿，核心在前腿脚下。腿之间必须空着，钻头在那里转动并向下钻进井里。腿上是三层高的圆形储罐，罐盖上是两层高的接收桅杆。结构法杖可以替你把它搭起来。"
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
               "F": "industrial_core:industrial_miner_frame",
-              "K": "industrial_core:industrial_miner_core"
+              "K": "industrial_core:industrial_miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                "F...F",
-                ".....",
-                ".....",
-                ".....",
-                "F...F"
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FIOEF"
               ],
               [
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF"
+                "..K..",
+                ".....",
+                "F...F",
+                ".....",
+                "..F.."
               ],
               [
-                "FFKFF",
+                "..F..",
+                ".....",
                 "F...F",
-                "F...F",
-                "F...F",
-                "FFFFF"
+                ".....",
+                "..F.."
               ],
               [
+                ".FFF.",
                 "FFFFF",
                 "FFFFF",
                 "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
                 "FFFFF",
-                "FFFFF"
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
               ],
               [
                 ".....",
@@ -128,7 +161,7 @@
         },
         {
           "type": "text",
-          "text": "每 5 秒它产出最多 128 个矿石方块，在所有已启用的信标之间平均分配。每个方块消耗 50,000 FE 和 250 mB 钻探液。电力、流体和输出管道可以接在任意框架块上。"
+          "text": "每 5 秒它产出最多 128 个矿石方块，在所有已启用的信标之间平均分配。每个方块消耗 50,000 FE 和 250 mB 钻探液。电力、流体和输出只经由底座插槽里的端口，外圈十六格任选：需要输入、输出和能量端口。"
         },
         {
           "type": "stats",
@@ -164,7 +197,10 @@
           "items": [
             "industrial_core:industrial_miner_core",
             "industrial_core:industrial_miner_frame",
-            "industrial_core:drill_beacon"
+            "industrial_core:drill_beacon",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         },
         {
@@ -306,7 +342,7 @@
         },
         {
           "type": "text",
-          "text": "一台巨大的机器：7×7×8 的结构方块框架，两个线圈支架和一个电磁铁核心。"
+          "text": "一台大型机器：用结构方块搭成 5×5×7 的开放式笼架，两个线圈支架和一个电磁铁核心。5×5 的整块底座，四角各有一根立柱撑起 5×5 的顶盖，中间是 3×3 的平台，核心立在平台前的走道上。管道和线缆接到底座插槽里的端口上，外圈十六格任选：需要一个输入端口、一个输出端口和一个能量端口。结构法杖可以帮你搭好。"
         },
         {
           "type": "multiblock",
@@ -314,80 +350,60 @@
             "key": {
               "S": "industrial_core:structural_block",
               "H": "industrial_core:coil_holder",
-              "C": "industrial_core:electromagnet_core"
+              "K": "industrial_core:electromagnet_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                ".SSSSS.",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                ".SSSSS."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SIOES"
               ],
               [
-                "...C...",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "S.K.S",
+                ".SSS.",
+                ".SSS.",
+                ".SSS.",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
-              ],
-              [
-                ".......",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS"
               ]
             ],
             "model": "magnet"
@@ -407,6 +423,9 @@
             "industrial_core:structural_block",
             "industrial_core:coil_holder",
             "industrial_core:electromagnet_core",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port",
             "industrial_core:antigrav_column"
           ],
           "label": "框架"
@@ -866,7 +885,7 @@
         },
         {
           "type": "text",
-          "text": "放下核心，用法杖点它一下：整台机器就搭起来了。生存模式下方块从你的背包里出，缺什么法杖会在聊天栏里告诉你。凑齐了再点一次。深冷室、磁力加速器和工业采矿机也能这样搭。"
+          "text": "放下核心，用法杖点它一下：整台机器就搭起来了。生存模式下方块从你的背包里出，缺什么法杖会在聊天栏里告诉你。凑齐了再点一次。深冷室、磁力加速器、采矿机和工业采矿机也能这样搭。"
         },
         {
           "type": "text",

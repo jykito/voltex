@@ -7,18 +7,23 @@ import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
 import com.jykito.industrialcore.block.entity.CryoCoreBlockEntity;
+import com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity;
+import com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.LateMachineCoreBlockEntity;
 import com.jykito.industrialcore.multiblock.BlastFurnacePieces;
 import com.jykito.industrialcore.multiblock.CompressorPieces;
 import com.jykito.industrialcore.multiblock.CrafterPieces;
 import com.jykito.industrialcore.multiblock.CryoPieces;
+import com.jykito.industrialcore.multiblock.ElectromagnetPieces;
 import com.jykito.industrialcore.multiblock.FluidEnricherPieces;
 import com.jykito.industrialcore.multiblock.FurnacePieces;
+import com.jykito.industrialcore.multiblock.IndustrialMinerPieces;
 import com.jykito.industrialcore.multiblock.LateMachines;
 import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import com.jykito.industrialcore.multiblock.LiquefierPieces;
 import com.jykito.industrialcore.multiblock.MaceratorPieces;
 import com.jykito.industrialcore.multiblock.MagnetPieces;
+import com.jykito.industrialcore.multiblock.MinerPieces;
 import com.jykito.industrialcore.multiblock.RollingMillPieces;
 import com.jykito.industrialcore.multiblock.WasherPieces;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -57,8 +62,10 @@ import java.util.function.Function;
 /**
  * What changes on a formed late machine drawn piece by piece ({@link LateMultiblockPattern#framed}), drawn by its core;
  * everything that stands still is in the frame blocks' pieces, baked into the chunk. Only for the cores listed in
- * {@link #machines} (every late core of Voltex, and the cryo chamber's core, which has its own block entity type: the
- * renderer is registered for both) with FORMED; a core of these types not listed there is skipped.
+ * {@link #machines} (every late core of Voltex, and the cores of the cryo chamber, the miner, the industrial miner and
+ * the electromagnet, which have block entity types of their own: the renderer is registered for all five, the
+ * electromagnet's through {@link ElectromagnetCoreBER}, which adds its field) with FORMED; a core of these types not
+ * listed there is skipped.
  * <ul>
  *   <li>The moving light (grille glow, light strips, lamps, the washer's perforated drum, the assembler's glazing,
  *   the enricher's level windows, the rolling mill's hot grilles, the liquefier's heater slits and level window, the
@@ -66,9 +73,16 @@ import java.util.function.Function;
  *   frame by frame at the mock-up's light tick of 8 a second while the core is LIT, the stopped frame otherwise. The
  *   screen and the status lamps are an animated texture on the core's own piece instead. A group named
  *   {@code stageK} (the cryo chamber's refrigerator towers, one each) runs only while the core is LIT and its stage is
- *   K or deeper ({@link CryoCoreBlockEntity#getStage}, the client's copy), else it shows its stopped frame.</li>
- *   <li>The moving parts (the compressor's ram), on the same clock: the quads of the part where it stands in that frame,
- *   at rest while the core is not LIT.</li>
+ *   K or deeper ({@link CryoCoreBlockEntity#getStage}, the client's copy), else it shows its stopped frame. A group named
+ *   {@code siteK} (the industrial miner's mast lamps, one each) runs only while the core is LIT and its K-th drill site
+ *   takes part in mining ({@link IndustrialMinerCoreBlockEntity#activeSites}, the client's copy), else it shows its
+ *   stopped frame.</li>
+ *   <li>The moving parts (the compressor's ram, the miner's and the industrial miner's augers turning as they step down
+ *   into their wells), on the same clock: the quads of the part where it stands in that frame, at rest while the core is
+ *   not LIT. A moving part named {@code coilK} (the electromagnet's coils, one per tier) is drawn only while the coil of
+ *   tier K is in the core ({@link ElectromagnetCoreBlockEntity#getCoilTier}), on the core's own coil clock
+ *   ({@link ElectromagnetCoreBlockEntity#coilTick}): it turns slowly with the coil in and no recipe, at full speed while
+ *   LIT, and holds the frame it stopped on.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
  *   sides. Where a hidden upgrade stands in a bay cell: the bay piece without its floor and tier lamps, the upgrade's
  *   card (its kind's sign) and, under a parallel or speed card, the three lamps lit by its tier (I the middle one, II the
@@ -84,7 +98,8 @@ import java.util.function.Function;
  * Everything comes from block states and the game time: the server sends nothing per frame.
  * <p>
  * The render box is the block entity's own on Forge 1.20.1 ({@link LateMachineCoreBlockEntity#getRenderBoundingBox()},
- * {@link CryoCoreBlockEntity#getRenderBoundingBox()}), which holds how far each machine reaches from its core.
+ * {@link CryoCoreBlockEntity#getRenderBoundingBox()}, and the same method of the miner's, the industrial miner's and the
+ * electromagnet's core), which holds how far each machine reaches from its core.
  * <p>
  * The guide's model view draws the same formed machine from its schema ({@link #renderGuide}): the pieces the chunk holds
  * in the world, then this renderer's own drawing ({@link #drawMoving}) over them, as a working machine at full light.
@@ -135,7 +150,22 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
                     // of the vessel's front, the back row 4 blocks behind, the sides 3 either way, the plinth 1 below,
                     // the towers' caps 3 layers above (its reach in CryoCoreBlockEntity.getRenderBoundingBox)
                     Map.entry(ModBlocks.CRYO_CORE.get(), new Machine(LateMachines.CRYO_CHAMBER,
-                            CryoPieces.SOCKET_PART, CryoPieces.CARD_PART, live("cryo"))));
+                            CryoPieces.SOCKET_PART, CryoPieces.CARD_PART, live("cryo"))),
+                    // the miner: its own core and block entity type too; the core in the middle of the drill house's front,
+                    // the back row 2 blocks behind, the sides 1 either way, the plinth 2 below, the roof's beacons 2 layers and
+                    // 3 px above (its reach in MinerCoreBlockEntity.getRenderBoundingBox)
+                    Map.entry(ModBlocks.MINER_CORE.get(), new Machine(LateMachines.MINER,
+                            MinerPieces.SOCKET_PART, MinerPieces.CARD_PART, live("miner"))),
+                    // the industrial miner: its own core and block entity type too; the core at the foot of the front leg,
+                    // the back row 4 blocks behind, the sides 2 either way, the plinth 1 below, the mast's beacon 6 layers
+                    // and 3 px above (its reach in IndustrialMinerCoreBlockEntity.getRenderBoundingBox)
+                    Map.entry(ModBlocks.INDUSTRIAL_MINER_CORE.get(), new Machine(LateMachines.INDUSTRIAL_MINER,
+                            IndustrialMinerPieces.SOCKET_PART, IndustrialMinerPieces.CARD_PART, live("industrial_miner"))),
+                    // the electromagnet: its own core and block entity type too; the core on the walkway in front of the
+                    // podium, the back row 4 blocks behind, the sides 2 either way, the plinth 1 below, the lid 5 layers
+                    // above (its field reaches further: ElectromagnetCoreBlockEntity.getRenderBoundingBox covers both)
+                    Map.entry(ModBlocks.ELECTROMAGNET_CORE.get(), new Machine(LateMachines.ELECTROMAGNET,
+                            ElectromagnetPieces.SOCKET_PART, ElectromagnetPieces.CARD_PART, live("electromagnet"))));
         return machines;
     }
 
@@ -240,9 +270,25 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         if (live == null) return;
         Direction facing = state.getValue(LateMachineCoreBlock.FACING);
         int tick = Mth.floor((level.getGameTime() + partialTick) / 2.5);
-        drawMoving(machine, live, facing, state.getValue(LateMachineCoreBlock.LIT), stageOf(be), tick, ps, buffers,
+        boolean lit = state.getValue(LateMachineCoreBlock.LIT);
+        int coilTick = be instanceof ElectromagnetCoreBlockEntity mag ? mag.coilTick(tick) : tick;
+        drawMoving(machine, live, facing, lit, stageOf(be), sitesOf(be), coilOf(be), coilTick, tick, ps, buffers,
                 new WorldCells(level, be.getBlockPos(), facing, machine.pattern()));
     }
+
+    /** The coil in the machine, for its coilK groups: the electromagnet's coil tier (0 without one), 0 for any other. */
+    private static int coilOf(BlockEntity be) {
+        return be instanceof ElectromagnetCoreBlockEntity mag ? mag.getCoilTier() : 0;
+    }
+
+    /** The coil tier a group draws: K of a group named {@code coilK}, -1 for any other group (drawn always). */
+    private static int coilGate(String group) {
+        if (!group.startsWith("coil")) return -1;
+        try { return Integer.parseInt(group.substring(4)); } catch (NumberFormatException e) { return -1; }
+    }
+
+    /** The coil the guide's model view shows in the electromagnet: copper, as it always did. */
+    private static final int GUIDE_COIL = 1;
 
     /** How deep the machine works, for its stageK groups: the cryo chamber's stage, any other machine all of them. */
     private static int stageOf(BlockEntity be) {
@@ -255,6 +301,26 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         try { return Integer.parseInt(group.substring(5)); } catch (NumberFormatException e) { return 0; }
     }
 
+    /** Every drill site at once: what the siteK groups of a machine without sites, and of the guide's view, run with. */
+    private static final int ALL_SITES = ~0;
+
+    /**
+     * The drill sites that take part in mining, for the siteK groups: the industrial miner's (bit K for its K-th site),
+     * any other machine all of them.
+     */
+    private static int sitesOf(BlockEntity be) {
+        return be instanceof IndustrialMinerCoreBlockEntity miner ? miner.activeSites() : ALL_SITES;
+    }
+
+    /** Whether a group's light runs with these sites: a group named {@code siteK} only with site K, any other group always. */
+    private static boolean siteOpen(String group, int sites) {
+        if (!group.startsWith("site")) return true;
+        try {
+            int k = Integer.parseInt(group.substring(4));
+            return k >= 0 && k < 32 && (sites & (1 << k)) != 0;
+        } catch (NumberFormatException e) { return true; }
+    }
+
     /**
      * The formed machine of {@code core} for the guide's model view, with the pose at the core block of the guide's schema:
      * as the world shows it once formed and working, facing north like the schema's rows (the face first), at full light.
@@ -265,7 +331,8 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
      *   <li>An upgrade block the schema puts into a bay slot stands hidden as in the world, so its card and tier lamps show
      *   ({@link #drawMoving}); a slot the schema leaves as casing shows the empty slot of its piece.</li>
      *   <li>The moving light and the moving parts of a working machine, on {@code tick}: the light clock, 8 a second;
-     *   the cryo chamber's towers all lit, as at its deepest stage.</li>
+     *   the cryo chamber's towers all lit, as at its deepest stage, the industrial miner's mast lamps all answering,
+     *   as with four sites, and the copper coil turning in the electromagnet.</li>
      * </ul>
      * The pieces go in the block render types with the chunk's face shading baked in, as in the world, so the guide's
      * item lighting (Lighting.setupFor3DItems or setupForFlatItems) does not touch them; glowing texels are at full light.
@@ -307,17 +374,19 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
             ps.popPose();
         }
         FramedLive.Data live = FramedLive.get(machine.live());
-        if (live != null) drawMoving(machine, live, facing, true, Integer.MAX_VALUE, tick, ps, buffers, cells);
+        if (live != null) drawMoving(machine, live, facing, true, Integer.MAX_VALUE, ALL_SITES, GUIDE_COIL, tick, tick, ps, buffers, cells);
         return true;
     }
 
     /**
      * What the core draws itself (see the class doc), with the pose at the core block: the pieces under hidden ports and
      * upgrades, then the moving light and parts, working if {@code lit}, on {@code tick}, the light clock of 8 a second;
-     * a {@code stageK} group only if {@code stage} is K or more. The world and the guide share it.
+     * a {@code stageK} group only if {@code stage} is K or more, a {@code siteK} group only if bit K of {@code sites} is
+     * set, a {@code coilK} group only if {@code coil} is K, on {@code coilTick}, whether lit or not. The world and the
+     * guide share it.
      */
-    private static void drawMoving(Machine machine, FramedLive.Data live, Direction facing, boolean lit, int stage, int tick,
-                                   PoseStack ps, MultiBufferSource buffers, Cells cells) {
+    private static void drawMoving(Machine machine, FramedLive.Data live, Direction facing, boolean lit, int stage, int sites,
+                                   int coil, int coilTick, int tick, PoseStack ps, MultiBufferSource buffers, Cells cells) {
         LateMultiblockPattern pattern = machine.pattern();
         int places = pattern.places();
 
@@ -348,9 +417,14 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         for (Map.Entry<String, FramedLive.Group> e : live.groups().entrySet()) {
             FramedLive.Group g = e.getValue();
             if (!g.frames().isEmpty()) {
-                // a stage-gated group (the cryo chamber's towers) runs from its stage on, else stands at its stopped frame
-                boolean run = lit && stage >= stageGate(e.getKey());
-                int f = run ? Math.floorMod(tick, g.period()) : g.period();
+                // an electromagnet coil is drawn only while its tier is in the core, on the core's coil clock (it holds
+                // where it stopped, so it never shows the stopped frame)
+                int coilTier = coilGate(e.getKey());
+                if (coilTier >= 0 && coilTier != coil) continue;
+                // a stage-gated group (the cryo chamber's towers) runs from its stage on, a site-gated one (the industrial
+                // miner's mast lamps) while its site takes part, else either stands at its stopped frame
+                boolean run = lit && stage >= stageGate(e.getKey()) && siteOpen(e.getKey(), sites);
+                int f = coilTier >= 0 ? Math.floorMod(coilTick, g.period()) : run ? Math.floorMod(tick, g.period()) : g.period();
                 int[] fr = g.frames().get(Math.min(f, g.frames().size() - 1));
                 if (g.steps().length > 0) {
                     // a moving part: only the quads of where it stands in this frame

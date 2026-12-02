@@ -1,20 +1,12 @@
 package com.jykito.industrialcore.screen;
 
 import com.jykito.industrialcore.IndustrialCore;
-import com.jykito.industrialcore.client.ElectromagnetCoreBER;
 import com.jykito.industrialcore.client.LateFramedRenderer;
-import com.jykito.industrialcore.client.MinerCoreBER;
-import com.jykito.industrialcore.client.miner.IndustrialMinerModel;
-import com.jykito.industrialcore.miner.IndustrialMinerStructure;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
@@ -67,9 +59,17 @@ final class GuideStructureModels {
         float t = (System.currentTimeMillis() % 3_600_000L) / 50f;   // in ticks
         int light = LightTexture.FULL_BRIGHT, ov = OverlayTexture.NO_OVERLAY;
         switch (model) {
-            case "industrial_miner" -> industrialMiner(ps, buf, t, light, ov);
-            case "miner" -> MinerCoreBER.renderFormed(ps, buf, Direction.NORTH, (t * 0.5f) % 360f, light, ov);
-            case "magnet" -> ElectromagnetCoreBER.renderModels(ps, buf, 0f, (t * 2f) % 360f, 1, ov);   // with a copper coil
+            // the industrial miner is drawn piece by piece like the late machines; the guide names its model
+            // "industrial_miner"
+            case "industrial_miner" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.INDUSTRIAL_MINER_CORE.get(),
+                    schema, (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
+            // the miner is drawn piece by piece like the late machines; the guide names its model "miner"
+            case "miner" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.MINER_CORE.get(), schema,
+                    (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
+            // the electromagnet is drawn piece by piece like the late machines, a copper coil turning in it; the guide
+            // names its model "magnet"
+            case "magnet" -> LateFramedRenderer.renderGuide(com.jykito.industrialcore.block.ModBlocks.ELECTROMAGNET_CORE.get(), schema,
+                    (int) ((System.currentTimeMillis() / 125L) & 0x3FFFFFFF), ps, buf);
             // rotor to the north like the schema front, the nacelle swaying a little as if after the wind
             case "wind_turbine" -> com.jykito.industrialcore.client.wind.WindTurbineBER.renderParts(ps, buf,
                     Mth.PI + Mth.sin(t * 0.01f) * 0.4f, t * 0.15f, t * 0.25f,
@@ -89,29 +89,5 @@ final class GuideStructureModels {
         if (id == null || !ForgeRegistries.BLOCKS.containsKey(id)) return null;
         Block core = ForgeRegistries.BLOCKS.getValue(id);
         return core != null && LateFramedRenderer.draws(core) ? core : null;
-    }
-
-    /** Like IndustrialMinerBER with the front facing north. */
-    private static void industrialMiner(PoseStack ps, MultiBufferSource buf, float t, int light, int ov) {
-        VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(IndustrialMinerModel.TEX));
-        ps.pushPose();
-        ps.translate(0.5, -IndustrialMinerStructure.CORE_LAYER, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(180f));
-        ps.translate(0, 0, -2);
-        IndustrialMinerModel.render("static", ps, vc, light, ov, true);
-        ps.pushPose();
-        ps.mulPose(Axis.YP.rotation(t * 0.12f));
-        IndustrialMinerModel.render("drill", ps, vc, light, ov, true);
-        ps.popPose();
-        IndustrialMinerModel.render("ring", ps, vc, light, ov, true);
-        ps.pushPose();
-        ps.translate(0, 5.2, 0);
-        ps.mulPose(Axis.YP.rotation(Mth.sin(t * 0.0175f) * 1.4f));
-        IndustrialMinerModel.render("head", ps, vc, light, ov, true);
-        ps.translate(0, 0.35, 0.15);
-        ps.mulPose(Axis.XP.rotationDegrees(-32));
-        IndustrialMinerModel.render("dish", ps, vc, light, ov, true);
-        ps.popPose();
-        ps.popPose();
     }
 }

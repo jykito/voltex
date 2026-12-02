@@ -1,15 +1,17 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.api.MultiblockEnergyPort;
 
-import com.jykito.industrialcore.block.ModBlocks;
 import com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock;
-import com.jykito.industrialcore.block.custom.MultiblockShellBlock;
+import com.jykito.industrialcore.block.custom.LateFrameBlock;
 import com.jykito.industrialcore.energy.MachineEnergy;
 import com.jykito.industrialcore.menu.ElectromagnetMenu;
-import com.jykito.industrialcore.multiblock.WandBuild;
+import com.jykito.industrialcore.multiblock.LateMachines;
+import com.jykito.industrialcore.multiblock.LateMultiblockPattern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -21,61 +23,50 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * BE of the electromagnet / accelerator core. Validates the 7x7x8 skeleton (by the schema, rotated by facing),
- * sets FORMED. The body (shell, coil, columns) is drawn by ElectromagnetCoreBER when FORMED.
+ * BE of the electromagnet / accelerator core. The shape is {@link LateMachines#ELECTROMAGNET} «Clear cage», checked by
+ * the shared late multiblock pattern and drawn piece by piece once formed, like the late machines
+ * ({@link LateMultiblockPattern#syncFrame}); the core's renderer ({@code client.ElectromagnetCoreBER}) draws the moving
+ * light, the coil of the inserted tier between the holders and the field.
+ * <p>
+ * Everything goes in and out through the port blocks in its plinth sockets; neither the core nor the frame exposes
+ * anything. Each tick of a formed magnet: energy from the energy ports into the core's buffer, items from the input
+ * ports into the eight input slots, the output slot into the output ports (it has no tanks: no recipe of it takes a
+ * fluid). The coil and
+ * Phase Lock go in by hand (the window, or the coil on a holder), as before.
  */
-public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuProvider {
+public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuProvider, LateFrameBlock.FramedCore {
 
-    // Canonical schema (front = north). Layers bottom (Y=0)..top (Y=7); rows north (0)..south (6); columns west (0)..east (6).
-    // S = structural, H = coil holder, C = core (anchor, not checked), '.' = empty.
-    private static final String[] SCHEMA = {
-        // Y=0 (bottom)
-        ".SSSSS.","SSSSSSS","SSSSSSS","SSSSSSS","SSSSSSS","SSSSSSS",".SSSSS.",
-        // Y=1
-        "...C...",".S...S.","..SSS..","..SSS..","..SSS..",".S...S.",".......",
-        // Y=2
-        ".......",".S...S.",".......","...H...",".......",".S...S.",".......",
-        // Y=3
-        "S.....S",".......",".......",".......",".......",".......","S.....S",
-        // Y=4
-        "S.....S",".......",".......",".......",".......",".......","S.....S",
-        // Y=5
-        "S.....S",".......",".......",".......",".......",".......","S.....S",
-        // Y=6
-        ".......",".S...S.",".......","...H...",".......",".S...S.",".......",
-        // Y=7 (top)
-        ".......",".S...S.","..SSS..","..SSS..","..SSS..",".S...S.",".......",
-    };
-    private static final int SIZE = 7, HEIGHT = 8;
-    private static final int CORE_LAYER = 1, CORE_ROW = 0, CORE_COL = 3;
+    /** How often the structure is looked at, in ticks (and on the first tick after loading, or when a frame asks). */
+    private static final int CHECK_INTERVAL = 20;
+    /**
+     * The middle of the coil between its holders, where the field shows and the sound comes from, from the middle of the
+     * core's block: this many blocks behind the core and above it (the model's coil spins at y 48..80 px over the
+     * plinth's foot, two rows behind the core's walkway).
+     */
+    public static final double FIELD_BACK = 2.0, FIELD_UP = 2.5;
 
 
     private boolean formed = false;
-    private boolean working = false;   // no accelerator logic yet -> the columns spin slowly
-    private int checkCooldown = 0;
+    private boolean working = false;   // a recipe runs (LIT: the light runs and the coil turns at full speed)
+    /** The last structure check (null until the first one after loading): whether formed, and where the ports stand. */
+    @Nullable private LateMultiblockPattern.Result structure;
+    private int checkTimer;
 
-    // ── TEST: client spin-up (smooth spin01 -> column spin and visuals) ──
-    private static final float IDLE_DEG = 1.2f;   // deg/tick idle
-    private static final float WORK_DEG = 9.0f;   // deg/tick at full spin
+    // ── client: the coil's turn, on the renderer's light clock at the spin level (slow idle, full while working) ──
+    private float coilTurn;
+    private int coilSeen = Integer.MIN_VALUE;
+
+    // ── TEST: client spin-up (smooth spin01 -> field brightness and the coil's turn) ──
     private static final float SPIN_EASE = 0.03f; // spin-up/spin-down rate (lower = slower build-up)
-    private float spin01 = 0f;                          // 0..1 spin level (client)
-    private float spinAngle = 0f, spinAnglePrev = 0f;   // accumulated angle of the columns/coil (client)
-    private static final float INSTAB_SPIN = 0.06f;     // +deg/tick per % of instability
+    private float spin01 = 0f;                    // 0..1 spin level (client)
 
     // ── Coil (inserted with RMB on a holder) + instability ──
     // the coil lives in itemHandler, slot COIL_SLOT (10): a single source of truth (GUI slot + holder)
@@ -133,32 +124,14 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
             return super.isItemValid(slot, stack);
         }
     };
-    private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
-    private final IItemHandlerModifiable automationHandler = new IItemHandlerModifiable() {
-        @Override public void setStackInSlot(int slot, @NotNull ItemStack stack) { itemHandler.setStackInSlot(slot, stack); }
-        @Override public int getSlots() { return itemHandler.getSlots(); }
-        @Override public @NotNull ItemStack getStackInSlot(int slot) { return itemHandler.getStackInSlot(slot); }
-        @Override public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-            if (slot > 7) return stack;             // auto-insert only into inputs 0..7
-            return itemHandler.insertItem(slot, stack, simulate);
-        }
-        @Override public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (slot != 8) return ItemStack.EMPTY;  // auto-extract only from the output
-            return itemHandler.extractItem(slot, amount, simulate);
-        }
-        @Override public int getSlotLimit(int slot) { return itemHandler.getSlotLimit(slot); }
-        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) { return itemHandler.isItemValid(slot, stack); }
-    };
     public ItemStackHandler getItemHandler() { return itemHandler; }
+    /** The slots an input port feeds, in this order: the eight inputs (never the output, Phase Lock or the coil). */
+    private static final int[] PORT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7};
 
-    // ── Outside, for the port BEs of the bottom platform: the same caps the core exposes to its direct neighbours ──
-    public IItemHandler getExternalItemHandler() { return automationHandler; }
-    public net.minecraftforge.energy.IEnergyStorage getExternalEnergyHandler() { return energyStorage; }
-
+    // intake per energy port and tick as a cable had into the core: 20 000 FE
     // takes as much as fits each tick (it was 20 000 a call): the heaviest recipe at full speed with a graviton coil
     // draws up to about 960 000 FE a tick, so the whole buffer may be refilled every tick
     private final MachineEnergy energyStorage = MachineEnergy.consumer(1_000_000, 1_000_000);
-    private LazyOptional<EnergyStorage> lazyEnergyHandler = LazyOptional.empty();
 
     private final ContainerData data;
     private float progress = 0f;      // float for a smooth speed proportional to instability
@@ -192,50 +165,146 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
 
     public boolean isWorking() { return working; }
 
+    /** Look at the structure on the next tick: a frame asks when a block of the magnet changed. */
+    @Override
+    public void requestCheck() { checkTimer = CHECK_INTERVAL; }
+
     public void tick(Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide()) return;
 
+        // the structure: on the first tick after loading (the ports must be known at once), then once a second or when
+        // a frame asks; formed, the magnet is drawn piece by piece (its frames), else it shows its blocks again
+        if (structure == null || ++checkTimer >= CHECK_INTERVAL) {
+            checkTimer = 0;
+            state = checkStructure(level, pos, state);
+        }
+
         if (formed) {
+            pumpPorts(level);             // energy, items and fluids in, the output out (the ports only)
             redstonePower = level.getBestNeighborSignal(pos);                  // redstone input -> power
             if (redstonePower > 0) effThrottle += (redstonePower / 15f - effThrottle) * POWER_SMOOTH; // smooth the redstone steps (no jumping)
             else effThrottle = throttle;                                       // manual slider: immediately
             tickInstability(level, pos);  // spin-up and columns first -> fresh instability
             tickProcessing(level);        // craft on fresh instability: exo gate + resonance x2
             updateComparator(level, pos); // redstone output: resonance error
-            if (--outputCd <= 0) { outputCd = 8; autoOutput(level, pos); } // auto-output into an adjacent interface
         } else {
             working = false;
         }
+        // the state as the world has it now (the check, the quench and the crafts may have changed it)
+        BlockState now = level.getBlockState(pos);
+        if (now.getBlock() instanceof ElectromagnetCoreBlock)
+            MachineLit.tick(this, level, pos, now, ElectromagnetCoreBlock.LIT, formed && working);
+    }
 
-        if (--checkCooldown > 0) return;
-        checkCooldown = formed ? 20 : 40;
-
-        if (formed) {
-            Direction f = state.getValue(ElectromagnetCoreBlock.FACING);
-            if (checkStructure(level, pos, f)) {
-                setShellFormed(level, pos, f, true);   // keep the skeleton hidden (self-sync after relog/update)
-                return;
+    /**
+     * One look at the structure. A magnet that is not formed forms facing any of the four ways, as it always did: when
+     * the shape stands complete round the core another way, the core turns to it. Returns the core's state afterwards.
+     */
+    private BlockState checkStructure(Level level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(ElectromagnetCoreBlock.FACING);
+        LateMultiblockPattern.Result r = LateMachines.ELECTROMAGNET.validate(level, pos, facing);
+        if (!r.formed() && !formed) {
+            for (Direction f : Direction.Plane.HORIZONTAL) {
+                if (f == facing) continue;
+                LateMultiblockPattern.Result other = LateMachines.ELECTROMAGNET.validate(level, pos, f);
+                if (!other.formed()) continue;
+                r = other;
+                state = state.setValue(ElectromagnetCoreBlock.FACING, f);
+                level.setBlock(pos, state, 3);
+                break;
             }
-            formed = false;
-            setShellFormed(level, pos, f, false);   // make the skeleton visible again
-            level.setBlock(pos, state.setValue(ElectromagnetCoreBlock.FORMED, false), 3);
-            setChanged();
-            return;
         }
-
-        // not formed: try to form in any of the 4 directions, set the facing that was found
-        for (Direction f : Direction.Plane.HORIZONTAL) {
-            if (checkStructure(level, pos, f)) {
-                formed = true;
+        structure = r;
+        if (r.formed() != formed) {
+            formed = r.formed();
+            if (formed)
                 com.jykito.industrialcore.advancement.VoltexEventTrigger.award(level, pos, 16,
                         com.jykito.industrialcore.advancement.VoltexEventTrigger.MAGNET_FORMED);
-                level.setBlock(pos, state.setValue(ElectromagnetCoreBlock.FACING, f)
-                        .setValue(ElectromagnetCoreBlock.FORMED, true), 3);
-                setShellFormed(level, pos, f, true);   // hide the skeleton, the body takes its place
-                setChanged();
-                return;
+            setChanged();
+        }
+        return LateMachines.ELECTROMAGNET.syncFrame(level, pos, state, formed);
+    }
+
+    /** The core is being broken: the magnet's frames turn back into its blocks and the hidden ports show again. */
+    public void dismantle(Level level) {
+        LateMachines.ELECTROMAGNET.syncFrame(level, worldPosition, getBlockState(), false);
+    }
+
+    /**
+     * What keeps the magnet from forming, as a chat line, or null if it is formed: the first block out of place (the
+     * structural block or, in a holder's place, the coil holder), else the kind of port it still lacks. A fresh check
+     * facing the core's way, not the last one of the tick.
+     */
+    @Nullable
+    public MutableComponent firstMismatch(Level level, BlockPos pos, BlockState state) {
+        LateMultiblockPattern.Result r = LateMachines.ELECTROMAGNET.validate(level, pos, state.getValue(ElectromagnetCoreBlock.FACING));
+        BlockPos at = r.at();
+        return switch (r.problem()) {
+            case NONE -> null;
+            case WRONG_BLOCK -> Component.translatable("msg.industrial_core.electromagnet.missing", Component.empty()
+                    .append(r.expected() == LateMultiblockPattern.Cell.FIXED ? com.jykito.industrialcore.block.ModBlocks.COIL_HOLDER.get().getName()
+                            : com.jykito.industrialcore.block.ModBlocks.STRUCTURAL_BLOCK.get().getName())
+                    .append(" @ " + at.getX() + ", " + at.getY() + ", " + at.getZ()));
+            case NO_INPUT -> Component.translatable("gui.industrial_core.late_core.no_input");
+            case NO_OUTPUT -> Component.translatable("gui.industrial_core.late_core.no_output");
+            case NO_ENERGY -> Component.translatable("gui.industrial_core.late_core.no_energy");
+            case NO_HEAT -> Component.translatable("gui.industrial_core.late_core.no_heat");
+            case CHEMICAL_PORT -> Component.translatable("gui.industrial_core.late_core.chemical_port", at.getX(), at.getY(), at.getZ());
+            case DUPLICATE_UPGRADE -> Component.translatable("gui.industrial_core.late_core.duplicate_upgrade", at.getX(), at.getY(), at.getZ());
+        };
+    }
+
+    // ── ports ──
+
+    /**
+     * The exchange with the ports of a formed magnet, once a tick: energy into the core's buffer (each energy port as
+     * much as the core took from a cable, 20 000 FE a tick), items from the input ports into the eight input slots,
+     * the output slot into the output ports.
+     */
+    private void pumpPorts(Level level) {
+        if (structure == null) return;
+        // energy: the core keeps its own buffer, the window shows it
+        for (BlockPos p : structure.energy()) {
+            if (!(level.getBlockEntity(p) instanceof MultiblockEnergyPort port)) continue;
+            int take = energyStorage.receiveEnergy(port.energyStored(), true);
+            if (take <= 0) continue;
+            int got = port.drawEnergy(take);
+            if (got <= 0) continue;
+            energyStorage.receiveEnergy(got, false);
+            setChanged();
+        }
+        for (BlockPos p : structure.inputs()) {
+            if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
+            port.linkCore(worldPosition);   // the pattern port is labelled in the AE2 terminal with this magnet's name
+            if (port.acceptsItems()) pullItems(port);
+        }
+        for (BlockPos p : structure.outputs()) {
+            if (!(level.getBlockEntity(p) instanceof ItemFluidPortBlockEntity port)) continue;
+            port.linkCore(worldPosition);
+            if (port.acceptsItems()) pushOutput(port);
+        }
+    }
+
+    /** Items of an input port into the input slots 0..7, each into the first slot that takes it. */
+    private void pullItems(ItemFluidPortBlockEntity port) {
+        ItemStackHandler from = port.getItems();
+        for (int i = 0; i < port.activeSlots(); i++) {
+            for (int slot : PORT_SLOTS) {
+                ItemStack s = from.getStackInSlot(i);
+                if (s.isEmpty()) break;
+                int moved = s.getCount() - itemHandler.insertItem(slot, s.copy(), true).getCount();
+                if (moved <= 0) continue;
+                itemHandler.insertItem(slot, from.extractItem(i, moved, false), false);
             }
         }
+    }
+
+    /** The output slot into an output port, as much as fits. */
+    private void pushOutput(ItemFluidPortBlockEntity port) {
+        ItemStack out = itemHandler.getStackInSlot(8);
+        if (out.isEmpty()) return;
+        int moved = out.getCount() - port.insertOutput(out.copy(), true).getCount();
+        if (moved > 0) port.insertOutput(itemHandler.extractItem(8, moved, false), false);
     }
 
     // ── Coil + instability ──
@@ -251,9 +320,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
     public ItemStack getCoil() { return itemHandler.getStackInSlot(COIL_SLOT); }
     public int getCoilTier() {
         return getCoil().getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getTier() : 0;
-    }
-    private float coilSpinMult() {
-        return getCoil().getItem() instanceof com.jykito.industrialcore.item.custom.MagnetCoilItem m ? m.getSpinMult() : 1f;
     }
 
     /** Puts the coil (1 item) into the slot if the slot is empty and it is a coil. */
@@ -337,7 +403,6 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
 
     // ── Processing (assembly/collision: 1-8 shared inputs -> output; exo gate + x2 in the instability band) ──
     private boolean inBandNow = false; // the current craft runs in the optimal band -> x2 (indicator/logic)
-    private int outputCd = 0;          // auto-output cooldown
 
     private ItemStack[] inputSlots() {
         ItemStack[] s = new ItemStack[8];
@@ -448,169 +513,47 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         setChanged();
     }
 
-    /** Auto-output: pushes the finished item from the output into inventories placed right against the bottom platform blocks. */
-    private void autoOutput(Level level, BlockPos core) {
-        if (itemHandler.getStackInSlot(8).isEmpty()) return;
-        Direction facing = getBlockState().getValue(ElectromagnetCoreBlock.FACING);
-        for (int row = 0; row < SIZE; row++) {
-            String rowStr = SCHEMA[row];                            // bottom layer Y=0 (platform)
-            for (int col = 0; col < SIZE; col++) {
-                if (rowStr.charAt(col) != 'S') continue;
-                int[] r = rot(col - CORE_COL, row - CORE_ROW, facing);
-                BlockPos p = core.offset(r[0], -CORE_LAYER, r[1]);
-                for (Direction d : Direction.values()) {
-                    BlockEntity nb = level.getBlockEntity(p.relative(d));
-                    if (nb == null || nb == this || nb instanceof MagnetPortBlockEntity) continue; // not into itself or its own ports (feedback)
-                    var cap = nb.getCapability(ForgeCapabilities.ITEM_HANDLER, d.getOpposite());
-                    if (!cap.isPresent()) continue;
-                    ItemStack out = itemHandler.getStackInSlot(8);
-                    if (out.isEmpty()) return;
-                    ItemStack rem = net.minecraftforge.items.ItemHandlerHelper.insertItem(cap.orElse(null), out.copy(), false);
-                    if (rem.getCount() < out.getCount()) {
-                        itemHandler.setStackInSlot(8, rem.isEmpty() ? ItemStack.EMPTY : rem);
-                        setChanged();
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Builds the skeleton from the schema around the core (structure wand). Places only into replaceable cells,
-     * leaves finished ones alone; in survival blocks come from the inventory (see {@link WandBuild}).
-     */
-    public static void buildStructure(Level level, BlockPos core, Direction facing, WandBuild wb) {
-        Block structural = ModBlocks.STRUCTURAL_BLOCK.get();
-        Block holder     = ModBlocks.COIL_HOLDER.get();
-        for (int layer = 0; layer < HEIGHT; layer++) {
-            for (int row = 0; row < SIZE; row++) {
-                String rowStr = SCHEMA[layer * SIZE + row];
-                for (int col = 0; col < SIZE; col++) {
-                    char c = rowStr.charAt(col);
-                    if (c == '.' || c == 'C') continue;                 // skip air + core
-                    int dx = col - CORE_COL, dy = layer - CORE_LAYER, dz = row - CORE_ROW;
-                    int[] r = rot(dx, dz, facing);
-                    BlockPos p = core.offset(r[0], dy, r[1]);
-                    Block want = (c == 'H') ? holder : structural;
-                    if (!level.getBlockState(p).is(want)) wb.place(level, p, want.defaultBlockState());
-                }
-            }
-        }
-    }
-
-    /** The whole 7x7x8 skeleton from the schema (offsets rotated by facing). */
-    private boolean checkStructure(Level level, BlockPos core, Direction facing) {
-        Block structural = ModBlocks.STRUCTURAL_BLOCK.get();
-        Block holder     = ModBlocks.COIL_HOLDER.get();
-        for (int layer = 0; layer < HEIGHT; layer++) {
-            for (int row = 0; row < SIZE; row++) {
-                String rowStr = SCHEMA[layer * SIZE + row];
-                for (int col = 0; col < SIZE; col++) {
-                    char c = rowStr.charAt(col);
-                    if (c == '.' || c == 'C') continue;
-                    int dx = col - CORE_COL, dy = layer - CORE_LAYER, dz = row - CORE_ROW;
-                    int[] r = rot(dx, dz, facing);
-                    BlockPos p = core.offset(r[0], dy, r[1]);
-                    Block want = (c == 'H') ? holder : structural;
-                    if (!level.getBlockState(p).is(want)) return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    /** Rotate offset (dx,dz) like the models in the BER: NORTH=0/WEST=90/SOUTH=180/EAST=270 (YP axis). */
-    public static int[] rot(int dx, int dz, Direction facing) {
-        return switch (facing) {
-            case WEST  -> new int[]{ dz, -dx};
-            case SOUTH -> new int[]{-dx, -dz};
-            case EAST  -> new int[]{-dz,  dx};
-            default    -> new int[]{ dx,  dz}; // NORTH
-        };
-    }
-
     // ── TEST: client spin-up ──
 
     public float getSpinLevel() { return spin01; }
 
-    /** Smooth column/coil angle for the BER (interpolated by partialTick, wraps 360 -> 0). */
-    public float getSpinAngle(float partialTick) {
-        float a0 = spinAnglePrev, a1 = spinAngle;
-        if (a1 < a0) a1 += 360f;
-        return (a0 + (a1 - a0) * partialTick) % 360f;
-    }
-
-    /** Structure centre: core + rot(0,3) horizontally, +3 in Y. */
-    private net.minecraft.world.phys.Vec3 center() {
-        Direction facing = getBlockState().getValue(ElectromagnetCoreBlock.FACING);
-        int[] r = rot(0, 3, facing);
-        return new net.minecraft.world.phys.Vec3(
-                worldPosition.getX() + 0.5 + r[0],
-                worldPosition.getY() + 0.5 + 3.0,
-                worldPosition.getZ() + 0.5 + r[1]);
+    /**
+     * Client: the light tick the coil stands at, for the renderer's coil groups. It follows the renderer's light clock
+     * {@code tick} at the spin level, as the old magnet did: about a third of the speed with a coil and no recipe, full
+     * speed while a recipe runs, easing between the two ({@link #spin01}). Without a coil it eases to a
+     * stop and keeps the frame it stopped on.
+     */
+    public int coilTick(int tick) {
+        if (coilSeen != Integer.MIN_VALUE && tick > coilSeen) coilTurn += (tick - coilSeen) * spin01;
+        coilSeen = tick;
+        return (int) coilTurn;
     }
 
     /**
-     * Client tick: smooth spin-up/spin-down (spin01) and the columns' angle.
-     * TEST spin-up trigger: a redstone signal on the core (replace with accelerator logic later).
+     * Structure centre, the middle of the coil (where the field shows): {@link #FIELD_BACK}
+     * behind the core, {@link #FIELD_UP} above the middle of its block.
+     */
+    private net.minecraft.world.phys.Vec3 center() {
+        Direction back = getBlockState().getValue(ElectromagnetCoreBlock.FACING).getOpposite();
+        return new net.minecraft.world.phys.Vec3(
+                worldPosition.getX() + 0.5 + back.getStepX() * FIELD_BACK,
+                worldPosition.getY() + 0.5 + FIELD_UP,
+                worldPosition.getZ() + 0.5 + back.getStepZ() * FIELD_BACK);
+    }
+
+    /**
+     * Client tick: smooth spin-up/spin-down (spin01: the field's brightness and the coil's speed).
+     * The coil's look turns on its own clock ({@link #coilTick}).
      */
     public void clientTick(Level level, BlockPos pos, BlockState state) {
         if (!state.getValue(ElectromagnetCoreBlock.FORMED)) { spin01 = 0f; return; }
         boolean hasCoil = getCoilTier() > 0;
-        // no coil -> the columns stand still; coil + idle -> slow; working -> fast; instability speeds it up
+        // no coil -> still; coil + idle -> low; working -> full
         float target = !hasCoil ? 0f : (isWorking() ? 1f : 0.30f);
         spin01 += (target - spin01) * SPIN_EASE;
-        float speed = Mth.lerp(spin01, 0f, WORK_DEG) * coilSpinMult() + instability * INSTAB_SPIN;
-        spinAnglePrev = spinAngle;
-        spinAngle = (spinAngle + speed) % 360f;
     }
 
-    /** Hides (true) / shows (false) the skeleton blocks so the OBJ body does not z-fight with them. */
-    public static void setShellFormed(Level level, BlockPos core, Direction facing, boolean formedVal) {
-        for (int layer = 0; layer < HEIGHT; layer++) {
-            for (int row = 0; row < SIZE; row++) {
-                String rowStr = SCHEMA[layer * SIZE + row];
-                for (int col = 0; col < SIZE; col++) {
-                    char c = rowStr.charAt(col);
-                    if (c == '.' || c == 'C') continue;
-                    int dx = col - CORE_COL, dy = layer - CORE_LAYER, dz = row - CORE_ROW;
-                    int[] r = rot(dx, dz, facing);
-                    BlockPos p = core.offset(r[0], dy, r[1]);
-                    BlockState bs = level.getBlockState(p);
-                    if (!(bs.getBlock() instanceof MultiblockShellBlock)) continue;
-                    if (bs.getValue(MultiblockShellBlock.FORMED) != formedVal)
-                        level.setBlock(p, bs.setValue(MultiblockShellBlock.FORMED, formedVal), 3);
-                    bindPort(level, p, core, formedVal, dy == -1); // bottom of the platform (dy=-1) = input surface
-                }
-            }
-        }
-    }
-
-    /** Links/unlinks a skeleton block's port BE to the core; for old (pre-update) structures it forces the BE to exist. */
-    private static void bindPort(Level level, BlockPos p, BlockPos core, boolean formedVal, boolean isInput) {
-        BlockState cur = level.getBlockState(p);
-        if (!(cur.getBlock() instanceof MultiblockShellBlock)) return;
-        BlockEntity be = level.getBlockEntity(p);
-        if (be == null && formedVal && cur.getBlock() instanceof net.minecraft.world.level.block.EntityBlock eb) {
-            be = eb.newBlockEntity(p, cur);            // the block became an EntityBlock after the update, so create the BE
-            if (be != null) level.setBlockEntity(be);
-        }
-        if (be instanceof MagnetPortBlockEntity port) {
-            if (formedVal) port.bindCore(core, isInput);
-            else port.unbind();
-        }
-    }
-
-    /** The x7 body sticks far out of the block, so the bbox is expanded when formed, otherwise frustum culling clips it. */
-    @Override
-    public AABB getRenderBoundingBox() {
-        // IMPORTANT: read the blockstate (synced to the client), NOT the formed field (on the client it is false),
-        // otherwise bbox = 1 block and the body gets culled by the frustum at an angle.
-        if (!getBlockState().getValue(ElectromagnetCoreBlock.FORMED)) return super.getRenderBoundingBox();
-        return new AABB(worldPosition).inflate(16); // covers the body + max reach of the field arcs (for off-screen culling)
-    }
-
-    // ── Menu / capabilities / client sync (tank fluids are drawn from the BE) ──
+    // ── Menu / client sync ──
     @Override public CompoundTag getUpdateTag() { return saveWithoutMetadata(); }
     @Nullable @Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
@@ -621,27 +564,15 @@ public class ElectromagnetCoreBlockEntity extends BlockEntity implements MenuPro
         return new ElectromagnetMenu(id, inv, this, this.data);
     }
 
+    /**
+     * The formed magnet's pieces and the field reach far past the core block, so the box grows when formed, or the
+     * frustum culls them at an angle (1.20.1: the render box is the block entity's). Read the blockstate (synced to the
+     * client), not the formed field, which the client does not know.
+     */
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (getBlockState().getValue(ElectromagnetCoreBlock.FORMED)) { // the machine is active only when formed
-            if (cap == ForgeCapabilities.ENERGY)        return lazyEnergyHandler.cast();
-            if (cap == ForgeCapabilities.ITEM_HANDLER)  return lazyItemHandler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        lazyItemHandler   = LazyOptional.of(() -> automationHandler);
-        lazyEnergyHandler = LazyOptional.of(() -> energyStorage);
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        lazyItemHandler.invalidate();
-        lazyEnergyHandler.invalidate();
+    public AABB getRenderBoundingBox() {
+        if (!getBlockState().getValue(ElectromagnetCoreBlock.FORMED)) return super.getRenderBoundingBox();
+        return new AABB(worldPosition).inflate(16);
     }
 
     @Override

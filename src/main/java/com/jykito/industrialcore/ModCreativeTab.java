@@ -184,6 +184,7 @@ public final class ModCreativeTab {
                             output.accept(ModItems.ME_OUTPUT_PORT_ITEM.get());
                             output.accept(ModItems.ME_PATTERN_PORT_ITEM.get());
                         }
+                        com.jykito.industrialcore.compat.mekanism.ChemicalPorts.addToTab(output);   // only with Mekanism
                         output.accept(ModItems.PORT_UPGRADE_BASIC.get());
                         output.accept(ModItems.PORT_UPGRADE_ADVANCED.get());
                         output.accept(ModItems.LITHIUM_DUST.get());

@@ -2,7 +2,8 @@
 
 Voltex 3.0.4 opens a set of extension points for add-ons. Everything below stays compatible within Voltex 3.x.
 The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports,
-3 adds add-on upgrade kinds for late multiblocks and add-on machines on the framed renderer).
+3 adds add-on upgrade kinds for late multiblocks, add-on machines on the framed renderer, add-on energy ports and
+inputs and outputs of the add-on's own in late machines).
 
 This is the Forge 1.20.1 edition. The NeoForge 1.21.1 edition is `API.md` on the `neoforge-1.21.1` branch.
 
@@ -82,6 +83,7 @@ missing. Place blocks through `WandBuild.place`.
   only and are hidden when the structure forms (`MultiblockPortBlock.CONCEALED`): not drawn, but solid, clickable and
   working. The core shows them again when the structure breaks or the core is removed.
 - Override `onFormedChanged(level, formed)` in the block entity to hide or show the add-on's own frame blocks.
+- Recipes can need and make more than items and fluids: see "Inputs and outputs of the add-on's own" below.
 - The renderer reads `isFormedForRender()` and `socketPorts()` (the port block id in each socket in schema order, or `""`)
   to draw a matching hatch for each port.
 
@@ -89,8 +91,9 @@ missing. Place blocks through `WandBuild.place`.
 add-on can bring its own port types.
 
 - A port is any `block.custom.MultiblockPortBlock`. Its role is `kind()`: `INPUT`, `OUTPUT`, `ENERGY` or `HEAT`.
-  Item and fluid ports carry a `block.entity.ItemFluidPortBlockEntity` (`isOutput()` tells the direction), energy ports an
-  `EnergyPortBlockEntity` (`getEnergy()`), heat ports a `HeatPortBlockEntity` (`getHeat()`).
+  Item and fluid ports carry a `block.entity.ItemFluidPortBlockEntity` (`isOutput()` tells the direction), energy ports a
+  block entity that implements `api.MultiblockEnergyPort` (Voltex's own is `EnergyPortBlockEntity`, see "Own energy
+  ports" below), heat ports a `HeatPortBlockEntity` (`getHeat()`).
 - Finding ports: a late multiblock core gets them from `LateMultiblockPattern.validate(level, corePos, facing)`, whose
   result lists `inputs()`, `outputs()`, `energy()` and `heat()` positions. A multiblock of its own checks the block at each
   position with `instanceof MultiblockPortBlock` and `kind()`, then takes the block entity. Call `linkCore(corePos)` on the
@@ -130,6 +133,159 @@ The extension points are `extraTick(level)`, `initDefaults(mode, auto)` (call it
 `extraFits(tier)` (refuse taking the upgrade out while own contents would not fit) and `tankCount(tier)` (open fewer
 tanks, the ME ports open one per slot row). The block inherits the `dark` and `concealed` block state properties, so its
 blockstate file lists them.
+
+**Own energy ports (API 3).** The cores of Voltex draw energy from the block entity of any `ENERGY` port that implements
+`api.MultiblockEnergyPort`: `energyStored()`, `energyCapacity()` and `drawEnergy(max)`, which takes up to `max` FE and
+returns how much it took. Voltex's own connector is one such port; an add-on port fed by something else (another mod's
+power network, wireless energy) is another. The block extends `MultiblockPortBlock` with `Kind.ENERGY` and returns its
+own block entity (and its ticker, if it ticks); the block entity may extend any class, it only implements the interface.
+How the port fills itself is its own business. A multiblock of its own draws from its energy ports the same way.
+
+```java
+public class MyEnergyPortBlock extends MultiblockPortBlock {
+    public MyEnergyPortBlock(Properties props) { super(Kind.ENERGY, props); }
+
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new MyEnergyPortBlockEntity(pos, state); }
+}
+
+public class MyEnergyPortBlockEntity extends BlockEntity implements MultiblockEnergyPort {
+    private int stored;   // filled by the port's own logic, saved by the add-on
+
+    public MyEnergyPortBlockEntity(BlockPos pos, BlockState state) { super(MY_ENERGY_PORT_BE.get(), pos, state); }
+
+    @Override public int energyStored()   { return stored; }
+    @Override public int energyCapacity() { return 1_000_000; }
+
+    @Override
+    public int drawEnergy(int max) {
+        int take = Math.min(max, stored);
+        if (take > 0) { stored -= take; setChanged(); }
+        return take;
+    }
+}
+```
+
+On use the base block opens the block entity's window when it is a `MenuProvider` (writing only the position into the
+menu buffer), and when broken it drops the upgrade of Voltex's own connector. A port with a window of another kind, or
+contents of its own, overrides `use` and `onRemove`.
+
+**Chemical ports (with Mekanism, API 3 on Forge 1.20.1).** `industrial_core:chemical_input_port` and
+`industrial_core:chemical_output_port` carry Mekanism chemicals. Voltex depends on Mekanism optionally: the ports exist
+only when Mekanism is installed (`compat.mekanism.ChemicalPorts.MEKANISM`), and their classes in `compat.mekanism` use the
+Mekanism API, so touch them only from code that runs with Mekanism (an add-on that requires Mekanism, or a class of yours
+loaded only when it is present).
+
+- The blocks are `compat.mekanism.ChemicalPortBlock`, a `MultiblockPortBlock` with the role `INPUT` or `OUTPUT` and
+  `isChemical()` true. The block entity is `compat.mekanism.ChemicalPortBlockEntity`, an `ItemFluidPortBlockEntity` whose
+  item and fluid side is closed (`acceptsItems()` and `acceptsFluids()` are false), so a core that reads items and fluids
+  passes it by.
+- Tanks: as many as the regular port has fluid tanks (`openTanks()`: 1, 2 or 4 by the port upgrade), each
+  `PortUpgradeItem.chemical(tier)` mB (16 000, 64 000, 256 000). Mekanism 10.4 has four kinds of chemicals (gases, infuse
+  types, pigments, slurries); a port tank holds one chemical of any kind, like Mekanism's own chemical tanks, so each one
+  is a Mekanism `MergedChemicalTank`. The tank choice rule is the fluid tanks' one: a chemical goes into the tank that
+  already holds it, else into the first empty tank. Radioactive chemicals are refused, as in Mekanism's ordinary tanks.
+- Outside, the ports expose Mekanism's four chemical capabilities (gas, infusion, pigment, slurry handlers, the same
+  objects as Mekanism's own): the input only takes in, the output only gives out and pushes into its neighbours.
+
+Voltex's own machines do not work with chemicals: a chemical port in their structure keeps it from forming, and the core
+window says so (`LateMultiblockPattern.Problem.CHEMICAL_PORT`). An add-on machine opts in on its pattern, then finds the
+chemical ports among its inputs and outputs:
+
+```java
+public static final LateMultiblockPattern MY_REACTOR = new LateMultiblockPattern(1, layers...)
+        .acceptsChemicalPorts();
+
+// in the core, with the formed result of MY_REACTOR.validate(level, corePos, facing)
+for (BlockPos p : result.inputs())
+    if (level.getBlockEntity(p) instanceof ChemicalPortBlockEntity port) {
+        port.linkCore(corePos);
+        for (MergedChemicalTank tank : port.chemicalTanks()) {
+            if (tank.getCurrent() == MergedChemicalTank.Current.EMPTY) continue;   // getTankFromCurrent throws on EMPTY
+            IChemicalTank<?, ?> held = tank.getTankFromCurrent(tank.getCurrent());
+            /* read held.getStack(), take with held.extract(...) */
+        }
+    }
+for (BlockPos p : result.outputs())
+    if (level.getBlockEntity(p) instanceof ChemicalPortBlockEntity port) {
+        ChemicalStack<?> rest = port.insertChemical(product, Action.SIMULATE);   // room check first
+        if (rest.isEmpty()) port.insertChemical(product, Action.EXECUTE);
+    }
+```
+
+Fill an output through `insertChemical` (any kind) or the typed handlers `getGases()`, `getInfusions()`, `getPigments()`
+and `getSlurries()`, not tank by tank, so the tank rule holds. A multiblock of its own (not on `LateMultiblockPattern`)
+checks `isChemical()` on the port block and decides itself.
+
+**Inputs and outputs of the add-on's own (API 3).** A late machine runs a recipe from the items and fluid in its ports
+and gives its item and fluid results. An add-on core adds requirements and results of its own (a chemical, data written
+into an item, anything else in its ports) by overriding four methods of `LateMachineCoreBlockEntity`. By default they
+change nothing, and Voltex's own machines leave them so. They run on the server and know the recipe by `recipe.id()`.
+
+- `addonAvailable(level, recipe)`: how many operations the add-on's own inputs allow.
+- `addonRoom(level, recipe)`: how many operations its own outputs have room for.
+- `addonResult(recipe)`: true when the recipe makes something only in `onBatchDone`; otherwise the core skips a recipe
+  with neither an item nor a fluid result.
+- `onBatchDone(level, recipe, ops)`: the end of a batch of `ops` operations, after the recipe's items and fluid are taken
+  and its results given. Take the add-on's own inputs and give its own outputs here.
+
+The two counts are asked when a batch is looked for (only for a recipe whose items and fluid are there) and again when it
+ends. A batch whose own inputs are gone by then is dropped, as when its items are taken out; one whose own outputs are
+full waits, as with a full output port. Keep them cheap: an idle machine asks them for each candidate recipe twice a second.
+
+`structure()` gives the last check of the structure (`formed()` and the port positions by role); `inputPortEntities()` and
+`outputPortEntities()` give the block entities of the input and output ports of the formed structure, of every port
+type. A machine that writes a record into a matrix in its inputs:
+
+```java
+public class MyRecorderEntity extends LateMachineCoreBlockEntity {
+    static final int MAX = 64;
+
+    public MyRecorderEntity(BlockPos pos, BlockState state) { super(MyBlockEntities.RECORDER.get(), pos, state); }
+
+    static boolean records(LateRecipe recipe) { return recipe.id().getPath().startsWith("record/"); }
+
+    static int written(ItemStack s) { return s.hasTag() ? s.getTag().getInt("records") : 0; }
+
+    /** how many more records the matrices in the inputs can take */
+    int matrixRoom() {
+        int room = 0;
+        for (BlockEntity be : inputPortEntities())
+            if (be instanceof ItemFluidPortBlockEntity port)
+                for (int i = 0; i < port.activeSlots(); i++) {
+                    ItemStack s = port.getItems().getStackInSlot(i);
+                    if (s.is(MyItems.MATRIX.get())) room += MAX - written(s);
+                }
+        return room;
+    }
+
+    @Override protected int addonAvailable(Level level, LateRecipe recipe) { return records(recipe) ? matrixRoom() : Integer.MAX_VALUE; }
+
+    @Override protected boolean addonResult(LateRecipe recipe) { return records(recipe); }
+
+    @Override
+    protected void onBatchDone(Level level, LateRecipe recipe, int ops) {
+        if (!records(recipe)) return;
+        for (BlockEntity be : inputPortEntities())
+            if (be instanceof ItemFluidPortBlockEntity port)
+                for (int i = 0; i < port.activeSlots() && ops > 0; i++) {
+                    ItemStack s = port.getItems().getStackInSlot(i);
+                    if (!s.is(MyItems.MATRIX.get()) || written(s) >= MAX) continue;
+                    int add = Math.min(ops, MAX - written(s));
+                    ItemStack copy = s.copy();
+                    copy.getOrCreateTag().putInt("records", written(s) + add);
+                    port.getItems().setStackInSlot(i, copy);   // through the handler, so the port saves it
+                    ops -= add;
+                }
+    }
+}
+```
+
+- A chemical works the same way: count it in the `chemicalTanks()` of the `ChemicalPortBlockEntity` inputs in
+  `addonAvailable`, check the room with `insertChemical(..., Action.SIMULATE)` in `addonRoom`, take and
+  give it in `onBatchDone` (the pattern needs `acceptsChemicalPorts()`).
+- A catalyst needs no hook. In a recipe the add-on builds in code (its own `LateRecipe.Source`), an item with count 0
+  must be in the inputs and is never taken. A batch runs no more operations than there are such items in the inputs, so
+  a machine with parallel upgrades wants one catalyst for each parallel operation.
 
 **Upgrade kinds (API 3).** Voltex has three kinds of late multiblock upgrade blocks: parallel, speed and no pause
 (`api.VoltexUpgradeKinds.PARALLEL`, `SPEED`, `NO_PAUSE`). An add-on registers kinds of its own, makes upgrade blocks of

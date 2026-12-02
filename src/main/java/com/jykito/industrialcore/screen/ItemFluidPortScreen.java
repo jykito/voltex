@@ -18,6 +18,10 @@ import net.minecraftforge.fluids.FluidStack;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Window of the item and fluid ports. Its gauge row ({@link #drawGauges}, {@link #gaugeAt}), the art and the button
+ * sprite are shared with the chemical ports' window in {@code compat.mekanism}.
+ */
 public class ItemFluidPortScreen extends MachineScreen<ItemFluidPortMenu> {
 
     private static final ResourceLocation INPUT_TEX =
@@ -27,21 +31,35 @@ public class ItemFluidPortScreen extends MachineScreen<ItemFluidPortMenu> {
 
     // grid cells on the art are 1 px left and up from the item
     private static final int CELL_X = ItemFluidPortMenu.GRID_X - 1, CELL_Y = ItemFluidPortMenu.GRID_Y - 1, CELL = 18;
-    // the tanks over the grid in fluid mode; the tank sprite under the window has a 1 px frame
-    private static final int TANK_X = CELL_X, TANK_Y = CELL_Y, TANK_W = 162, TANK_H = 54;
+    /** The tanks over the grid in fluid mode, window coordinates; the tank sprite under the window has a 1 px frame. */
+    public static final int TANK_X = CELL_X, TANK_Y = CELL_Y, TANK_W = 162, TANK_H = 54;
     private static final int TANK_SRC_U = 0, TANK_SRC_V = 232;
     private static final int LOCK_SRC_U = 164, LOCK_SRC_V = 232;
     private static final int GLASS_W = TANK_W - 2, GLASS_H = TANK_H - 2;
     /** Wide tank glass in the liquefier style: a separate 160x52 sprite over the fluid. */
     private static final ResourceLocation TANK_GLASS =
             new ResourceLocation(IndustrialCore.MODID, "textures/gui/multiblock_port_tank_glass.png");
-    // mode button
-    private static final int BTN_X = 47, BTN_Y = 93, BTN = 18;
+    /** Mode button, window coordinates, and the size of every button. */
+    public static final int BTN_X = 47, BTN_Y = 93, BTN = 18;
     private static final int BTN_SRC_U = 184, BTN_HOVER_U = 204, BTN_SRC_V = 232;
     // auto-exchange button next to the mode button
     private static final int AUTO_X = 67, AUTO_Y = 93;
     // labels between the buttons and the upgrade slot
     private static final int INFO_X = 89, INFO_Y = 95;
+
+    /** The contents of one gauge, drawn between its frame and its glass; x, y, w, h are the inside in screen coordinates. */
+    @FunctionalInterface
+    public interface GaugeFill {
+        void draw(GuiGraphics g, int tank, int x, int y, int w, int h);
+    }
+
+    /** Window art of an input or output port. */
+    public static ResourceLocation texture(boolean output) { return output ? OUTPUT_TEX : INPUT_TEX; }
+
+    /** A button frame from the port art at (x, y) in screen coordinates; the icon goes on top. */
+    public static void drawButton(GuiGraphics g, ResourceLocation texture, int x, int y, boolean hover) {
+        g.blit(texture, x, y, hover ? BTN_HOVER_U : BTN_SRC_U, BTN_SRC_V, BTN, BTN, TEX_W, TEX_H);
+    }
     // items + fluid: the tanks take the labels' place, in the row of the buttons and as tall as they are
     private static final int ROW_X = INFO_X, ROW_Y = BTN_Y, ROW_W = 98, ROW_H = BTN;
 
@@ -82,39 +100,53 @@ public class ItemFluidPortScreen extends MachineScreen<ItemFluidPortMenu> {
         drawInfo(g, x, y);
     }
 
-    /**
-     * One gauge per open tank side by side in the box (window coordinates), frames touching. With one tank it is the
-     * old single gauge; with more each gets a share of the width, the spare pixels going to the middle ones.
-     */
+    /** One gauge per open tank in the box (window coordinates), see {@link #drawGauges}. */
     private void drawTanks(GuiGraphics g, int bx, int by, int bw, int bh) {
-        int[] widths = split(bw, menu.openTanks());
-        int cx = leftPos + bx, cy = topPos + by;
+        drawGauges(g, texture, leftPos + bx, topPos + by, bw, bh, menu.openTanks(), (gg, t, x, y, w, h) ->
+                FluidGauge.draw(gg, menu.blockEntity.getTank(t).getFluid(), menu.getFluidCapacity(), x, y, w, h));
+    }
+
+    /** Tooltip of the gauge under the cursor: the fluid, amount and volume of that tank. */
+    private void tankTooltips(GuiGraphics g, int mx, int my, int bx, int by, int bw, int bh) {
+        int t = gaugeAt(mx, my, leftPos + bx, topPos + by, bw, bh, menu.openTanks());
+        if (t < 0) return;
+        FluidStack fluid = menu.blockEntity.getTank(t).getFluid();
+        int cap = menu.getFluidCapacity();
+        g.renderTooltip(font, fluid.isEmpty()
+                ? Component.translatable("gui.industrial_core.empty").append(": 0 / " + cap + " mB")
+                : FluidGauge.text(fluid, cap), mx, my);
+    }
+
+    /**
+     * {@code n} gauges side by side in the box (screen coordinates), frames touching: the frame from the port art, the
+     * contents from {@code fill}, the glass on top. With one tank it is the old single gauge; with more each gets a share
+     * of the width, the spare pixels going to the middle ones.
+     */
+    public static void drawGauges(GuiGraphics g, ResourceLocation texture, int bx, int by, int bw, int bh, int n, GaugeFill fill) {
+        int[] widths = split(bw, n);
+        int cx = bx;
         for (int t = 0; t < widths.length; t++) {
             int w = widths[t];
-            piece(g, texture, cx, cy, w, bh, TANK_SRC_U, TANK_SRC_V, TANK_W, TANK_H, TEX_W, TEX_H);
-            FluidGauge.draw(g, menu.blockEntity.getTank(t).getFluid(), menu.getFluidCapacity(), cx + 1, cy + 1, w - 2, bh - 2);
+            piece(g, texture, cx, by, w, bh, TANK_SRC_U, TANK_SRC_V, TANK_W, TANK_H, TEX_W, TEX_H);
+            fill.draw(g, t, cx + 1, by + 1, w - 2, bh - 2);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            piece(g, TANK_GLASS, cx + 1, cy + 1, w - 2, bh - 2, 0, 0, GLASS_W, GLASS_H, GLASS_W, GLASS_H);
+            piece(g, TANK_GLASS, cx + 1, by + 1, w - 2, bh - 2, 0, 0, GLASS_W, GLASS_H, GLASS_W, GLASS_H);
             RenderSystem.disableBlend();
             cx += w;
         }
     }
 
-    /** Tooltip of the gauge under the cursor: the fluid, amount and volume of that tank. */
-    private void tankTooltips(GuiGraphics g, int mx, int my, int bx, int by, int bw, int bh) {
-        int[] widths = split(bw, menu.openTanks());
+    /** The gauge under the cursor in a row drawn by {@link #drawGauges} with the same box (screen coordinates), or -1. */
+    public static int gaugeAt(double mx, double my, int bx, int by, int bw, int bh, int n) {
+        if (my < by || my >= by + bh) return -1;
+        int[] widths = split(bw, n);
         int cx = bx;
         for (int t = 0; t < widths.length; t++) {
-            if (in(mx, my, cx, by, widths[t], bh)) {
-                FluidStack fluid = menu.blockEntity.getTank(t).getFluid();
-                int cap = menu.getFluidCapacity();
-                g.renderTooltip(font, fluid.isEmpty()
-                        ? Component.translatable("gui.industrial_core.empty").append(": 0 / " + cap + " mB")
-                        : FluidGauge.text(fluid, cap), mx, my);
-            }
+            if (mx >= cx && mx < cx + widths[t]) return t;
             cx += widths[t];
         }
+        return -1;
     }
 
     /** {@code total} px into {@code n} widths; the spare pixels go to the middle ones, so the row stays mirror-symmetric. */

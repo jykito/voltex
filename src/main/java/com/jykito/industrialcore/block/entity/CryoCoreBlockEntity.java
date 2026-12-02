@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.api.MultiblockEnergyPort;
 import com.jykito.industrialcore.block.ModBlocks;
 
 import com.jykito.industrialcore.block.custom.CryoCoreBlock;
@@ -355,11 +356,9 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
         for (BlockPos p : structure.energy()) {
             int room = energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored();
             if (room <= 0) break;
-            if (!(level.getBlockEntity(p) instanceof EnergyPortBlockEntity port)) continue;
-            int take = Math.min(room, port.getEnergy().getEnergyStored());
+            if (!(level.getBlockEntity(p) instanceof MultiblockEnergyPort port)) continue;
+            int take = port.drawEnergy(room);
             if (take <= 0) continue;
-            port.getEnergy().consumeEnergy(take);
-            port.setChanged();
             energyStorage.addEnergy(take);
             setChanged();
         }
@@ -528,6 +527,7 @@ public class CryoCoreBlockEntity extends BlockEntity implements MenuProvider, La
             case NO_OUTPUT -> Component.translatable("gui.industrial_core.late_core.no_output");
             case NO_ENERGY -> Component.translatable("gui.industrial_core.late_core.no_energy");
             case NO_HEAT -> Component.translatable("gui.industrial_core.late_core.no_heat");
+            case CHEMICAL_PORT -> Component.translatable("gui.industrial_core.late_core.chemical_port", at.getX(), at.getY(), at.getZ());
             case DUPLICATE_UPGRADE -> Component.translatable("gui.industrial_core.late_core.duplicate_upgrade", at.getX(), at.getY(), at.getZ());
         };
     }

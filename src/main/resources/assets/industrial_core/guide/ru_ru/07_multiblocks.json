@@ -11,7 +11,7 @@
         },
         {
           "type": "text",
-          "text": "Добывает руду сам, копать не нужно. Это куб 3×3×3: ядро в центре и 26 корпусов вокруг."
+          "text": "Добывает руду сам, копать не нужно. Стоит на ногах, 3×3×5 из корпуса шахтёра: цоколь 3×3 с колодцем посередине, на его углах четыре ноги в один ярус, между ногами пусто, там крутится бур и уходит вниз в колодец. На ногах домик бура в три яруса, ядро внизу посередине его лица. Трубы и кабели подводятся к портам в гнёздах цоколя, в любую из восьми клеток по краю: нужны входной порт для бурильной жидкости, выходной и энергетический."
         },
         {
           "type": "text",
@@ -22,17 +22,30 @@
           "pattern": {
             "key": {
               "C": "industrial_core:miner_casing",
-              "O": "industrial_core:miner_core"
+              "K": "industrial_core:miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
                 "CCC",
                 "CCC",
+                "IOE"
+              ],
+              [
+                "C.C",
+                "...",
+                "C.C"
+              ],
+              [
+                "CKC",
+                "CCC",
                 "CCC"
               ],
               [
                 "CCC",
-                "COC",
+                "CCC",
                 "CCC"
               ],
               [
@@ -50,7 +63,10 @@
             "industrial_core:miner_core",
             "industrial_core:miner_casing",
             "industrial_core:miner_lens_1",
-            "industrial_core:miner_lens_4"
+            "industrial_core:miner_lens_4",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         }
       ]
@@ -70,43 +86,60 @@
         },
         {
           "type": "text",
-          "text": "Строится из каркаса, ядро ставится в середину передней стены лицом наружу. Под полом между четырьмя ногами должно быть пусто, там крутится бур. Структурная палочка соберёт его сама."
+          "text": "Бак на ногах, 5×5×8 из каркаса промышленного шахтёра: полный цоколь 5×5 с колодцем посередине, посередине каждой его стороны нога в два яруса, ядро у подножия передней ноги. Между ногами пусто, там крутится бур и уходит вниз в колодец. На ногах круглый бак в три яруса, на его крышке мачта приёмника в два яруса. Структурная палочка соберёт его сама."
         },
         {
           "type": "multiblock",
           "pattern": {
             "key": {
               "F": "industrial_core:industrial_miner_frame",
-              "K": "industrial_core:industrial_miner_core"
+              "K": "industrial_core:industrial_miner_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                "F...F",
-                ".....",
-                ".....",
-                ".....",
-                "F...F"
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                "FIOEF"
               ],
               [
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF",
-                "FFFFF"
+                "..K..",
+                ".....",
+                "F...F",
+                ".....",
+                "..F.."
               ],
               [
-                "FFKFF",
+                "..F..",
+                ".....",
                 "F...F",
-                "F...F",
-                "F...F",
-                "FFFFF"
+                ".....",
+                "..F.."
               ],
               [
+                ".FFF.",
                 "FFFFF",
                 "FFFFF",
                 "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
                 "FFFFF",
-                "FFFFF"
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
+              ],
+              [
+                ".FFF.",
+                "FFFFF",
+                "FFFFF",
+                "FFFFF",
+                ".FFF."
               ],
               [
                 ".....",
@@ -128,7 +161,7 @@
         },
         {
           "type": "text",
-          "text": "Раз в 5 секунд выдаёт до 128 блоков руды, поровну со всех включённых маяков. На каждый блок уходит 50 000 FE и 250 мБ бурильной жидкости. Энергию, жидкость и трубы для выхода можно подключать к любому блоку каркаса."
+          "text": "Раз в 5 секунд выдаёт до 128 блоков руды, поровну со всех включённых маяков. На каждый блок уходит 50 000 FE и 250 мБ бурильной жидкости. Энергию, жидкость и выход он берёт только через порты в гнёздах цоколя, в любой из шестнадцати клеток по краю: нужны входной, выходной и энергетический."
         },
         {
           "type": "stats",
@@ -164,7 +197,10 @@
           "items": [
             "industrial_core:industrial_miner_core",
             "industrial_core:industrial_miner_frame",
-            "industrial_core:drill_beacon"
+            "industrial_core:drill_beacon",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port"
           ]
         },
         {
@@ -306,7 +342,7 @@
         },
         {
           "type": "text",
-          "text": "Огромная машина: каркас 7×7×8 из структурных блоков, два держателя катушек и ядро-электромагнит."
+          "text": "Большая машина: открытая клетка 5×5×7 из структурных блоков, два держателя катушек и ядро-электромагнит. Полный цоколь 5×5, на его углах четыре стойки держат крышку 5×5, посередине подиум 3×3, ядро стоит на дорожке перед ним. Трубы и кабели подводятся к портам в гнёздах цоколя, в любую из шестнадцати клеток по краю: нужны входной порт, выходной и энергетический. Структурная палочка достроит её сама."
         },
         {
           "type": "multiblock",
@@ -314,80 +350,60 @@
             "key": {
               "S": "industrial_core:structural_block",
               "H": "industrial_core:coil_holder",
-              "C": "industrial_core:electromagnet_core"
+              "K": "industrial_core:electromagnet_core",
+              "I": "industrial_core:multiblock_input_port",
+              "O": "industrial_core:multiblock_output_port",
+              "E": "industrial_core:multiblock_energy_port"
             },
             "layers": [
               [
-                ".SSSSS.",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                "SSSSSSS",
-                ".SSSSS."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SIOES"
               ],
               [
-                "...C...",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "S.K.S",
+                ".SSS.",
+                ".SSS.",
+                ".SSS.",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                ".....",
+                ".....",
+                "S...S"
               ],
               [
-                "S.....S",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                ".......",
-                "S.....S"
+                "S...S",
+                ".....",
+                "..H..",
+                ".....",
+                "S...S"
               ],
               [
-                ".......",
-                ".S...S.",
-                ".......",
-                "...H...",
-                ".......",
-                ".S...S.",
-                "......."
-              ],
-              [
-                ".......",
-                ".S...S.",
-                "..SSS..",
-                "..SSS..",
-                "..SSS..",
-                ".S...S.",
-                "......."
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS",
+                "SSSSS"
               ]
             ],
             "model": "magnet"
@@ -407,6 +423,9 @@
             "industrial_core:structural_block",
             "industrial_core:coil_holder",
             "industrial_core:electromagnet_core",
+            "industrial_core:multiblock_input_port",
+            "industrial_core:multiblock_output_port",
+            "industrial_core:multiblock_energy_port",
             "industrial_core:antigrav_column"
           ],
           "label": "Каркас"
@@ -866,7 +885,7 @@
         },
         {
           "type": "text",
-          "text": "Поставь ядро и кликни по нему палочкой: она достроит всю машину по схеме. В выживании блоки берутся из твоего инвентаря, а если чего-то не хватит, палочка напишет в чат, чего именно. Докинь недостающее и кликни ещё раз. Так же она достраивает криокамеру, магнит-ускоритель и промышленный шахтёр."
+          "text": "Поставь ядро и кликни по нему палочкой: она достроит всю машину по схеме. В выживании блоки берутся из твоего инвентаря, а если чего-то не хватит, палочка напишет в чат, чего именно. Докинь недостающее и кликни ещё раз. Так же она достраивает криокамеру, магнит-ускоритель, шахтёр и промышленный шахтёр."
         },
         {
           "type": "text",

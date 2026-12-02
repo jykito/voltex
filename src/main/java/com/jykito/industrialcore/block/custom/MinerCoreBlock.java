@@ -2,8 +2,10 @@ package com.jykito.industrialcore.block.custom;
 
 import com.jykito.industrialcore.block.entity.MinerCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.ModBlockEntities;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -27,10 +29,18 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Miner core: the controlling block of the miner multiblock ({@link com.jykito.industrialcore.multiblock.LateMachines#MINER}).
+ * <p>
+ * RMB opens the window once the miner is formed; before that it says what keeps it from forming (the first block out of
+ * place, or the port kind it still lacks). Formed, the miner is drawn piece by piece, as the late machines are
+ * ({@link LateFrameBlock}): FORMED (the late cores' own property) shows the core's piece of the model.
+ */
 public class MinerCoreBlock extends BaseEntityBlock {
     public static final BooleanProperty   LIT    = BlockStateProperties.LIT;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty   FORMED = BooleanProperty.create("formed");
+    /** The miner is formed and drawn piece by piece: the blockstate shows the core's own piece of the model. */
+    public static final BooleanProperty   FORMED = LateMachineCoreBlock.FORMED;
 
     public MinerCoreBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -49,9 +59,10 @@ public class MinerCoreBlock extends BaseEntityBlock {
         builder.add(FACING, FORMED, LIT);
     }
 
+    /** Formed or not, the core shows its model: unformed the plain core, formed its piece of the miner. */
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(FORMED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+        return RenderShape.MODEL;
     }
 
     @Nullable
@@ -72,8 +83,10 @@ public class MinerCoreBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof MinerCoreBlockEntity core) {
-                if (!state.getValue(MinerCoreBlock.FORMED)) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("msg.industrial_core.miner_not_formed"));
+                // an unformed miner does not open its window: the first thing out of place says more
+                MutableComponent miss = core.firstMismatch(level, pos, state);
+                if (miss != null) {
+                    player.displayClientMessage(miss.withStyle(ChatFormatting.RED), false);
                     return InteractionResult.CONSUME;
                 }
                 NetworkHooks.openScreen((ServerPlayer) player, core, pos);
@@ -82,6 +95,10 @@ public class MinerCoreBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
+    /**
+     * Broken core: its contents fall out, and the miner's frames turn back into casing (the hidden ports show again)
+     * before the entity goes.
+     */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
@@ -94,7 +111,7 @@ public class MinerCoreBlock extends BaseEntityBlock {
                 for (int i = 0; i < out.getSlots(); i++)
                     Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), out.getStackInSlot(i));
 
-                MinerCoreBlockEntity.setCasingFormed(level, pos, false);
+                if (!level.isClientSide) core.dismantle(level);
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);

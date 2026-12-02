@@ -87,6 +87,9 @@ public final class ClientSetup {
             MenuScreens.register(ModMenuTypes.LATE_MACHINE_CORE_MENU.get(), LateMachineCoreScreen::new);
             MenuScreens.register(ModMenuTypes.INDUSTRIAL_MINER_MENU.get(), IndustrialMinerScreen::new);
             MenuScreens.register(ModMenuTypes.DRILL_BEACON_MENU.get(), DrillBeaconScreen::new);
+            // the chemical port window exists only with Mekanism; its class touches the Mekanism API, so it is not loaded otherwise
+            if (com.jykito.industrialcore.compat.mekanism.ChemicalPorts.MEKANISM)
+                com.jykito.industrialcore.compat.mekanism.client.ChemicalPortScreen.register();
         });
     }
 
@@ -109,19 +112,16 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.PLASMA_WAVE.get(), PlasmaWaveRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.MINER_CORE_BE.get(),
-                MinerCoreBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LOGISTICS_NODE_BE.get(),
                 LogisticsBeamRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ITEM_HUB_BE.get(),
                 LogisticsBeamRenderer::new);
         // Heat pipe: the glow is now static emissive by the blockstate hot (in the chunk mesh), the BER renderer was removed
+        // the electromagnet, drawn piece by piece on the framed machines' pipeline (its coil by tier), with its field
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTROMAGNET_CORE_BE.get(),
                 ElectromagnetCoreBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANTIGRAV_COLUMN_BE.get(),
                 AntigravColumnBER::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.INDUSTRIAL_MINER_CORE_BE.get(),
-                com.jykito.industrialcore.client.miner.IndustrialMinerBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DRILL_BEACON_BE.get(),
                 com.jykito.industrialcore.client.miner.DrillBeaconBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE_NACELLE_BE.get(),
@@ -131,13 +131,20 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.LATE_MACHINE_CORE_BE.get(), LateFramedRenderer::new);
         // the cryo chamber, drawn piece by piece on the same pipeline: its own core type, the same renderer
         event.registerBlockEntityRenderer(ModBlockEntities.CRYO_CORE_BE.get(), LateFramedRenderer::new);
+        // the miner, drawn piece by piece on the same pipeline: its own core type, the same renderer (the auger, the light)
+        event.registerBlockEntityRenderer(ModBlockEntities.MINER_CORE_BE.get(), LateFramedRenderer::new);
+        // the industrial miner, drawn piece by piece on the same pipeline: its own core type, the same renderer (the
+        // auger, the light, the mast lamps answering its drill sites)
+        event.registerBlockEntityRenderer(ModBlockEntities.INDUSTRIAL_MINER_CORE_BE.get(), LateFramedRenderer::new);
     }
 
-    /** The industrial miner and wind turbine models are read from resources once; reread them after a resource reload. */
+    /**
+     * The wind turbine's model and the live data of the framed machines and the drill beacon are read from resources
+     * once; reread them after a resource reload.
+     */
     @SubscribeEvent
     public static void onRegisterReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
-            com.jykito.industrialcore.client.miner.IndustrialMinerModel.clear();
             com.jykito.industrialcore.client.wind.WindTurbineModel.clear();
             FramedLive.clear();
         });
@@ -145,18 +152,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
-        event.register(MinerCoreBER.DRILL_MODEL_RL);
-        event.register(MinerCoreBER.DRILL_GLOW_MODEL_RL);
-        event.register(MinerCoreBER.SCREW_MODEL_RL);
-        event.register(ElectromagnetCoreBER.BODY_MODEL);
-        event.register(ElectromagnetCoreBER.PILONS_MODEL);
-        event.register(ElectromagnetCoreBER.COIL_MODEL);
-        event.register(ElectromagnetCoreBER.COIL_MODEL_2);
-        event.register(ElectromagnetCoreBER.COIL_MODEL_3);
-        event.register(ElectromagnetCoreBER.BODY_GLOW);
-        event.register(ElectromagnetCoreBER.PILONS_GLOW);
-        event.register(ElectromagnetCoreBER.COIL_GLOW_2);
-        event.register(ElectromagnetCoreBER.COIL_GLOW_3);
         event.register(AntigravColumnBER.PILON_MODEL);
         event.register(AntigravColumnBER.PILON_GLOW_MODEL);
         event.register(AntigravColumnBER.PILON_CURRENT_MODEL);

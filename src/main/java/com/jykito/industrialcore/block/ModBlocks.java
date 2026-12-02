@@ -412,12 +412,12 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> CULTIVATOR = BLOCKS.register("cultivator",
             () -> new com.jykito.industrialcore.block.custom.CultivatorBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.CultivatorBlock.LIT) ? 1 : 0)));
 
     public static final RegistryObject<Block> CULTIVATOR_T2 = BLOCKS.register("cultivator_t2",
             () -> new com.jykito.industrialcore.block.custom.CultivatorBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.CultivatorBlock.LIT) ? 1 : 0), true));
 
     public static final RegistryObject<Block> EXTRACTOR = BLOCKS.register("extractor",
@@ -444,21 +444,41 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> MINER_CASING = BLOCKS.register("miner_casing",
             () -> new com.jykito.industrialcore.block.custom.MinerCasingBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final RegistryObject<Block> MINER_CORE = BLOCKS.register("miner_core",
             () -> new com.jykito.industrialcore.block.custom.MinerCoreBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.MinerCoreBlock.LIT) ? 12 : 0)));
 
-    // industrial miner: the 5x5x6 frame hides when formed and the core draws the model; the drill beacon scans an area
+    /**
+     * The formed miner's casing, drawn as its pieces of the miner; as the cryo chamber's frame, but it stands for the
+     * miner casing and drops it. It breaks as the other machines' frames do.
+     */
+    public static final RegistryObject<Block> MINER_FRAME = BLOCKS.register("miner_frame",
+            () -> new com.jykito.industrialcore.block.custom.MinerFrameBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+    // industrial miner: built of its frame (the block players place), drawn piece by piece once formed; the drill beacon
+    // scans an area
     public static final RegistryObject<Block> INDUSTRIAL_MINER_FRAME = BLOCKS.register("industrial_miner_frame",
             () -> new com.jykito.industrialcore.block.custom.IndustrialMinerFrameBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
+
+    /**
+     * The formed industrial miner's frame blocks, drawn as their pieces of the miner; as the miner's frame, but it stands
+     * for the industrial miner frame and drops it. Its own id: {@code industrial_miner_frame} is the block players place.
+     * It breaks as the other machines' frames do.
+     */
+    public static final RegistryObject<Block> INDUSTRIAL_MINER_SHELL = BLOCKS.register("industrial_miner_shell",
+            () -> new com.jykito.industrialcore.block.custom.IndustrialMinerShellBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> INDUSTRIAL_MINER_CORE = BLOCKS.register("industrial_miner_core",
             () -> new com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
                             .lightLevel(state -> state.getValue(com.jykito.industrialcore.block.custom.IndustrialMinerCoreBlock.LIT) ? 12 : 0)));
 
     public static final RegistryObject<Block> DRILL_BEACON = BLOCKS.register("drill_beacon",
@@ -521,26 +541,37 @@ public class ModBlocks {
             () -> new com.jykito.industrialcore.block.custom.EnergyBankBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(4.0f).requiresCorrectToolForDrops(),
                     com.jykito.industrialcore.block.custom.EnergyBankTier.T3));
 
-    // ── Electromagnet / particle accelerator (multiblock) ──
+    // ── Electromagnet / particle accelerator (multiblock): built of structural blocks and two coil holders, drawn piece
+    // by piece once formed ──
     public static final RegistryObject<Block> STRUCTURAL_BLOCK = BLOCKS.register("structural_block",
             () -> new com.jykito.industrialcore.block.custom.MultiblockShellBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final RegistryObject<Block> COIL_HOLDER = BLOCKS.register("coil_holder",
             () -> new com.jykito.industrialcore.block.custom.MultiblockShellBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
 
     public static final RegistryObject<Block> ELECTROMAGNET_CORE = BLOCKS.register("electromagnet_core",
             () -> new com.jykito.industrialcore.block.custom.ElectromagnetCoreBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(6.0f, 10.0f).noOcclusion()));
 
+    /**
+     * The formed electromagnet's frame blocks, drawn as their pieces of the magnet; as the cryo chamber's frame, but it
+     * stands for the structural block, or the coil holder in the two holder places, and drops it. Its own id: the
+     * blocks players build the magnet of keep theirs. It breaks as the other machines' frames do.
+     */
+    public static final RegistryObject<Block> ELECTROMAGNET_FRAME = BLOCKS.register("electromagnet_frame",
+            () -> new com.jykito.industrialcore.block.custom.ElectromagnetFrameBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     // ── Thermal station (tower: core + expanders + radiators) ──
     public static final RegistryObject<Block> THERMOSTATION_CORE = BLOCKS.register("thermostation_core",
             () -> new com.jykito.industrialcore.block.custom.ThermostationCoreBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
     public static final RegistryObject<Block> THERMOSTATION_EXPANDER = BLOCKS.register("thermostation_expander",
             () -> new com.jykito.industrialcore.block.custom.ThermostationExpanderBlock(
-                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(5.0f).noOcclusion()));
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.0f).noOcclusion()));
     public static final RegistryObject<Block> THERMOSTATION_RADIATOR = BLOCKS.register("thermostation_radiator",
             () -> new com.jykito.industrialcore.block.custom.ThermostationRadiatorBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(4.0f).noOcclusion()));

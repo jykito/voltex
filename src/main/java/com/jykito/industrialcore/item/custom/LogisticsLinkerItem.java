@@ -2,7 +2,6 @@ package com.jykito.industrialcore.item.custom;
 
 import com.jykito.industrialcore.block.entity.DrillBeaconBlockEntity;
 import com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity;
-import com.jykito.industrialcore.block.entity.IndustrialMinerFrameBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -60,7 +59,11 @@ public class LogisticsLinkerItem extends Item {
         }
 
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof IndustrialMinerFrameBlockEntity frame && frame.core() != null) { be = frame.core(); pos = be.getBlockPos(); }   // frame = its core
+        // a block of the formed industrial miner's shell = its core
+        if (level.getBlockState(pos).getBlock() instanceof com.jykito.industrialcore.block.custom.IndustrialMinerShellBlock shell) {
+            BlockPos core = shell.core(level, pos, level.getBlockState(pos));
+            if (core != null && level.getBlockEntity(core) instanceof IndustrialMinerCoreBlockEntity) { be = level.getBlockEntity(core); pos = core; }
+        }
         if (!isLinkable(be)) return InteractionResult.PASS;
 
         if (!tag.contains(KEY_SOURCE)) {

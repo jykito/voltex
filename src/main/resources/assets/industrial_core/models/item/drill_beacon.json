@@ -5,7 +5,7 @@
     "particle": "industrial_core:item/drill_beacon"
   },
   "display": {
-    "gui": { "rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.44, 0.44, 0.44] },
+    "gui": { "rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.39, 0.39, 0.39] },
     "ground": { "rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.3, 0.3, 0.3] },
     "fixed": { "rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.45, 0.45, 0.45] },
     "head": { "rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6] },

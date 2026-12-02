@@ -225,4 +225,73 @@ public final class LateMachines {
             .fixed(() -> com.jykito.industrialcore.block.ModBlocks.REFRIGERATION_CHAMBER.get())
             .requiresHeat()
             .framed(() -> com.jykito.industrialcore.block.ModBlocks.CRYO_FRAME.get());
+
+    /**
+     * Miner "On legs" 3x3x5, of miner casing; not a late machine: its own core
+     * ({@link com.jykito.industrialcore.block.entity.MinerCoreBlockEntity}) with its own lens, upgrade slots, output and
+     * drill fluid tank only asks this pattern. A 3x3 plinth with a well in its middle; a leg on each of its corners, one
+     * layer high, the four cells between them air (the auger turns and steps down into the well there); on the legs the
+     * drill house, three layers, with the core in the middle of its front at its foot. Ports go into the eight outer plinth
+     * cells (P) on any side; the miner needs an input (drill fluid), an output and an energy port and takes everything
+     * through them; the buried middle of the plinth (the well) is casing. No bay: the miner takes its upgrades in the four
+     * slots of its window. Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js miner): the casing turns into {@code miner_frame}.
+     */
+    public static final LateMultiblockPattern MINER = new LateMultiblockPattern(2,
+            new String[]{"PPP", "PCP", "PPP"},
+            new String[]{"C.C", "...", "C.C"},
+            new String[]{"CKC", "CCC", "CCC"},
+            new String[]{"CCC", "CCC", "CCC"},
+            new String[]{"CCC", "CCC", "CCC"})
+            .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.MINER_CASING.get(), null)
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.MINER_FRAME.get());
+
+    /**
+     * Industrial miner "Tank on legs" 5x5x8, of industrial miner frame (the block players craft and place; its id is
+     * older than the frame blocks of the formed machines); not a late machine: its own core
+     * ({@link com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity}) with its drill sites, nanite slot,
+     * output and drill fluid tank only asks this pattern. A full 5x5 plinth with a well in its middle; a leg in the middle
+     * of each of its sides, two layers high, the core at the foot of the front one, the rest of those two layers air (the
+     * auger turns and steps down into the well there); on the legs the round tank, three layers, its 5x5 without the four
+     * corners; on the tank's lid the receiver mast, two layers, the rest of the two top layers air. Ports go into the
+     * sixteen outer plinth cells (P) on any side; the miner needs an input (drill fluid), an output and an energy port and
+     * takes everything through them; the buried 3x3 middle of the plinth is frame. No bay: the miner's one upgrade, its
+     * nanite strain, goes into its window. Formed, it is drawn piece by piece from the approved voxel model
+     * (tools/late_models/machines_ref, export_late.js industrial_miner): the frame turns into {@code industrial_miner_shell}.
+     */
+    public static final LateMultiblockPattern INDUSTRIAL_MINER = new LateMultiblockPattern(1,
+            new String[]{"PPPPP", "PCCCP", "PCCCP", "PCCCP", "PPPPP"},
+            new String[]{"..K..", ".....", "C...C", ".....", "..C.."},
+            new String[]{"..C..", ".....", "C...C", ".....", "..C.."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".CCC.", "CCCCC", "CCCCC", "CCCCC", ".CCC."},
+            new String[]{".....", ".....", "..C..", ".....", "....."},
+            new String[]{".....", ".....", "..C..", ".....", "....."})
+            .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.INDUSTRIAL_MINER_FRAME.get(), null)
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.INDUSTRIAL_MINER_SHELL.get());
+
+    /**
+     * Electromagnet (the magnet accelerator) "Clear cage" 5x5x7, of structural blocks; not a late machine: its own core
+     * ({@link com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity}) with its slots, coil, instability,
+     * resonance, field and quench only asks this pattern. A full 5x5 plinth; a post on each of its corners, five layers
+     * high, holding the full 5x5 lid; in the lowest of those layers the 3x3 podium with the core on its walkway in front
+     * of it; on the podium the lower coil holder (F), under the lid the upper one, in the middle; the rest of those five
+     * layers air (the coil turns between the holders). Ports go into the sixteen outer plinth cells (P) on any side; the
+     * magnet needs an input (items and fluids), an output and an energy port and takes everything through them; the
+     * buried 3x3 middle of the plinth is casing. No bay: its one upgrade, Phase Lock, goes into its window, as its coil
+     * does. Formed, it is drawn piece by piece from the approved voxel model (tools/late_models/machines_ref,
+     * export_late.js electromagnet): the structural blocks and the coil holders turn into {@code electromagnet_frame}.
+     */
+    public static final LateMultiblockPattern ELECTROMAGNET = new LateMultiblockPattern(1,
+            new String[]{"PPPPP", "PCCCP", "PCCCP", "PCCCP", "PPPPP"},
+            new String[]{"C.K.C", ".CCC.", ".CCC.", ".CCC.", "C...C"},
+            new String[]{"C...C", ".....", "..F..", ".....", "C...C"},
+            new String[]{"C...C", ".....", ".....", ".....", "C...C"},
+            new String[]{"C...C", ".....", ".....", ".....", "C...C"},
+            new String[]{"C...C", ".....", "..F..", ".....", "C...C"},
+            new String[]{"CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC"})
+            .withBlocks(() -> com.jykito.industrialcore.block.ModBlocks.STRUCTURAL_BLOCK.get(), null)
+            .fixed(() -> com.jykito.industrialcore.block.ModBlocks.COIL_HOLDER.get())
+            .framed(() -> com.jykito.industrialcore.block.ModBlocks.ELECTROMAGNET_FRAME.get());
 }

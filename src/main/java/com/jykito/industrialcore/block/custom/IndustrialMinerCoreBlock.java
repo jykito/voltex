@@ -2,10 +2,10 @@ package com.jykito.industrialcore.block.custom;
 
 import com.jykito.industrialcore.block.entity.IndustrialMinerCoreBlockEntity;
 import com.jykito.industrialcore.block.entity.ModBlockEntities;
-import com.jykito.industrialcore.miner.IndustrialMinerStructure;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -30,13 +30,18 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Industrial miner core: the middle of the front on the second layer of the structure (see IndustrialMinerStructure).
- * A formed core is not drawn as a block; IndustrialMinerBER draws the model of the whole machine.
+ * Industrial miner core: the controlling block of the industrial miner multiblock
+ * ({@link com.jykito.industrialcore.multiblock.LateMachines#INDUSTRIAL_MINER}), at the foot of the front leg.
+ * <p>
+ * RMB opens the window once the miner is formed; before that it says what keeps it from forming (the first block out of
+ * place, or the port kind it still lacks). Formed, the miner is drawn piece by piece, as the late machines are
+ * ({@link LateFrameBlock}): FORMED (the late cores' own property) shows the core's piece of the model.
  */
 public class IndustrialMinerCoreBlock extends BaseEntityBlock {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+    /** The miner is formed and drawn piece by piece: the blockstate shows the core's own piece of the model. */
+    public static final BooleanProperty FORMED = LateMachineCoreBlock.FORMED;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public IndustrialMinerCoreBlock(BlockBehaviour.Properties props) {
@@ -54,9 +59,10 @@ public class IndustrialMinerCoreBlock extends BaseEntityBlock {
         builder.add(FACING, FORMED, LIT);
     }
 
+    /** Formed or not, the core shows its model: unformed the plain core, formed its piece of the miner. */
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(FORMED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+        return RenderShape.MODEL;
     }
 
     @Nullable
@@ -72,30 +78,32 @@ public class IndustrialMinerCoreBlock extends BaseEntityBlock {
                 (lvl, pos, st, be) -> be.tick(lvl, pos, st));
     }
 
-    /** Formed: the window; not formed: which cell is in the way, so you do not hunt for it across the build. */
+    /** Formed: the window; not formed: what is in the way, so you do not hunt for it across the build. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof IndustrialMinerCoreBlockEntity core)) return InteractionResult.PASS;
-        if (state.getValue(FORMED)) {
-            NetworkHooks.openScreen((ServerPlayer) player, core, pos);
+        // an unformed miner does not open its window: the first thing out of place says more
+        MutableComponent miss = core.firstMismatch(level, pos, state);
+        if (miss != null) {
+            player.displayClientMessage(miss.withStyle(ChatFormatting.RED), false);
             return InteractionResult.CONSUME;
         }
-        IndustrialMinerStructure.Problem p = IndustrialMinerStructure.check(level, pos, state.getValue(FACING));
-        if (p == null) player.sendSystemMessage(Component.translatable("msg.industrial_core.industrial_miner.forming"));
-        else player.sendSystemMessage(Component.translatable(p.expected() == 'F'
-                        ? "msg.industrial_core.industrial_miner.need_frame" : "msg.industrial_core.industrial_miner.blocked",
-                p.pos().getX(), p.pos().getY(), p.pos().getZ()));
+        NetworkHooks.openScreen((ServerPlayer) player, core, pos);
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * Broken core: its output and nanites fall out, and the miner's shell turns back into frames (the hidden ports show
+     * again) before the entity goes.
+     */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock() && level.getBlockEntity(pos) instanceof IndustrialMinerCoreBlockEntity core) {
             var out = core.getOutput();
             for (int i = 0; i < out.getSlots(); i++) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), out.getStackInSlot(i));
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), core.getNanites().getStackInSlot(0));
-            core.unform();
+            if (!level.isClientSide) core.dismantle(level);
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }

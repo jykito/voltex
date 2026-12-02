@@ -1,6 +1,5 @@
 {
   "variants": {
-    "formed=false": { "model": "industrial_core:block/miner_casing" },
-    "formed=true":  { "model": "industrial_core:block/miner_casing" }
+    "": { "model": "industrial_core:block/miner_casing" }
   }
 }

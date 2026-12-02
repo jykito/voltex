@@ -5,193 +5,58 @@ import com.jykito.industrialcore.block.entity.ElectromagnetCoreBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.WeakHashMap;
-
+/**
+ * The electromagnet's renderer: the formed magnet as every machine drawn piece by piece ({@link LateFramedRenderer}: the
+ * moving light, the hidden ports, the coil of the inserted tier turning between the holders while it works), and over
+ * it the magnetic field the core always drew: two fans of arcs either side of the coil's axis, which brighten, breathe
+ * faster and reach further out as instability grows. The field is drawn only with a coil in the core; its middle is
+ * the coil's ({@link ElectromagnetCoreBlockEntity#FIELD_BACK}, {@link ElectromagnetCoreBlockEntity#FIELD_UP}). The field
+ * is drawn after the particles ({@link #onRenderLevel}), not with the block entities. How far it reaches is the core
+ * block entity's render box on 1.20.1 ({@link ElectromagnetCoreBlockEntity#getRenderBoundingBox()}).
+ */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = com.jykito.industrialcore.IndustrialCore.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
-public class ElectromagnetCoreBER implements BlockEntityRenderer<ElectromagnetCoreBlockEntity> {
+public class ElectromagnetCoreBER extends LateFramedRenderer<ElectromagnetCoreBlockEntity> {
 
-    // DEBUG: draw the bare geometry in a solid colour without textures (bake diagnostics). false = normal render.
-    private static final boolean DEBUG_GEOMETRY = false;
-
-    public static final ResourceLocation BODY_MODEL   = new ResourceLocation("industrial_core", "block/electromagnet_body");
-    public static final ResourceLocation PILONS_MODEL = new ResourceLocation("industrial_core", "block/electromagnet_pilons");
-    public static final ResourceLocation COIL_MODEL   = new ResourceLocation("industrial_core", "block/electromagnet_copper_coil");
-    public static final ResourceLocation COIL_MODEL_2 = new ResourceLocation("industrial_core", "block/electromagnet_superconductor_coil");
-    public static final ResourceLocation COIL_MODEL_3 = new ResourceLocation("industrial_core", "block/electromagnet_graviton_coil");
-    // "Current": the same OBJs with a mask of glowing pixels (tools/texture_viewer/export_magnet_glow.js), drawn on top at full brightness
-    public static final ResourceLocation BODY_GLOW    = new ResourceLocation("industrial_core", "block/electromagnet_body_glow");
-    public static final ResourceLocation PILONS_GLOW  = new ResourceLocation("industrial_core", "block/electromagnet_pilons_glow");
-    public static final ResourceLocation COIL_GLOW_2  = new ResourceLocation("industrial_core", "block/electromagnet_superconductor_coil_glow");
-    public static final ResourceLocation COIL_GLOW_3  = new ResourceLocation("industrial_core", "block/electromagnet_graviton_coil_glow");
-
-    private static final float SCALE = 8f;
-    private static final float OFF_X = 0f;
-    private static final float OFF_Y = -1.5f;
-    private static final float OFF_Z = 3.5f;
-    private static final float AXIS_Z = -0.0625f;
-
-    public ElectromagnetCoreBER(BlockEntityRendererProvider.Context ctx) {}
+    public ElectromagnetCoreBER(BlockEntityRendererProvider.Context ctx) {
+        super(ctx);
+    }
 
     @Override
     public void render(ElectromagnetCoreBlockEntity be, float partialTick, PoseStack ps,
                        MultiBufferSource buf, int light, int overlay) {
+        super.render(be, partialTick, ps, buf, light, overlay);
         BlockState state = be.getBlockState();
-        if (!(state.getBlock() instanceof ElectromagnetCoreBlock)) return;
-        if (!state.getValue(ElectromagnetCoreBlock.FORMED)) return;
-
-        Minecraft mc = Minecraft.getInstance();
-        BakedModel missing = mc.getModelManager().getMissingModel();
-        BakedModel body   = mc.getModelManager().getModel(BODY_MODEL);
-        BakedModel pilons = mc.getModelManager().getModel(PILONS_MODEL);
-        int coilTier = be.getCoilTier(); // the coil is drawn ONLY when inserted (tier>0), model by tier
-        BakedModel coil = coilTier == 0 ? missing : mc.getModelManager().getModel(
-                coilTier == 3 ? COIL_MODEL_3 : coilTier == 2 ? COIL_MODEL_2 : COIL_MODEL);
-        if (body == missing && pilons == missing && coil == missing) return;
-
+        if (!(state.getBlock() instanceof ElectromagnetCoreBlock) || !state.getValue(ElectromagnetCoreBlock.FORMED)) return;
         float yDeg = switch (state.getValue(ElectromagnetCoreBlock.FACING)) {
             case WEST  -> 90f;
             case SOUTH -> 180f;
             case EAST  -> 270f;
             default    -> 0f;
         };
-        float ang = be.getSpinAngle(partialTick); // accumulated angle of the columns/coil (smooth spin-up in the BE)
-
         FIELDS.put(be, yDeg); // magnetic field: drawn later in the frame, after the particles (onRenderLevel)
-
-        if (DEBUG_GEOMETRY) {
-            ps.pushPose();
-            ps.translate(0.5, 0.5, 0.5);
-            ps.mulPose(Axis.YP.rotationDegrees(yDeg));
-            ps.translate(OFF_X, OFF_Y, OFF_Z);
-            ps.scale(SCALE, SCALE, SCALE);
-            VertexConsumer dvc = buf.getBuffer(ModRenderTypes.debugGeo());
-            if (body != missing) renderGeoDebug(body, ps, dvc, 40, 255, 40);
-            ps.pushPose();
-            ps.translate(0, 0, AXIS_Z);
-            ps.mulPose(Axis.YP.rotationDegrees(ang));
-            ps.translate(0, 0, -AXIS_Z);
-            if (coil   != missing) renderGeoDebug(coil,   ps, dvc, 255, 40, 40);
-            if (pilons != missing) renderGeoDebug(pilons, ps, dvc, 40, 40, 255);
-            ps.popPose();
-            ps.popPose();
-            return;
-        }
-        var mm = mc.getModelManager();
-        BakedModel coilGlow = coilTier == 3 ? mm.getModel(COIL_GLOW_3) : coilTier == 2 ? mm.getModel(COIL_GLOW_2) : missing; // copper does not glow
-        renderModels(ps, buf, yDeg, ang, body, pilons, coil, mm.getModel(BODY_GLOW), mm.getModel(PILONS_GLOW), coilGlow,
-                sampleLight(be), overlay);
-    }
-
-    // Light for the whole model. The core sits inside the structure where it is dark (this caused the "dark rectangles", which is why
-    // FULL_BRIGHT used to be there); we take the brightest block/sky light from points around the magnet. The points are symmetric: facing does not matter.
-    private static final int[][] LIGHT_PROBES;
-    static {
-        java.util.List<int[]> p = new java.util.ArrayList<>();
-        for (int d : new int[]{-9, -5, 5, 9}) for (int y : new int[]{0, 4, 8}) { p.add(new int[]{d, y, 0}); p.add(new int[]{0, y, d}); }
-        p.add(new int[]{0, 10, 0});
-        LIGHT_PROBES = p.toArray(new int[0][]);
-    }
-
-    private static int sampleLight(ElectromagnetCoreBlockEntity be) {
-        Level level = be.getLevel();
-        if (level == null) return LightTexture.FULL_BRIGHT;
-        BlockPos c = be.getBlockPos();
-        int block = 0, sky = 0;
-        for (int[] o : LIGHT_PROBES) {
-            int packed = LevelRenderer.getLightColor(level, c.offset(o[0], o[1], o[2]));
-            block = Math.max(block, LightTexture.block(packed));
-            sky = Math.max(sky, LightTexture.sky(packed));
-        }
-        return LightTexture.pack(block, sky);
-    }
-
-    /**
-     * Body, columns and coil (tier 0 = no coil) from the core block, without the field. For the structure preview in the guide, where
-     * there is no block entity.
-     */
-    public static void renderModels(PoseStack ps, MultiBufferSource buf, float yDeg, float ang, int coilTier, int overlay) {
-        var mm = Minecraft.getInstance().getModelManager();
-        BakedModel coil = coilTier == 0 ? mm.getMissingModel() : mm.getModel(coilTier == 3 ? COIL_MODEL_3 : coilTier == 2 ? COIL_MODEL_2 : COIL_MODEL);
-        BakedModel none = mm.getMissingModel();   // the guide has no world light: everything at full brightness, no masks needed
-        renderModels(ps, buf, yDeg, ang, mm.getModel(BODY_MODEL), mm.getModel(PILONS_MODEL), coil, none, none, none,
-                LightTexture.FULL_BRIGHT, overlay);
-    }
-
-    /** Models at light {@code light}, on top the "current" masks (glow) at full brightness with the same render type: depth matches. */
-    private static void renderModels(PoseStack ps, MultiBufferSource buf, float yDeg, float ang,
-                                     BakedModel body, BakedModel pilons, BakedModel coil,
-                                     BakedModel bodyGlow, BakedModel pilonsGlow, BakedModel coilGlow, int light, int overlay) {
-        BakedModel missing = Minecraft.getInstance().getModelManager().getMissingModel();
-        ps.pushPose();
-        ps.translate(0.5, 0.5, 0.5);
-        ps.mulPose(Axis.YP.rotationDegrees(yDeg));
-        ps.translate(OFF_X, OFF_Y, OFF_Z);
-        ps.scale(SCALE, SCALE, SCALE);
-
-        RenderType rt = ModRenderTypes.solidModel(TextureAtlas.LOCATION_BLOCKS); // cull of closed models (config cullSolidFaces)
-        VertexConsumer vc = buf.getBuffer(rt);
-
-        if (body != missing) renderQuads(body, ps, vc, light, overlay);
-        if (bodyGlow != missing) renderQuads(bodyGlow, ps, vc, LightTexture.FULL_BRIGHT, overlay);
-
-        // the columns and the coil spin in OPPOSITE directions around the vertical axis
-        if (pilons != missing) {
-            ps.pushPose();
-            ps.translate(0, 0, AXIS_Z);
-            ps.mulPose(Axis.YP.rotationDegrees(ang));
-            ps.translate(0, 0, -AXIS_Z);
-            renderQuads(pilons, ps, vc, light, overlay);
-            if (pilonsGlow != missing) renderQuads(pilonsGlow, ps, vc, LightTexture.FULL_BRIGHT, overlay);
-            ps.popPose();
-        }
-        if (coil != missing) {
-            ps.pushPose();
-            ps.translate(0, 0, AXIS_Z);
-            ps.mulPose(Axis.YP.rotationDegrees(-ang));
-            ps.translate(0, 0, -AXIS_Z);
-            renderQuads(coil, ps, vc, light, overlay);
-            if (coilGlow != missing) renderQuads(coilGlow, ps, vc, LightTexture.FULL_BRIGHT, overlay);
-            ps.popPose();
-        }
-
-        ps.popPose();
     }
 
     // ── Magnetic field: two fans of arcs (blue/red) on the sides ────────────────────────────────
-    // Canonical NORTH frame: coil axis = vertical x=0, z=3; centre (0,3,3). YP(yDeg) rotates by facing.
+    // Canonical NORTH frame: coil axis = vertical x=0, z=CZ; centre (0,CY,CZ) from the middle of the core's block.
+    // YP(yDeg) rotates by facing.
     private static final int ARC_SEGS = 24;
-    private static final float CY = 3f, CZ = 3f;
-    // {half-height, outward reach}: nested arcs; reach < height -> gentle vertical bows, not loops.
-    // Max reach 2.9 < 3.5 (half-width of the body) -> the arcs stay within the footprint.
+    private static final float CY = (float) ElectromagnetCoreBlockEntity.FIELD_UP, CZ = (float) ElectromagnetCoreBlockEntity.FIELD_BACK;
+    // {half-height, outward reach}: nested arcs; reach < height -> gentle vertical bows, not loops. Sized for the old 7
+    // wide cage (max reach 2.9 < its half-width 3.5) and kept as they were: at rest the outer one reaches 0.4 block past
+    // the posts of the 5 wide cage.
     private static final float[][] ARCS = {
         {1.4f, 0.8f}, {1.9f, 1.3f}, {2.4f, 1.8f}, {2.9f, 2.3f}, {3.3f, 2.9f}
     };
@@ -251,7 +116,7 @@ public class ElectromagnetCoreBER implements BlockEntityRenderer<ElectromagnetCo
         Vector3f cam = mat.invert(SCR_INV).transformPosition(SCR_CAM.set(0, 0, 0)); // camera in local space (scratch)
 
         VertexConsumer vc = buf.getBuffer(ModRenderTypes.magnetField());
-        for (float[] a : ARCS) {                                        // base arcs (within the footprint)
+        for (float[] a : ARCS) {                                        // base arcs
             drawArc(vc, mat, cam, -1f, a[0], a[1], time, flowSpeed, baseAlpha, pulse, 0.35f, 0.65f, 1.0f);
             drawArc(vc, mat, cam, +1f, a[0], a[1], time, flowSpeed, baseAlpha, pulse, 1.0f, 0.35f, 0.35f);
         }
@@ -312,42 +177,4 @@ public class ElectromagnetCoreBER implements BlockEntityRenderer<ElectromagnetCo
     }
 
     private static int clampByte(float v) { return (int) Mth.clamp(v, 0f, 255f); }
-
-    /** DEBUG: draws all model quads in a solid colour (positions from the baked vertices). */
-    private static void renderGeoDebug(BakedModel model, PoseStack ps, VertexConsumer vc, int r, int g, int b) {
-        Matrix4f mat = ps.last().pose();
-        for (BakedQuad q : allQuads(model)) {
-            int[] d = q.getVertices();
-            int stride = d.length / 4;
-            for (int i = 0; i < 4; i++) {
-                float x = Float.intBitsToFloat(d[i * stride]);
-                float y = Float.intBitsToFloat(d[i * stride + 1]);
-                float z = Float.intBitsToFloat(d[i * stride + 2]);
-                vc.vertex(mat, x, y, z).color(r, g, b, 255).endVertex();
-            }
-        }
-    }
-
-    private static void renderQuads(BakedModel model, PoseStack ps, VertexConsumer vc, int light, int overlay) {
-        PoseStack.Pose pose = ps.last();
-        for (BakedQuad q : allQuads(model)) {
-            vc.putBulkData(pose, q, 1f, 1f, 1f, light, overlay);
-        }
-    }
-
-    private static final WeakHashMap<BakedModel, List<BakedQuad>> QUAD_CACHE = new WeakHashMap<>();
-    private static List<BakedQuad> allQuads(BakedModel model) {
-        return QUAD_CACHE.computeIfAbsent(model, m -> {
-            RandomSource r = RandomSource.create();
-            List<BakedQuad> list = new ArrayList<>(m.getQuads(null, null, r, ModelData.EMPTY, null));
-            for (Direction d : Direction.values()) list.addAll(m.getQuads(null, d, r, ModelData.EMPTY, null));
-            return list;
-        });
-    }
-
-    @Override
-    public boolean shouldRenderOffScreen(ElectromagnetCoreBlockEntity be) { return false; } // frustum culling (the bbox covers body + field)
-
-    @Override
-    public int getViewDistance() { return 128; }
 }

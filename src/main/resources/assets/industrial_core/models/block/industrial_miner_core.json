@@ -1,8 +1,9 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
-    "front": "industrial_core:block/machine/industrial_miner_core_front",
+    "top": "industrial_core:block/machine/industrial_miner_core_top",
+    "bottom": "industrial_core:block/machine/industrial_miner_core_bottom",
     "side": "industrial_core:block/machine/industrial_miner_core_side",
-    "top": "industrial_core:block/machine/industrial_miner_core_top"
+    "front": "industrial_core:block/machine/industrial_miner_core_front"
   }
 }

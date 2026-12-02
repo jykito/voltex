@@ -44,6 +44,8 @@ public class IndustrialCore {
         ModFeatures.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenuTypes.register(modEventBus);
+        // chemical multiblock ports: registered only when Mekanism is installed (Mekanism classes stay in compat/mekanism)
+        com.jykito.industrialcore.compat.mekanism.ChemicalPorts.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModCreativeTab.CREATIVE_MODE_TABS.register(modEventBus);
         com.jykito.industrialcore.module.DrillFilterModifier.register(modEventBus);

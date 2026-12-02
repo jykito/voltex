@@ -1,0 +1,30 @@
+{
+  "__comment": "The author's pick (2026-11-28): a pressurized tube on the side the chemical comes in, the port frame, a basic chemical tank; only with Mekanism.",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "T",
+    "F",
+    "B"
+  ],
+  "key": {
+    "T": {
+      "item": "mekanism:basic_pressurized_tube"
+    },
+    "F": {
+      "item": "industrial_core:port_frame"
+    },
+    "B": {
+      "item": "mekanism:basic_chemical_tank"
+    }
+  },
+  "result": {
+    "item": "industrial_core:chemical_input_port",
+    "count": 1
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ]
+}

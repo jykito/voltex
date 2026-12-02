@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "industrial_core:block/drill_beacon"
-    }
+    "facing=north": {"model":"industrial_core:block/drill_beacon","y":180},
+    "facing=east": {"model":"industrial_core:block/drill_beacon","y":270},
+    "facing=south": {"model":"industrial_core:block/drill_beacon"},
+    "facing=west": {"model":"industrial_core:block/drill_beacon","y":90}
   }
 }
