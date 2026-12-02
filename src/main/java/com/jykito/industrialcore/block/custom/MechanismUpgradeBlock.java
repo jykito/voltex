@@ -1,5 +1,7 @@
 package com.jykito.industrialcore.block.custom;
 
+import com.jykito.industrialcore.api.UpgradeKind;
+import com.jykito.industrialcore.api.VoltexUpgradeKinds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +12,8 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import org.jetbrains.annotations.Nullable;
+
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
@@ -27,10 +31,37 @@ import java.util.List;
  * </ul>
  * In a machine drawn piece by piece it is {@link #HIDDEN} while the machine is formed: the core's renderer draws its card
  * in the bay instead. It stays solid and keeps its own drop.
+ * <p>
+ * Add-on kinds (API): an add-on registers its own {@link UpgradeKind} with {@link VoltexUpgradeKinds#register} and makes
+ * its blocks with {@link #MechanismUpgradeBlock(Properties, UpgradeKind, int)}. Such a block has no {@link #kind()}
+ * (null), only {@link #upgradeKind()}; it stands only in the bay slots an add-on pattern declares for its kind
+ * ({@code LateMultiblockPattern.bayKind} or {@code bayAny}), never in Voltex's own machines, and the add-on's core applies
+ * its effect. HIDDEN works the same for it. Its blockstate file needs one {@code ""} variant, as Voltex's own; the item,
+ * the loot table, the mineable tag and the tooltip (override {@link #appendHoverText}) are the add-on's.
  */
 public class MechanismUpgradeBlock extends Block {
 
-    public enum Kind { PARALLEL, SPEED, NO_PAUSE }
+    /** The built-in kinds, by their {@link UpgradeKind} ({@link #upgradeKind()}). */
+    public enum Kind {
+        PARALLEL, SPEED, NO_PAUSE;
+
+        /** The registered kind this one stands for. */
+        public UpgradeKind upgradeKind() {
+            return switch (this) {
+                case PARALLEL -> VoltexUpgradeKinds.PARALLEL;
+                case SPEED -> VoltexUpgradeKinds.SPEED;
+                case NO_PAUSE -> VoltexUpgradeKinds.NO_PAUSE;
+            };
+        }
+
+        /** The built-in kind a registered kind stands for, or null for an add-on's kind. */
+        public static @Nullable Kind of(UpgradeKind kind) {
+            if (kind == VoltexUpgradeKinds.PARALLEL) return PARALLEL;
+            if (kind == VoltexUpgradeKinds.SPEED) return SPEED;
+            if (kind == VoltexUpgradeKinds.NO_PAUSE) return NO_PAUSE;
+            return null;
+        }
+    }
 
     /** Not drawn: the formed machine shows it as a card in its bay. Set and cleared by the core. */
     public static final BooleanProperty HIDDEN = BooleanProperty.create("hidden");
@@ -42,13 +73,32 @@ public class MechanismUpgradeBlock extends Block {
     /** A batch's energy in per mille of the recipe's (FE/t times operations times time), by speed tier I, II, III. */
     public static final int[] SPEED_ENERGY_PERMILLE = {1100, 1250, 1500};
 
-    private final Kind kind;
+    private final @Nullable Kind kind;
+    private final UpgradeKind upgradeKind;
     private final int tier;
 
     /** @param tier 1 to 3 for parallel and speed; 1 for the no-pause block */
     public MechanismUpgradeBlock(Properties props, Kind kind, int tier) {
         super(props);
         this.kind = kind;
+        this.upgradeKind = kind.upgradeKind();
+        this.tier = tier;
+        registerDefaultState(stateDefinition.any().setValue(HIDDEN, false));
+    }
+
+    /**
+     * An upgrade block of any registered kind (API, for add-on kinds; a built-in kind makes a block like the constructor
+     * above).
+     *
+     * @param tier 1 to the kind's {@link UpgradeKind#maxTier()}
+     * @throws IllegalArgumentException for a tier out of that range
+     */
+    public MechanismUpgradeBlock(Properties props, UpgradeKind kind, int tier) {
+        super(props);
+        if (tier < 1 || tier > kind.maxTier())
+            throw new IllegalArgumentException("upgrade kind " + kind.id() + " has tiers 1 to " + kind.maxTier() + ", not " + tier);
+        this.kind = Kind.of(kind);
+        this.upgradeKind = kind;
         this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(HIDDEN, false));
     }
@@ -63,7 +113,10 @@ public class MechanismUpgradeBlock extends Block {
         return state.getValue(HIDDEN) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }
 
-    public Kind kind() { return kind; }
+    /** The built-in kind, or null for a block of an add-on's kind ({@link #upgradeKind()} has it). */
+    public @Nullable Kind kind() { return kind; }
+    /** The block's kind, built-in or an add-on's. */
+    public UpgradeKind upgradeKind() { return upgradeKind; }
     public int tier() { return tier; }
 
     /** Operations this block adds to the base parallel; 0 for other kinds. */
@@ -80,6 +133,7 @@ public class MechanismUpgradeBlock extends Block {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tip, TooltipFlag flag) {
+        if (kind == null) return;   // an add-on's kind: its block adds its own lines
         String key = "tooltip.industrial_core.mechanism_upgrade.";
         switch (kind) {
             case PARALLEL -> tip.add(Component.translatable(key + "parallel_" + tier, parallelBonus()).withStyle(ChatFormatting.GRAY));

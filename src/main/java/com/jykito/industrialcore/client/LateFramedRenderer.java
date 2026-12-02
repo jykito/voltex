@@ -72,8 +72,12 @@ import java.util.function.Function;
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
  *   sides. Where a hidden upgrade stands in a bay cell: the bay piece without its floor and tier lamps, the upgrade's
  *   card (its kind's sign) and, under a parallel or speed card, the three lamps lit by its tier (I the middle one, II the
- *   outer two, III all three); every group with kinds is drawn this way, by the block in the quad's cell.</li>
+ *   outer two, III all three); every group with kinds is drawn this way, by the block in the quad's cell. An upgrade of
+ *   an add-on's kind (API, {@link com.jykito.industrialcore.api.VoltexUpgradeKinds}) takes the frames the export wrote
+ *   for its block; without them its card (a quad of a group named {@code card*}) shows the kind's sign texture and its
+ *   lamps (a group named {@code lamp*}) the parallel lamps of its tier ({@link #addonFrames}, {@link #sign}).</li>
  * </ul>
+ * Add-on machines plug in through {@link com.jykito.industrialcore.api.client.FramedMachines} ({@link #registerAddon}).
  * The pieces go through their baked quads and the faces through their own quads, both in block render types on the
  * block atlas with the face shading the chunk gives, so they match the pieces next to them; glowing texels at full
  * light. The light of a cell is the brightest of the six around it (a hidden port or upgrade is dark inside).
@@ -135,13 +139,32 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         return machines;
     }
 
+    /** Add-on machines drawn here (API, {@link com.jykito.industrialcore.api.client.FramedMachines}), by core block. */
+    private static final Map<Block, Machine> ADDON_MACHINES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Draws an add-on's machine here (API): its core block, a {@link LateMachineCoreBlock} with FACING, FORMED and LIT, its
+     * framed pattern, its pieces and its live data. Voltex's own machines cannot be replaced.
+     *
+     * @throws IllegalArgumentException for a core of Voltex's own machines
+     */
+    public static void registerAddon(Block core, Machine machine) {
+        if (machines().containsKey(core)) throw new IllegalArgumentException("a Voltex machine's core: " + core);
+        ADDON_MACHINES.put(core, machine);
+    }
+
     private static Machine machineOf(BlockState state) {
-        return machines().get(state.getBlock());
+        return machineOf(state.getBlock());
+    }
+
+    private static Machine machineOf(Block core) {
+        Machine m = machines().get(core);
+        return m != null ? m : ADDON_MACHINES.get(core);
     }
 
     /** Whether {@code core} is the core of a machine drawn piece by piece here (the guide asks this of a schema's model). */
     public static boolean draws(Block core) {
-        return machines().containsKey(core);
+        return machineOf(core) != null;
     }
 
     private static ResourceLocation live(String machine) {
@@ -251,7 +274,7 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
      * @return false if {@code core} is not a machine drawn here
      */
     public static boolean renderGuide(Block core, Function<BlockPos, BlockState> schema, int tick, PoseStack ps, MultiBufferSource buffers) {
-        Machine machine = machines().get(core);
+        Machine machine = machineOf(core);
         if (machine == null) return false;
         LateMultiblockPattern pattern = machine.pattern();
         LateFrameBlock frame = (LateFrameBlock) pattern.frame();
@@ -265,7 +288,7 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
                 case CORE -> core.defaultBlockState().setValue(LateMachineCoreBlock.FACING, facing)
                         .setValue(LateMachineCoreBlock.FORMED, true).setValue(LateMachineCoreBlock.LIT, true);
                 // the cells whose casing (or fixed block) turns into the frame
-                case CASING, SOCKET, BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, FIXED ->
+                case CASING, SOCKET, BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, BAY_KIND, BAY_ANY, FIXED ->
                         upgrade ? s.setValue(MechanismUpgradeBlock.HIDDEN, true) : frame.placed(p, facing);
                 // glass and mechanism cells keep their blocks in the world; no framed machine has them, so the guide
                 // leaves them out
@@ -343,7 +366,18 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
             for (FramedLive.Quad q : g.quads()) {
                 BlockState s = cells.at(q.cell());
                 List<int[]> kf = null;
-                if (s.getBlock() instanceof MechanismUpgradeBlock up && hiddenUpgrade(s)) kf = g.kinds().getOrDefault(idOf(s), g.kinds().get(cardOf(up)));
+                if (s.getBlock() instanceof MechanismUpgradeBlock up && hiddenUpgrade(s)) {
+                    if (up.kind() != null) kf = g.kinds().getOrDefault(idOf(s), g.kinds().get(cardOf(up)));
+                    else {
+                        // an add-on's kind: the frames of its own block if the export has them; else a card shows the
+                        // kind's sign, the tier lamps light by its tier
+                        kf = addonFrames(e.getKey(), g, s, up);
+                        if (kf == null && e.getKey().startsWith("card")) {
+                            sign(vc, pose, q, up.upgradeKind(), cells, facing);
+                            continue;
+                        }
+                    }
+                }
                 else if (s.getBlock() instanceof MultiblockPortBlock port && hiddenPort(s)) kf = g.kinds().getOrDefault(idOf(s), g.kinds().get(portOf(port)));
                 if (kf == null || kf.isEmpty()) continue;
                 // a kind keeps its own cycle: its working frames, then the stopped one; a single frame stands still
@@ -366,7 +400,41 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
     }
 
-    /** The card of an upgrade block the export has no card for (an add-on's): the card of its kind. */
+    /**
+     * The frames of an upgrade of an add-on's kind in a group: those the export wrote for its block (by full id, then by
+     * path, as Voltex's own blocks are named); else, in a group named {@code lamp*}, the parallel lamps of its tier (I to
+     * III, a higher tier as III). Null if there are none: a {@code card*} group then shows the kind's sign.
+     */
+    private static List<int[]> addonFrames(String group, FramedLive.Group g, BlockState s, MechanismUpgradeBlock up) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        List<int[]> kf = g.kinds().get(id.toString());
+        if (kf == null) kf = g.kinds().get(id.getPath());
+        if (kf == null && group.startsWith("lamp")) kf = g.kinds().get("mechanism_parallel_" + Math.max(1, Math.min(3, up.tier())));
+        return kf;
+    }
+
+    /**
+     * The sign of an add-on's kind on a card quad: its sign texture stretched over the quad in the cell's light, the glow
+     * texture over it at full light if the kind has one. Both are on the block atlas, drawn into the cutout buffer of the
+     * live quads.
+     */
+    private static void sign(VertexConsumer vc, PoseStack.Pose pose, FramedLive.Quad q, com.jykito.industrialcore.api.UpgradeKind kind,
+                             Cells cells, Direction facing) {
+        Function<ResourceLocation, TextureAtlasSprite> atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+        signQuad(vc, pose, atlas.apply(kind.sign()), q, cells.shade(turned(q.dir(), facing)), cells.light(q.cell()));
+        if (kind.glow() != null) signQuad(vc, pose, atlas.apply(kind.glow()), q, 1f, LightTexture.FULL_BRIGHT);
+    }
+
+    private static void signQuad(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, FramedLive.Quad q, float shade, int light) {
+        float[] p = q.p();
+        Direction n = q.dir();
+        vertex(vc, pose, p, 0, sprite.getU0(), sprite.getV0(), shade, light, n);
+        vertex(vc, pose, p, 1, sprite.getU0(), sprite.getV1(), shade, light, n);
+        vertex(vc, pose, p, 2, sprite.getU1(), sprite.getV1(), shade, light, n);
+        vertex(vc, pose, p, 3, sprite.getU1(), sprite.getV0(), shade, light, n);
+    }
+
+    /** The card of an upgrade block of a built-in kind the export has no card for (an add-on's): the card of its kind. */
     private static String cardOf(MechanismUpgradeBlock up) {
         return switch (up.kind()) {
             case PARALLEL -> "mechanism_parallel_" + Math.max(1, Math.min(3, up.tier()));

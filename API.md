@@ -1,7 +1,8 @@
 # Voltex API
 
 Voltex 3.0.4 opens a set of extension points for add-ons. Everything below stays compatible within Voltex 3.x.
-The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports).
+The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports,
+3 adds add-on upgrade kinds for late multiblocks and add-on machines on the framed renderer).
 
 This is the Forge 1.20.1 edition. The NeoForge 1.21.1 edition is `API.md` on the `neoforge-1.21.1` branch.
 
@@ -129,6 +130,105 @@ The extension points are `extraTick(level)`, `initDefaults(mode, auto)` (call it
 `extraFits(tier)` (refuse taking the upgrade out while own contents would not fit) and `tankCount(tier)` (open fewer
 tanks, the ME ports open one per slot row). The block inherits the `dark` and `concealed` block state properties, so its
 blockstate file lists them.
+
+**Upgrade kinds (API 3).** Voltex has three kinds of late multiblock upgrade blocks: parallel, speed and no pause
+(`api.VoltexUpgradeKinds.PARALLEL`, `SPEED`, `NO_PAUSE`). An add-on registers kinds of its own, makes upgrade blocks of
+them and takes them in the bay slots of its own machines. Register a kind before its blocks are made; a static field is
+enough.
+
+```java
+public static final UpgradeKind EFFICIENCY = VoltexUpgradeKinds.register(
+        new ResourceLocation("mymod", "efficiency"), 3,                       // id, tiers 1 to 3
+        new ResourceLocation("mymod", "block/upgrade_sign_efficiency"),       // card sign
+        new ResourceLocation("mymod", "block/upgrade_sign_efficiency_glow"),  // its lit part, or null
+        "upgrade_kind.mymod.efficiency");                                     // name key
+
+// one block per tier
+BLOCKS.register("efficiency_upgrade_2",
+        () -> new MechanismUpgradeBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK), EFFICIENCY, 2));
+
+// bay slot 'e' takes the add-on's kind, 'a' an upgrade of any kind; both take casing for an empty slot
+public static final LateMultiblockPattern MY_REACTOR = new LateMultiblockPattern(1,
+        new String[]{"PPP", "PCP", "PPP"},
+        new String[]{"CKC", "CCe", "CCC"},
+        new String[]{"CCC", "CCa", "CCC"})
+        .bayKind('e', EFFICIENCY)
+        .bayAny('a');
+
+// the tier in the formed machine, 0 without one
+int tier = result.level(EFFICIENCY);                 // from MY_REACTOR.validate(level, corePos, facing)
+int same = coreBlockEntity.upgradeLevel(EFFICIENCY);  // in a LateMachineCoreBlockEntity subclass
+```
+
+- `bayKind(symbol, kinds...)` takes one or more kinds, `bayAny(symbol)` any registered kind, Voltex's included. Any
+  symbol but the built-in ones (`C G M K . P U p s n F`) can be declared; a symbol of the schema left undeclared stops
+  the pattern on first use.
+- The built-in symbols keep their meaning: `M` and `U` take only Voltex's kinds, `p`, `s` and `n` one Voltex kind each.
+  Voltex's own machines never take an add-on kind.
+- A machine takes one upgrade of each kind; a second one keeps it from forming (`Problem.DUPLICATE_UPGRADE`).
+- `Result.upgrades()` maps every kind in the machine to its tier, Voltex's kinds included. Voltex applies only its own
+  kinds; the effect of an add-on kind is the add-on core's work.
+- The block: `kind()` is null for an add-on kind, `upgradeKind()` gives the kind, `tier()` the tier. It hides inside a
+  formed framed machine like Voltex's (`HIDDEN`). The item, the loot table, the mineable tag and the blockstate file (one
+  `""` variant is enough) are the add-on's; override `appendHoverText` for a tooltip.
+- The core window lists the upgrades of add-on kinds by name, with the tier as a Roman numeral (none for a kind with one
+  tier). Put the name key into the add-on's lang files.
+
+**Framed add-on machines on the Voltex renderer (client, API 3).** A framed pattern (`LateMultiblockPattern.framed`)
+can be drawn by the same renderer as Voltex's late machines: the pieces under hidden ports and upgrades, the moving light
+and parts, the port faces, the bay cards and their tier lamps, and the formed view in the guide panel.
+
+```java
+// client setup
+FramedMachines.register(MyBlocks.REACTOR_CORE.get(), MyPatterns.MY_REACTOR,
+        ReactorPieces.SOCKET_PART, ReactorPieces.CARD_PART,
+        new ResourceLocation("mymod", "live/reactor.json"), 3, 4);   // reach sideways, up or down
+
+// EntityRenderersEvent.RegisterRenderers
+event.registerBlockEntityRenderer(MY_CORE_BE.get(), FramedMachines.renderer());
+```
+
+The core block is a `LateMachineCoreBlock` (it needs `FACING`, `FORMED` and `LIT`). `SOCKET_PART` and `CARD_PART` give,
+for each place of the pattern (`LateMultiblockPattern.place`), the frame part drawn under a hidden port or upgrade there,
+or -1. The card part is the bay piece without its floor and tier lamps: the card and the lamps fill that gap. In a guide
+chapter, a structure whose `"model"` is the core block's id (`"mymod:reactor_core"`) shows the formed machine working.
+
+Forge 1.20.1 asks the block entity for the render box. A core block entity that is a `LateMachineCoreBlockEntity` or a
+subclass takes the reach given to `register`; a core block entity of another class overrides `getRenderBoundingBox()`
+with that reach itself, or the machine disappears as soon as its core leaves the view.
+
+The live data (`live/<machine>.json` in the add-on's assets) is what the model exporter writes:
+
+```json
+{
+  "texture": "mymod:block/reactor_formed/live",
+  "atlas": [256, 256],
+  "groups": {
+    "card": { "period": 16,
+              "quads": [{ "cell": 23, "dir": "west", "p": [-0.8125, 1.9375, -0.8125, ...], "uv": [0, 0, 10, 10] }],
+              "kinds": { "efficiency_upgrade_1": [[50, 54, 60, 54], [70, 54, 80, 54]] } },
+    "lamp": { "period": 8,
+              "quads": [{ "cell": 23, "dir": "west", "p": [...], "uv": [0, 0, 2, 3] }],
+              "kinds": { "mechanism_parallel_1": [[243, 226, 249, 226]], "mechanism_parallel_2": [...], "mechanism_parallel_3": [...] } }
+  }
+}
+```
+
+- `texture` is the live atlas on the block atlas, `atlas` its size in texels.
+- A quad is four corners `p` in the core's block coordinates for the machine facing south (top left, bottom left, bottom
+  right, top right as seen from outside), its face `dir`, the place of its `cell` and its texel rectangle `uv` in the
+  group's tile.
+- A frame is the atlas position of the base tile (drawn in the cell's light) and of the glow tile (drawn at full light),
+  -1 for a tile the frame does not have. A list of frames is the working frames in order, then the stopped one.
+- For a hidden upgrade in a quad's cell the renderer takes the frames under the block's full id, then under its path.
+  An add-on kind without frames still shows: in a group whose name starts with `card` its quad shows the kind's sign
+  texture stretched over it (and the glow texture at full light); in a group whose name starts with `lamp` its lamps
+  take the parallel frames of its tier (`mechanism_parallel_1` to `_3`, a tier above 3 as 3), so the lamp group should
+  carry those. Draw the card as one quad over the whole tile and keep the sign opaque: it covers the slot's recess.
+  Voltex's own kinds have no such fallback: a slot that takes them (`U`, `p`, `s`, `n`, `bayAny`) needs their frames in
+  the export (`mechanism_parallel_1` to `_3`, `mechanism_speed_1` to `_3`, `mechanism_no_pause`), as Voltex's machines have.
+- Groups with `frames` instead of `kinds` are the moving light, drawn whatever stands in the cells; a moving part adds
+  `sets` and `steps`.
 
 **Guide panel models (client).** `api.client.GuideModels.register("mymod:reactor", coreBlockId, (pose, buffers, ticks) -> ...)`
 and use `"model": "mymod:reactor"` in the structure element of the add-on's guide chapter.

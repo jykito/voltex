@@ -10,6 +10,12 @@ package com.jykito.industrialcore.api;
  *   <li>{@link WandAssemblable}: multiblocks the structure wand completes.</li>
  *   <li>{@code LateMachineCoreBlock} / {@code LateMachineCoreBlockEntity} / {@code LateMultiblockPattern}: machines on the
  *       late multiblock logic, with own frame blocks, sockets and concealed (model-drawn) structures.</li>
+ *   <li>{@link VoltexUpgradeKinds} / {@link UpgradeKind}: add-on kinds of late multiblock upgrade blocks, made with
+ *       {@code new MechanismUpgradeBlock(props, kind, tier)}, taken in an add-on pattern's own bay slots
+ *       ({@code LateMultiblockPattern.bayKind} / {@code bayAny}), read with {@code Result.level(kind)} or
+ *       {@code LateMachineCoreBlockEntity.upgradeLevel(kind)}, listed in the core window and shown as bay cards.</li>
+ *   <li>{@link com.jykito.industrialcore.api.client.FramedMachines}: add-on late machines drawn piece by piece by the
+ *       Voltex renderer, bay cards and tier lamps included (client).</li>
  *   <li>Multiblock ports, for add-on multiblocks that accept Voltex ports and for add-on port types:
  *       {@code block.custom.MultiblockPortBlock} (the role is {@code kind()}: INPUT, OUTPUT, ENERGY, HEAT; {@code CONCEALED}),
  *       {@code block.entity.ItemFluidPortBlockEntity} (input or output by {@code isOutput()}, {@code mode()},
@@ -33,8 +39,12 @@ public final class VoltexApi {
      * 1: first public API (Voltex 3.0.4).
      * 2: multiblock ports in the API (port block and block entity, input/output role, finding ports) and ports with
      *    up to four tanks by upgrade, one fluid per tank.
+     * 3: add-on upgrade kinds for late multiblocks ({@link VoltexUpgradeKinds}, {@link UpgradeKind}, upgrade blocks of any
+     *    kind, the pattern's {@code bayKind} / {@code bayAny} slots, {@code Result.level}, the core's {@code upgradeLevel}),
+     *    listed in the core window and drawn as bay cards; add-on machines on the Voltex framed renderer
+     *    ({@code api.client.FramedMachines}).
      */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     private VoltexApi() {}
 }

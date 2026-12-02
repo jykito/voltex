@@ -1,5 +1,6 @@
 package com.jykito.industrialcore.multiblock;
 
+import com.jykito.industrialcore.api.UpgradeKind;
 import com.jykito.industrialcore.block.ModBlocks;
 import com.jykito.industrialcore.block.custom.MechanismUpgradeBlock;
 import com.jykito.industrialcore.block.custom.MultiblockPortBlock;
@@ -10,7 +11,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Fixed late multiblock shape in core axes: d inwards from the face, s sideways, h up.
@@ -22,11 +29,19 @@ import java.util.List;
  * M mechanism block (an upgrade block can stand in its place), K core, "." not checked,
  * P socket: a port, or casing as a blank plug, U bay slot: an upgrade block, or casing for an empty slot;
  * p, s, n: a bay slot of one kind (parallel, speed, no pause), that kind of upgrade or casing;
- * F: the machine's own fixed block ({@link #fixed}), such as the cryo chamber's refrigeration chambers.
+ * F: the machine's own fixed block ({@link #fixed}), such as the cryo chamber's refrigeration chambers;
+ * any other symbol: an add-on's bay slot ({@link #bayKind}, {@link #bayAny}).
  * There are no other substitutions: the shape is fixed.
  * <p>
- * A machine takes at most one upgrade of each kind ({@link MechanismUpgradeBlock.Kind}), in mechanism cells and bay slots
- * alike: a second one keeps it from forming ({@link Problem#DUPLICATE_UPGRADE}).
+ * A machine takes at most one upgrade of each kind ({@link UpgradeKind}), in mechanism cells and bay slots alike: a
+ * second one keeps it from forming ({@link Problem#DUPLICATE_UPGRADE}). M, U, p, s and n take only Voltex's built-in
+ * kinds ({@link MechanismUpgradeBlock#kind()} not null).
+ * <p>
+ * Add-on upgrade kinds (API, {@link com.jykito.industrialcore.api.VoltexUpgradeKinds}): an add-on pattern declares its
+ * own bay slot symbols after the constructor. {@link #bayKind} makes a symbol a bay slot that takes upgrades of the given
+ * kinds (or casing for an empty slot), {@link #bayAny} one that takes an upgrade of any kind, built-in or an add-on's
+ * (or casing). A symbol the constructor does not know waits for such a declaration; one still undeclared when the
+ * pattern is first used is an error. {@link Result#level} reads the tier of each kind in the formed machine.
  * <p>
  * Other mods can build their own machines on this pattern (API): {@link #withBlocks} swaps the casing and glass for
  * their own frame blocks, {@link #concealed()} marks a machine that hides its blocks when formed and is drawn by one
@@ -48,7 +63,11 @@ public final class LateMultiblockPattern {
      * Schema cells. The ordinal goes to the client GUI, so new values go at the end. {@link #PLAIN} is never in a schema:
      * it is what a concealed machine reports for a casing cell, where a port does not count.
      */
-    public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET, BAY, PLAIN, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, FIXED }
+    public enum Cell { CASING, GLASS, MECHANISM, CORE, ANY, SOCKET, BAY, PLAIN, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, FIXED,
+        /** A bay slot of an add-on pattern's own symbol ({@link #bayKind}): an upgrade of its kinds, or casing. */
+        BAY_KIND,
+        /** A bay slot of an add-on pattern's own symbol ({@link #bayAny}): an upgrade of any kind, or casing. */
+        BAY_ANY }
 
     /**
      * What is wrong with the structure. The ordinal goes to the client GUI, so new values go at the end.
@@ -61,16 +80,35 @@ public final class LateMultiblockPattern {
 
     /**
      * The check's outcome. The upgrades: {@code parallelBonus} operations over the base, {@code speedTier} 0 (none) to 3,
-     * {@code noPause} whether the no-pause block stands in the machine.
+     * {@code noPause} whether the no-pause block stands in the machine; {@code upgrades} the tier of every kind that
+     * stands in the machine, built-in and add-on kinds alike, in schema order ({@link #level}).
      */
     public record Result(Problem problem, Cell expected, BlockPos at,
                          List<BlockPos> inputs, List<BlockPos> outputs, List<BlockPos> energy, List<BlockPos> heat,
-                         int parallelBonus, int speedTier, boolean noPause, List<Socket> sockets) {
+                         int parallelBonus, int speedTier, boolean noPause, List<Socket> sockets,
+                         Map<UpgradeKind, Integer> upgrades) {
+
+        /** The outcome without upgrade levels, as before API 3. */
+        public Result(Problem problem, Cell expected, BlockPos at,
+                      List<BlockPos> inputs, List<BlockPos> outputs, List<BlockPos> energy, List<BlockPos> heat,
+                      int parallelBonus, int speedTier, boolean noPause, List<Socket> sockets) {
+            this(problem, expected, at, inputs, outputs, energy, heat, parallelBonus, speedTier, noPause, sockets, Map.of());
+        }
+
         public boolean formed() { return problem == Problem.NONE; }
+
+        /** The tier of the upgrade of this kind in the machine, 0 without one (or when it did not form). */
+        public int level(UpgradeKind kind) { return upgrades.getOrDefault(kind, 0); }
     }
 
-    private final Cell[][][] cells;   // [layer][d][s]
+    private final Cell[][][] cells;   // [layer][d][s]; null for a symbol still waiting for bayKind or bayAny
+    private final char[][][] symbols; // the schema's symbols, the same shape
     private final int coreLayer, coreRow, half;
+    /** Symbols in the schema the constructor did not know and no bayKind or bayAny has declared yet. */
+    private final Set<Character> pending = new LinkedHashSet<>();
+    /** The kinds each {@link #bayKind} symbol takes. */
+    private final Map<Character, Set<UpgradeKind>> bayKinds = new HashMap<>();
+    private final Set<Character> bayAny = new HashSet<>();
     private boolean advanced, needsHeat, concealed;
     private @org.jetbrains.annotations.Nullable java.util.function.Supplier<Block> casingBlock, glassBlock, frameBlock, fixedBlock;
 
@@ -89,14 +127,67 @@ public final class LateMultiblockPattern {
         this.coreRow = kRow;
         this.half = k >= 0 ? k : layers[0][0].length() / 2;
         this.cells = new Cell[layers.length][][];
+        this.symbols = new char[layers.length][][];
         for (int h = 0; h < layers.length; h++) {
             cells[h] = new Cell[layers[h].length][];
+            symbols[h] = new char[layers[h].length][];
             for (int d = 0; d < layers[h].length; d++) {
                 String row = layers[h][d];
                 cells[h][d] = new Cell[row.length()];
-                for (int s = 0; s < row.length(); s++) cells[h][d][s] = parse(row.charAt(s));
+                symbols[h][d] = row.toCharArray();
+                for (int s = 0; s < row.length(); s++) {
+                    cells[h][d][s] = parse(row.charAt(s));
+                    if (cells[h][d][s] == null) pending.add(row.charAt(s));
+                }
             }
         }
+    }
+
+    /**
+     * Declares {@code symbol} a bay slot of this pattern that takes an upgrade of one of {@code kinds} (API, for add-on
+     * kinds), or casing for an empty slot. Any symbol but the built-in ones (C G M K . P U p s n F).
+     *
+     * @throws IllegalArgumentException for a built-in symbol, one already declared, or no kinds
+     */
+    public LateMultiblockPattern bayKind(char symbol, UpgradeKind... kinds) {
+        if (kinds.length == 0) throw new IllegalArgumentException("bay slot '" + symbol + "' takes no kind");
+        declare(symbol, Cell.BAY_KIND);
+        bayKinds.put(symbol, Set.of(kinds));
+        return this;
+    }
+
+    /**
+     * Declares {@code symbol} a bay slot of this pattern that takes an upgrade of any registered kind, built-in or an
+     * add-on's (API), or casing for an empty slot.
+     *
+     * @throws IllegalArgumentException for a built-in symbol or one already declared
+     */
+    public LateMultiblockPattern bayAny(char symbol) {
+        declare(symbol, Cell.BAY_ANY);
+        bayAny.add(symbol);
+        return this;
+    }
+
+    private void declare(char symbol, Cell cell) {
+        if (parse(symbol) != null) throw new IllegalArgumentException("schema symbol '" + symbol + "' is built in");
+        if (bayKinds.containsKey(symbol) || bayAny.contains(symbol))
+            throw new IllegalArgumentException("schema symbol '" + symbol + "' is already declared");
+        for (int h = 0; h < cells.length; h++)
+            for (int d = 0; d < cells[h].length; d++)
+                for (int s = 0; s < cells[h][d].length; s++)
+                    if (symbols[h][d][s] == symbol) cells[h][d][s] = cell;
+        pending.remove(symbol);
+    }
+
+    /** A symbol of the schema is still undeclared: the pattern cannot be used. */
+    private void requireDeclared() {
+        if (!pending.isEmpty())
+            throw new IllegalStateException("unknown schema symbol(s) " + pending + ": declare them with bayKind or bayAny");
+    }
+
+    /** The kinds the bay slot at a schema cell takes if it is a {@link #bayKind} symbol, else null. */
+    private @org.jetbrains.annotations.Nullable Set<UpgradeKind> slotKinds(int h, int d, int s) {
+        return bayKinds.isEmpty() ? null : bayKinds.get(symbols[h][d][s]);
     }
 
     /** Tier two: advanced casing. */
@@ -155,7 +246,7 @@ public final class LateMultiblockPattern {
         return new int[]{place / (w * rows), (place / w) % rows, place % w};
     }
     /** The schema symbol at a place. */
-    public Cell cellAt(int place) { int[] c = cellOf(place); return cells[c[0]][c[1]][c[2]]; }
+    public Cell cellAt(int place) { requireDeclared(); int[] c = cellOf(place); return cells[c[0]][c[1]][c[2]]; }
     /** World position of a place. */
     public BlockPos toWorld(BlockPos core, Direction facing, int place) { int[] c = cellOf(place); return toWorld(core, facing, c[0], c[1], c[2]); }
     /** Where the core stands for a block at {@code pos} in place {@code place} of a machine facing {@code facing}. */
@@ -185,7 +276,7 @@ public final class LateMultiblockPattern {
             case 's' -> Cell.BAY_SPEED;
             case 'n' -> Cell.BAY_NO_PAUSE;
             case 'F' -> Cell.FIXED;
-            default -> throw new IllegalArgumentException("unknown schema symbol: " + c);
+            default -> null;   // an add-on's bay slot symbol, declared after the constructor (bayKind, bayAny)
         };
     }
 
@@ -195,11 +286,13 @@ public final class LateMultiblockPattern {
     }
 
     public Result validate(Level level, BlockPos core, Direction facing) {
+        requireDeclared();
         List<BlockPos> inputs = new ArrayList<>(), outputs = new ArrayList<>(), energy = new ArrayList<>(), heat = new ArrayList<>();
         List<Socket> sockets = new ArrayList<>();
         int parallelBonus = 0, speedTier = 0;
         boolean noPause = false;
-        java.util.EnumSet<MechanismUpgradeBlock.Kind> seen = java.util.EnumSet.noneOf(MechanismUpgradeBlock.Kind.class);
+        // the tier of each kind that stands in the machine, in schema order; a kind seen twice is a duplicate
+        Map<UpgradeKind, Integer> seen = new LinkedHashMap<>();
         for (int h = 0; h < cells.length; h++) {
             for (int d = 0; d < cells[h].length; d++) {
                 for (int s = 0; s < cells[h][d].length; s++) {
@@ -233,21 +326,21 @@ public final class LateMultiblockPattern {
                             }
                             yield b == casing() || frame;
                         }
-                        case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE -> {
-                            if (b instanceof MechanismUpgradeBlock up) yield slotTakes(want, up.kind());
+                        case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, BAY_KIND, BAY_ANY -> {
+                            if (b instanceof MechanismUpgradeBlock up) yield slotTakes(want, up, slotKinds(h, d, s));
                             yield b == casing() || frame;
                         }
                         case GLASS -> b == glass();
-                        case MECHANISM -> b instanceof MechanismUpgradeBlock || b == ModBlocks.MECHANISM_BLOCK.get();
+                        case MECHANISM -> mechanismTakes(b);
                         case FIXED -> b == fixedOrNull() || frame;
                         default -> true;
                     };
                     if (!ok) return fail(want == Cell.CASING && concealed ? Cell.PLAIN : want, p);
                     // an upgrade that stands where it may: one of each kind
                     if (b instanceof MechanismUpgradeBlock up) {
-                        if (!seen.add(up.kind()))
-                            return new Result(Problem.DUPLICATE_UPGRADE, Cell.ANY, p, List.of(), List.of(), List.of(), List.of(), 0, 0, false, List.of());
-                        switch (up.kind()) {
+                        if (seen.putIfAbsent(up.upgradeKind(), up.tier()) != null)
+                            return new Result(Problem.DUPLICATE_UPGRADE, Cell.ANY, p, List.of(), List.of(), List.of(), List.of(), 0, 0, false, List.of(), Map.of());
+                        if (up.kind() != null) switch (up.kind()) {
                             case PARALLEL -> parallelBonus = up.parallelBonus();
                             case SPEED -> speedTier = up.tier();
                             case NO_PAUSE -> noPause = true;
@@ -258,17 +351,31 @@ public final class LateMultiblockPattern {
         }
         Problem missing = inputs.isEmpty() ? Problem.NO_INPUT : outputs.isEmpty() ? Problem.NO_OUTPUT
                 : energy.isEmpty() ? Problem.NO_ENERGY : needsHeat && heat.isEmpty() ? Problem.NO_HEAT : Problem.NONE;
-        return new Result(missing, Cell.ANY, null, inputs, outputs, energy, heat, parallelBonus, speedTier, noPause, sockets);
+        return new Result(missing, Cell.ANY, null, inputs, outputs, energy, heat, parallelBonus, speedTier, noPause, sockets,
+                java.util.Collections.unmodifiableMap(seen));
     }
 
-    /** Whether a bay slot takes an upgrade of this kind: a slot of one kind takes only that kind. */
-    private static boolean slotTakes(Cell slot, MechanismUpgradeBlock.Kind kind) {
+    /**
+     * Whether a bay slot takes this upgrade: a slot of one built-in kind (p, s, n) only that kind, U any built-in kind,
+     * a {@link #bayKind} symbol only its kinds, a {@link #bayAny} symbol any kind at all.
+     *
+     * @param kinds the kinds of a {@link Cell#BAY_KIND} slot, else unused
+     */
+    private static boolean slotTakes(Cell slot, MechanismUpgradeBlock up, @org.jetbrains.annotations.Nullable Set<UpgradeKind> kinds) {
+        MechanismUpgradeBlock.Kind kind = up.kind();
         return switch (slot) {
             case BAY_PARALLEL -> kind == MechanismUpgradeBlock.Kind.PARALLEL;
             case BAY_SPEED -> kind == MechanismUpgradeBlock.Kind.SPEED;
             case BAY_NO_PAUSE -> kind == MechanismUpgradeBlock.Kind.NO_PAUSE;
-            default -> true;
+            case BAY_KIND -> kinds != null && kinds.contains(up.upgradeKind());
+            case BAY_ANY -> true;
+            default -> kind != null;   // U: any built-in kind, never an add-on's
         };
+    }
+
+    /** A mechanism cell: the mechanism block, or an upgrade of a built-in kind in its place. */
+    private static boolean mechanismTakes(Block b) {
+        return (b instanceof MechanismUpgradeBlock up && up.kind() != null) || b == ModBlocks.MECHANISM_BLOCK.get();
     }
 
     private static void addPort(MultiblockPortBlock port, BlockPos p, List<BlockPos> inputs, List<BlockPos> outputs, List<BlockPos> energy, List<BlockPos> heat) {
@@ -289,6 +396,7 @@ public final class LateMultiblockPattern {
 
     /** Every checked cell of the structure with its world position (core and "." cells skipped), for hiding a frame. */
     public void forEach(BlockPos core, Direction facing, java.util.function.BiConsumer<Cell, BlockPos> action) {
+        requireDeclared();
         for (int h = 0; h < cells.length; h++)
             for (int d = 0; d < cells[h].length; d++)
                 for (int s = 0; s < cells[h][d].length; s++) {
@@ -303,6 +411,7 @@ public final class LateMultiblockPattern {
      * In creative the blocks are free, otherwise they are taken from the inventory one by one.
      */
     public void build(Level level, BlockPos core, Direction facing, WandBuild wb) {
+        requireDeclared();
         for (int h = 0; h < cells.length; h++) {
             for (int d = 0; d < cells[h].length; d++) {
                 for (int s = 0; s < cells[h][d].length; s++) {
@@ -333,9 +442,10 @@ public final class LateMultiblockPattern {
         return switch (want) {
             case CASING -> (b instanceof MultiblockPortBlock && !concealed) || b == casing() || frame;
             case SOCKET -> b instanceof MultiblockPortBlock || b == casing() || frame;
-            case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE -> (b instanceof MechanismUpgradeBlock up && slotTakes(want, up.kind())) || b == casing() || frame;
+            case BAY, BAY_PARALLEL, BAY_SPEED, BAY_NO_PAUSE, BAY_KIND, BAY_ANY ->
+                    (b instanceof MechanismUpgradeBlock up && slotTakes(want, up, slotKinds(h, d, s))) || b == casing() || frame;
             case GLASS -> b == glass();
-            case MECHANISM -> b instanceof MechanismUpgradeBlock || b == ModBlocks.MECHANISM_BLOCK.get();
+            case MECHANISM -> mechanismTakes(b);
             case FIXED -> b == fixedOrNull() || frame;
             default -> true;
         };
@@ -383,6 +493,6 @@ public final class LateMultiblockPattern {
     }
 
     private static Result fail(Cell want, BlockPos p) {
-        return new Result(Problem.WRONG_BLOCK, want, p, List.of(), List.of(), List.of(), List.of(), 0, 0, false, List.of());
+        return new Result(Problem.WRONG_BLOCK, want, p, List.of(), List.of(), List.of(), List.of(), 0, 0, false, List.of(), Map.of());
     }
 }
