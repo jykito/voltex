@@ -1,6 +1,7 @@
 package com.jykito.industrialcore.client;
 
 import com.jykito.industrialcore.IndustrialCore;
+import com.jykito.industrialcore.api.client.PortFaces;
 import com.jykito.industrialcore.block.ModBlocks;
 import com.jykito.industrialcore.block.custom.LateFrameBlock;
 import com.jykito.industrialcore.block.custom.LateMachineCoreBlock;
@@ -84,9 +85,11 @@ import java.util.function.Function;
  *   ({@link ElectromagnetCoreBlockEntity#coilTick}): it turns slowly with the coil in and no recipe, at full speed while
  *   LIT, and holds the frame it stopped on.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
- *   sides. Where a hidden upgrade stands in a bay cell: the bay piece without its floor and tier lamps, the upgrade's
- *   card (its kind's sign) and, under a parallel or speed card, the three lamps lit by its tier (I the middle one, II the
- *   outer two, III all three); every group with kinds is drawn this way, by the block in the quad's cell. An upgrade of
+ *   sides: the face an add-on registered for its block (API, {@link PortFaces}, {@link #portFace}), else the one the
+ *   export wrote for its block, else the one of its role ({@link #portOf}). Where a hidden upgrade stands in a bay
+ *   cell: the bay piece without its floor and tier lamps, the upgrade's card (its kind's sign) and, under a parallel or
+ *   speed card, the three lamps lit by its tier (I the middle one, II the outer two, III all three); every group with
+ *   kinds is drawn this way, by the block in the quad's cell. An upgrade of
  *   an add-on's kind (API, {@link com.jykito.industrialcore.api.VoltexUpgradeKinds}) takes the frames the export wrote
  *   for its block; without them its card (a quad of a group named {@code card*}) shows the kind's sign texture and its
  *   lamps (a group named {@code lamp*}) the parallel lamps of its tier ({@link #addonFrames}, {@link #sign}).</li>
@@ -452,7 +455,20 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
                         }
                     }
                 }
-                else if (s.getBlock() instanceof MultiblockPortBlock port && hiddenPort(s)) kf = g.kinds().getOrDefault(idOf(s), g.kinds().get(portOf(port)));
+                else if (s.getBlock() instanceof MultiblockPortBlock port && hiddenPort(s)) {
+                    ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+                    List<int[]> own = g.kinds().get(id.getPath());
+                    kf = own != null ? own : g.kinds().get(portOf(port));
+                    // a face an add-on registered for its port block (API) goes in place of that one, on the same quads;
+                    // the add-on's own machines keep the face their export drew for that port (same namespace as the
+                    // live texture), so registering for Voltex's machines does not change how they look
+                    boolean exported = own != null && id.getNamespace().equals(live.texture().getNamespace());
+                    PortFaces.Face face = kf == null || kf.isEmpty() || exported ? null : PortFaces.get(id);
+                    if (face != null) {
+                        portFace(vc, pose, q, face, cells, facing);
+                        continue;
+                    }
+                }
                 if (kf == null || kf.isEmpty()) continue;
                 // a kind keeps its own cycle: its working frames, then the stopped one; a single frame stands still
                 int per = kf.size() - 1, k = per == 0 ? 0 : lit ? Math.floorMod(tick, per) : per;
@@ -506,6 +522,35 @@ public class LateFramedRenderer<T extends BlockEntity> implements BlockEntityRen
         vertex(vc, pose, p, 1, sprite.getU0(), sprite.getV1(), shade, light, n);
         vertex(vc, pose, p, 2, sprite.getU1(), sprite.getV1(), shade, light, n);
         vertex(vc, pose, p, 3, sprite.getU1(), sprite.getV0(), shade, light, n);
+    }
+
+    /** The texels of a port's 16 x 16 texture left out round a 14 x 14 socket face (the socket's frame stands there). */
+    private static final float PORT_INSET = 1f;
+
+    /**
+     * The face an add-on registered for its port block ({@link PortFaces}) on a socket quad, where the export's face would
+     * be: the texture's inner 14 x 14 texels on the quad's texels of the 14 x 14 tile, in the cell's light with the face
+     * shade; the glow texture over it at full light if there is one. One look, as the built-in port faces have: it stands
+     * still whether the machine works or not. Both are on the block atlas, drawn into the cutout buffer of the live quads.
+     */
+    private static void portFace(VertexConsumer vc, PoseStack.Pose pose, FramedLive.Quad q, PortFaces.Face face, Cells cells,
+                                 Direction facing) {
+        Function<ResourceLocation, TextureAtlasSprite> atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+        portFaceQuad(vc, pose, atlas.apply(face.texture()), q, cells.shade(turned(q.dir(), facing)), cells.light(q.cell()));
+        if (face.glow() != null) portFaceQuad(vc, pose, atlas.apply(face.glow()), q, 1f, LightTexture.FULL_BRIGHT);
+    }
+
+    private static void portFaceQuad(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, FramedLive.Quad q,
+                                     float shade, int light) {
+        // TextureAtlasSprite.getU/getV take sixteenths on 1.20.1 (fractions on 1.21.1)
+        float u0 = sprite.getU(PORT_INSET + q.u0()), u1 = sprite.getU(PORT_INSET + q.u1());
+        float v0 = sprite.getV(PORT_INSET + q.v0()), v1 = sprite.getV(PORT_INSET + q.v1());
+        float[] p = q.p();
+        Direction n = q.dir();
+        vertex(vc, pose, p, 0, u0, v0, shade, light, n);
+        vertex(vc, pose, p, 1, u0, v1, shade, light, n);
+        vertex(vc, pose, p, 2, u1, v1, shade, light, n);
+        vertex(vc, pose, p, 3, u1, v0, shade, light, n);
     }
 
     /** The card of an upgrade block of a built-in kind the export has no card for (an add-on's): the card of its kind. */

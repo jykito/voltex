@@ -18,6 +18,8 @@ package com.jykito.industrialcore.api;
  *       {@code LateMachineCoreBlockEntity.upgradeLevel(kind)}, listed in the core window and shown as bay cards.</li>
  *   <li>{@link com.jykito.industrialcore.api.client.FramedMachines}: add-on late machines drawn piece by piece by the
  *       Voltex renderer, bay cards and tier lamps included (client).</li>
+ *   <li>{@link com.jykito.industrialcore.api.client.PortFaces}: socket faces of an add-on's port blocks in the formed
+ *       machines of the Voltex renderer, Voltex's own included (client).</li>
  *   <li>Multiblock ports, for add-on multiblocks that accept Voltex ports and for add-on port types:
  *       {@code block.custom.MultiblockPortBlock} (the role is {@code kind()}: INPUT, OUTPUT, ENERGY, HEAT; {@code CONCEALED}),
  *       {@code block.entity.ItemFluidPortBlockEntity} (input or output by {@code isOutput()}, {@code mode()},
@@ -58,8 +60,9 @@ public final class VoltexApi {
  *    {@code addonResult}, {@code onBatchDone}, {@code structure()} and the port block entities).
      *    On Forge 1.20.1 also the chemical input and output ports (with Mekanism),
      *    which a late pattern takes only with {@code acceptsChemicalPorts()}; the NeoForge 1.21.1 build has them since 2.
+     * 4: socket faces of an add-on's port blocks in formed late machines ({@code api.client.PortFaces}, client).
      */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
 
     private VoltexApi() {}
 }
