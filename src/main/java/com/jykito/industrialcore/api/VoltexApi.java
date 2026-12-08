@@ -18,6 +18,8 @@ package com.jykito.industrialcore.api;
  *       {@code LateMachineCoreBlockEntity.upgradeLevel(kind)}, listed in the core window and shown as bay cards.</li>
  *   <li>{@link com.jykito.industrialcore.api.client.FramedMachines}: add-on late machines drawn piece by piece by the
  *       Voltex renderer, bay cards and tier lamps included (client).</li>
+ *   <li>{@link com.jykito.industrialcore.api.client.PortFaces}: socket faces of an add-on's port blocks in the formed
+ *       machines of the Voltex renderer, Voltex's own included (client).</li>
  *   <li>Multiblock ports, for add-on multiblocks that accept Voltex ports and for add-on port types:
  *       {@code block.custom.MultiblockPortBlock} (the role is {@code kind()}: INPUT, OUTPUT, ENERGY, HEAT; {@code CONCEALED}),
  *       {@code block.entity.ItemFluidPortBlockEntity} (input or output by {@code isOutput()}, {@code mode()},
@@ -56,8 +58,9 @@ public final class VoltexApi {
      *    ({@code api.client.FramedMachines}); add-on energy ports, whose block entity implements {@link MultiblockEnergyPort};
  *    inputs and outputs of the add-on's own in late machines (the core's {@code addonAvailable}, {@code addonRoom},
  *    {@code addonResult}, {@code onBatchDone}, {@code structure()} and the port block entities).
+     * 4: socket faces of an add-on's port blocks in formed late machines ({@code api.client.PortFaces}, client).
      */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
 
     private VoltexApi() {}
 }

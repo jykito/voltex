@@ -3,7 +3,8 @@
 Voltex 3.0.4 opens a set of extension points for add-ons. Everything below stays compatible within Voltex 3.x.
 The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports
 and the chemical ports, 3 adds add-on upgrade kinds for late multiblocks, add-on machines on the framed renderer,
-add-on energy ports and inputs and outputs of the add-on's own in late machines).
+add-on energy ports and inputs and outputs of the add-on's own in late machines, 4 adds socket faces of add-on port
+blocks).
 
 This is the NeoForge 1.21.1 edition. The Forge 1.20.1 build of Voltex has the same API with the 1.20.1 calls.
 
@@ -386,6 +387,30 @@ The live data (`live/<machine>.json` in the add-on's assets) is what the model e
   the export (`mechanism_parallel_1` to `_3`, `mechanism_speed_1` to `_3`, `mechanism_no_pause`), as Voltex's machines have.
 - Groups with `frames` instead of `kinds` are the moving light, drawn whatever stands in the cells; a moving part adds
   `sets` and `steps`.
+
+**Socket faces of add-on port blocks (client, API 4).** A port block of an add-on standing concealed in a socket of a
+formed machine on the framed renderer (Voltex's late machines, the cryo chamber, the miners, the electromagnet, and
+add-on machines on `FramedMachines`) shows the face of its role unless the machine's live data has a face for it.
+`api.client.PortFaces` gives the block a face of its own there, on every such machine:
+
+```java
+// client setup (FMLClientSetupEvent)
+PortFaces.register(
+        ResourceLocation.fromNamespaceAndPath("mymod", "advanced_input_port"),             // the port block's full id
+        ResourceLocation.fromNamespaceAndPath("mymod", "block/advanced_input_port"),       // its face
+        ResourceLocation.fromNamespaceAndPath("mymod", "block/advanced_input_port_glow")); // its lit part, or null
+```
+
+- The renderer takes the face registered for the block's full id first, then the machine's live data for the block,
+  then the face of its role. Exception: in the add-on's own machines (live data in the same namespace as the port
+  block) a face the export already drew for that port stays, so registering for Voltex's machines does not change them.
+- The face is a 16 x 16 texture on the block atlas (anything under the add-on's `textures/block/` is there by itself).
+  Its inner 14 x 14 texels fill the socket's 14 x 14 recess texel for texel, upright as seen from outside, in the cell's
+  light with the face shade; the outer ring is under the socket's frame, so the port block's own texture serves as it
+  is. The glow texture is drawn over it at full light. It stands still whether the machine works or not, like Voltex's
+  port faces, and keeps its own colours (Voltex's faces are recoloured to each machine's casing by the export).
+- Registering again with the same face changes nothing; a different face replaces it with a warning. Voltex's own port
+  blocks cannot be given another face. The class holds only ids, so the call is harmless on a dedicated server.
 
 **Guide panel models (client).** `api.client.GuideModels.register("mymod:reactor", coreBlockId, (pose, buffers, ticks) -> ...)`
 and use `"model": "mymod:reactor"` in the structure element of the add-on's guide chapter.
