@@ -153,6 +153,10 @@ public class StoneGeneratorBlockEntity extends BlockEntity implements MenuProvid
         boolean resized = AdaptiveTank.resize(waterTank, TANK_CAP, upg.parallel());
         resized        |= AdaptiveTank.resize(lavaTank,  TANK_CAP, upg.parallel());
         if (resized) level.sendBlockUpdated(pos, state, state, 3);
+        // add-on upgrades (API 5): an endless fluid keeps its input tank full, then their own tick
+        upg.keepFull(waterTank);
+        upg.keepFull(lavaTank);
+        upg.tickAddons(level, pos, this);
 
         maxProgress = upg.scaleTime(m.processTicks);
         int fePerTick = upg.scaleEnergy(FE_PER_TICK);

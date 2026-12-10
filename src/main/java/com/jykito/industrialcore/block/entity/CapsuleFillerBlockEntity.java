@@ -134,6 +134,9 @@ public class CapsuleFillerBlockEntity extends BlockEntity implements MenuProvide
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 2, 5);
         if (AdaptiveTank.resize(inputTank, TANK_CAP, upg.parallel()))
             level.sendBlockUpdated(pos, state, state, 3); // the tank gauge is computed from capacity, the client needs the new one
+        // add-on upgrades (API 5): an endless fluid keeps the input tank full, then their own tick
+        upg.keepFull(inputTank);
+        upg.tickAddons(level, pos, this);
 
         maxProgress = upg.scaleTime(BASE_TIME);
         int fePerTick = upg.scaleEnergy(BASE_FE_PER_TICK);

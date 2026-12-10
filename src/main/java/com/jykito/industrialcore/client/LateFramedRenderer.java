@@ -86,7 +86,8 @@ import java.util.function.Function;
  *   LIT, and holds the frame it stopped on.</li>
  *   <li>Where a hidden port stands in a plinth cell: the socket piece of that cell and the port's face on its outer
  *   sides: the face an add-on registered for its block (API, {@link PortFaces}, {@link #portFace}), else the one the
- *   export wrote for its block, else the one of its role ({@link #portOf}). Where a hidden upgrade stands in a bay
+ *   export wrote for its block, else the one of its role ({@link #portOf}); in an add-on's own machine (its live
+ *   texture in the port block's namespace) the face its export wrote for the block comes before a registered one. Where a hidden upgrade stands in a bay
  *   cell: the bay piece without its floor and tier lamps, the upgrade's card (its kind's sign) and, under a parallel or
  *   speed card, the three lamps lit by its tier (I the middle one, II the outer two, III all three); every group with
  *   kinds is drawn this way, by the block in the quad's cell. An upgrade of

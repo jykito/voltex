@@ -153,6 +153,7 @@ public class LiquefierBlockEntity extends BlockEntity implements MenuProvider {
         isReceivingHeat = false;
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 2, 5);
+        upg.tickAddons(level, pos, this); // add-on upgrades (API 5): their own tick
 
         if (AdaptiveTank.resize(outputTank, TANK_BASE, upg.parallel()))
             level.sendBlockUpdated(pos, state, state, 3); // the tank gauge is computed from capacity, the client needs the new one

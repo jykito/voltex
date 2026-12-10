@@ -124,6 +124,7 @@ public class ElectricFurnaceBlockEntity extends BlockEntity implements MenuProvi
         if (level.isClientSide()) return;
 
         MachineUpgrades upg = MachineUpgrades.scan(entity.itemHandler, 2, 5);
+        upg.tickAddons(level, pos, entity); // add-on upgrades (API 5): their own tick
 
         // Puller: pull items from a neighbour into the input slot (0)
         if (upg.itemPull() != null && MachineIO.pullItems(level, pos, upg.itemPull(), entity.itemHandler, 0)) entity.setChanged();

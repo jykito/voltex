@@ -92,6 +92,7 @@ public final class UpgradeTargets {
      */
     public static boolean works(Block machine, ItemStack stack) {
         Item item = stack.getItem();
+        if (addon(machine, stack)) return true;
         // processor strain: ore washer only (author, 2026-10-07); the multiblock ore washer keeps it in the core
         if (item instanceof com.jykito.industrialcore.item.custom.NaniteStrainItem)
             return machine == ModBlocks.ORE_WASHER.get()
@@ -106,6 +107,15 @@ public final class UpgradeTargets {
         for (java.util.function.Supplier<Block> b : extrasFor(targets))
             if (b.get() == machine) return true;
         return false;
+    }
+
+    /**
+     * Whether the stack is an add-on upgrade ({@link com.jykito.industrialcore.api.AddonUpgrade}, API 5) this machine
+     * takes. Machines with their own slot rules (the cultivators, the blast furnace, the fluid generators, the miner
+     * core) ask this besides their own list.
+     */
+    public static boolean addon(Block machine, ItemStack stack) {
+        return stack.getItem() instanceof com.jykito.industrialcore.api.AddonUpgrade u && u.worksIn(machine);
     }
 
     public static List<RegistryObject<Block>> forMode(DirectionalUpgradeItem.Mode mode) {

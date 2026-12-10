@@ -1,5 +1,6 @@
 package com.jykito.industrialcore.block.entity;
 
+import com.jykito.industrialcore.item.upgrade.UpgradeTargets;
 import com.jykito.industrialcore.block.custom.FluidGeneratorBlock;
 import com.jykito.industrialcore.energy.MachineEnergy;
 import com.jykito.industrialcore.item.upgrade.AcceleratorItem;
@@ -44,6 +45,7 @@ public class FluidGeneratorBlockEntity extends BlockEntity implements MenuProvid
         @Override protected void onContentsChanged(int slot) { setChanged(); }
         @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             if (stack.getItem() instanceof AcceleratorItem) return true;
+            if (UpgradeTargets.addon(getBlockState().getBlock(), stack)) return true;
             if (stack.getItem() instanceof DirectionalUpgradeItem dir)
                 return dir.getMode() == DirectionalUpgradeItem.Mode.FLUID_PUSH;
             return false;
@@ -111,6 +113,7 @@ public class FluidGeneratorBlockEntity extends BlockEntity implements MenuProvid
         int fluidBefore = outputTank.getFluidAmount();
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 0, 1);
+        upg.tickAddons(level, pos, this); // add-on upgrades (API 5): their own tick
         maxProgress = upg.scaleTime(type.processTicks);
         int fePerTick = upg.scaleEnergy(type.fePerTick);
 

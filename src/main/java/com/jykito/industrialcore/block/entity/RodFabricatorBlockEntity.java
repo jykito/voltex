@@ -128,6 +128,7 @@ public class RodFabricatorBlockEntity extends net.minecraft.world.level.block.en
         boolean isWorking  = false;
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 3, 6);
+        upg.tickAddons(level, pos, this); // add-on upgrades (API 5): their own tick
 
         java.util.Optional<RodFabricatorRecipe> recipe = getRecipe(level);
         if (recipe.isPresent()) {

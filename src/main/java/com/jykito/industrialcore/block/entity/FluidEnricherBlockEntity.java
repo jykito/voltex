@@ -172,6 +172,9 @@ public class FluidEnricherBlockEntity extends BlockEntity implements MenuProvide
         boolean resized = AdaptiveTank.resize(inputTank,  TANK_BASE, upg.parallel());
         resized        |= AdaptiveTank.resize(outputTank, TANK_BASE, upg.parallel());
         if (resized) level.sendBlockUpdated(pos, state, state, 3);
+        // add-on upgrades (API 5): an endless fluid keeps the input tank full, then their own tick
+        upg.keepFull(inputTank);
+        upg.tickAddons(level, pos, this);
 
         FluidEnricherRecipe currentRecipe = findRecipe(level);
         int baseTime   = currentRecipe != null ? currentRecipe.getProcessingTime()    : 100;

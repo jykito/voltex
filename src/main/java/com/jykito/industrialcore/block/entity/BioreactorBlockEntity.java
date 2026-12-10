@@ -162,6 +162,9 @@ public class BioreactorBlockEntity extends BlockEntity implements MenuProvider {
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 4, 7);
         if (AdaptiveTank.resize(waterTank, TANK_BASE, upg.parallel())) level.sendBlockUpdated(pos, state, state, 3);
+        // add-on upgrades (API 5): an endless fluid keeps the input tank full, then their own tick
+        upg.keepFull(waterTank);
+        upg.tickAddons(level, pos, this);
 
         if (upg.fluidPull() != null && waterTank.getSpace() > 0) {
             MachineIO.neighbor(level, pos, upg.fluidPull(), ForgeCapabilities.FLUID_HANDLER).ifPresent(nh -> {
