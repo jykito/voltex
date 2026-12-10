@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.item.upgrade.UpgradeTargets;
 import com.jykito.industrialcore.api.MultiblockEnergyPort;
 import net.minecraft.core.HolderLookup;
 
@@ -70,7 +71,8 @@ public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider, L
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             return switch (slot) {
                 case 0          -> stack.getItem() instanceof MinerLensItem;
-                case 1, 2, 3, 4 -> stack.getItem() instanceof AcceleratorItem
+                case 1, 2, 3, 4 -> UpgradeTargets.addon(getBlockState().getBlock(), stack)
+                        || stack.getItem() instanceof AcceleratorItem
                         || stack.getItem() instanceof ParallelModuleItem
                         || stack.getItem() instanceof AdvancedParallelModuleItem;
                 default         -> false;
@@ -166,6 +168,9 @@ public class MinerCoreBlockEntity extends BlockEntity implements MenuProvider, L
         int parallel = Math.min(upg.parallel(), MAX_PARALLEL);
         if (AdaptiveTank.resize(fluidTank, FLUID_CAPACITY, parallel))
             level.sendBlockUpdated(pos, state, state, 3); // the tank gauge is computed from capacity, the client needs the new one
+        // add-on upgrades (API 5): an endless fluid keeps the input tank full, then their own tick
+        upg.keepFull(fluidTank);
+        upg.tickAddons(level, pos, this);
 
         int effectiveMax = Math.max(MIN_PROGRESS, upg.scaleTime(BASE_PROGRESS));
         this.maxProgress = effectiveMax;

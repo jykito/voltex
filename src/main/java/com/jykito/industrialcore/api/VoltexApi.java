@@ -6,6 +6,8 @@ package com.jykito.industrialcore.api;
  * <ul>
  *   <li>{@link VoltexNanites}: nanite classes, scientist topics, rare traits, chamber surroundings.</li>
  *   <li>{@link VoltexUpgrades}: shared machine upgrades (accelerator, parallel, pushers, pullers) in add-on machines.</li>
+ *   <li>{@link AddonUpgrade} / {@link UpgradeEffects}: upgrade items of an add-on in the upgrade slots of Voltex's
+ *       machines: speed, energy, parallels, endless input fluids, values of the add-on's own and a tick of its own.</li>
  *   <li>{@link VoltexWind}: wind turbine rotors (packs: the KubeJS startup event {@code ICStartupEvents.windRotor}).</li>
  *   <li>{@link WandAssemblable}: multiblocks the structure wand completes.</li>
  *   <li>{@code LateMachineCoreBlock} / {@code LateMachineCoreBlockEntity} / {@code LateMultiblockPattern}: machines on the
@@ -59,8 +61,11 @@ public final class VoltexApi {
  *    inputs and outputs of the add-on's own in late machines (the core's {@code addonAvailable}, {@code addonRoom},
  *    {@code addonResult}, {@code onBatchDone}, {@code structure()} and the port block entities).
      * 4: socket faces of an add-on's port blocks in formed late machines ({@code api.client.PortFaces}, client).
+     * 5: add-on upgrade items in the upgrade slots of Voltex's machines ({@link AddonUpgrade}, {@link UpgradeEffects};
+     *    {@code MachineUpgrades.addons()}, {@code endless}, {@code value}, {@code keepFull}, {@code tickAddons};
+     *    {@code UpgradeTargets.addon}).
      */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     private VoltexApi() {}
 }

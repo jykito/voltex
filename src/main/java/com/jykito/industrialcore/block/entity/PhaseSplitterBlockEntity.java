@@ -124,6 +124,7 @@ public class PhaseSplitterBlockEntity extends BlockEntity implements Caps.Provid
         if (level.isClientSide) return;
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 4, 7);
+        upg.tickAddons(level, pos, this); // add-on upgrades (API 5): their own tick
 
         if (upg.itemPull() != null && MachineIO.pullItems(level, pos, upg.itemPull(), itemHandler, 0)) setChanged();
 

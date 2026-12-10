@@ -116,6 +116,7 @@ public abstract class BaseMachineBlockEntity extends BlockEntity implements Caps
         if (level.isClientSide) return;
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 2, 5);
+        upg.tickAddons(level, pos, this); // add-on upgrades (API 5): their own tick
 
         if (upg.itemPull() != null && MachineIO.pullItems(level, pos, upg.itemPull(), itemHandler, 0)) setChanged();
 

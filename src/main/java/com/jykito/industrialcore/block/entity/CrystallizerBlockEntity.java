@@ -88,6 +88,19 @@ public class CrystallizerBlockEntity extends BlockEntity implements Caps.Provide
 
     private final MachineEnergy energyStorage = MachineEnergy.consumer(ENERGY_CAPACITY, ENERGY_CAPACITY);
 
+    /** Whether an add-on upgrade keeps the tank full now (API 5): pipes may not drain it then, or it would be a free pump. */
+    private boolean endlessTank;
+    /** The tank as pipes see it: the tank itself, but nothing to drain while it is endless. */
+    private final IFluidHandler tankAccess = new IFluidHandler() {
+        @Override public int getTanks() { return inputTank.getTanks(); }
+        @Override public FluidStack getFluidInTank(int tank) { return inputTank.getFluidInTank(tank); }
+        @Override public int getTankCapacity(int tank) { return inputTank.getTankCapacity(tank); }
+        @Override public boolean isFluidValid(int tank, FluidStack stack) { return inputTank.isFluidValid(tank, stack); }
+        @Override public int fill(FluidStack resource, FluidAction action) { return inputTank.fill(resource, action); }
+        @Override public FluidStack drain(FluidStack resource, FluidAction action) { return endlessTank ? FluidStack.EMPTY : inputTank.drain(resource, action); }
+        @Override public FluidStack drain(int maxDrain, FluidAction action) { return endlessTank ? FluidStack.EMPTY : inputTank.drain(maxDrain, action); }
+    };
+
     public final FluidTank inputTank = new FluidTank(TANK_BASE) {
         @Override protected void onContentsChanged() {
             recipeCache.markDirty();
@@ -138,6 +151,10 @@ public class CrystallizerBlockEntity extends BlockEntity implements Caps.Provide
         }
 
         if (upg.fluidPull() != null) MachineIO.pullFluid(level, pos, upg.fluidPull(), inputTank);
+        // add-on upgrades (API 5): an endless fluid keeps the tank full and shut to draining pipes, then their own tick
+        upg.keepFull(inputTank);
+        endlessTank = !inputTank.getFluid().isEmpty() && upg.endless(inputTank.getFluid().getFluid());
+        upg.tickAddons(level, pos, this);
         if (upg.itemPull()  != null) MachineIO.pullItems(level, pos, upg.itemPull(), itemHandler, SLOT_SEED);
 
         CrystallizerRecipe recipe = findRecipe(level);
@@ -237,7 +254,7 @@ public class CrystallizerBlockEntity extends BlockEntity implements Caps.Provide
     public <T> T getCap(BlockCapability<T, Direction> cap, @Nullable Direction side) {
         if (cap == Capabilities.EnergyStorage.BLOCK)        return (T) energyStorage;
         if (cap == Capabilities.ItemHandler.BLOCK)  return (T) automationHandler;
-        if (cap == Capabilities.FluidHandler.BLOCK) return (T) inputTank;
+        if (cap == Capabilities.FluidHandler.BLOCK) return (T) tankAccess;
         return null;
     }
 

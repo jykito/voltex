@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.item.upgrade.UpgradeTargets;
 import net.minecraft.core.HolderLookup;
 import com.jykito.industrialcore.capability.Caps;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -161,7 +162,8 @@ public class CultivatorBlockEntity extends BlockEntity implements Caps.Provider,
             }
             @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 if (slot == SLOT_MODULE) return stack.getItem() instanceof CultivatorUpgradeItem;
-                if (slot >= SLOT_UPG_FIRST && slot <= SLOT_UPG_LAST) return isDefaultUpgrade(stack);
+                if (slot >= SLOT_UPG_FIRST && slot <= SLOT_UPG_LAST)
+                    return isDefaultUpgrade(stack) || UpgradeTargets.addon(getBlockState().getBlock(), stack);
                 if (isInput(slot)) return !(stack.getItem() instanceof com.jykito.industrialcore.item.upgrade.MachineUpgradeItem);
                 return false;
             }
@@ -198,6 +200,9 @@ public class CultivatorBlockEntity extends BlockEntity implements Caps.Provider,
 
         if (AdaptiveTank.resize(waterTank, tankBase, upg.parallel()))
             level.sendBlockUpdated(pos, state, state, 3); // the tank gauge is computed from capacity, the client needs the new one
+        // add-on upgrades (API 5): an endless fluid keeps the input tank full, then their own tick
+        upg.keepFull(waterTank);
+        upg.tickAddons(level, pos, this);
 
         boolean working = false;
         ItemStack cultUp = itemHandler.getStackInSlot(SLOT_MODULE);

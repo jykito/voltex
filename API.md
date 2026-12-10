@@ -4,7 +4,7 @@ Voltex 3.0.4 opens a set of extension points for add-ons. Everything below stays
 The API version is `com.jykito.industrialcore.api.VoltexApi.VERSION` (1 for Voltex 3.0.4, 2 adds the multiblock ports
 and the chemical ports, 3 adds add-on upgrade kinds for late multiblocks, add-on machines on the framed renderer,
 add-on energy ports and inputs and outputs of the add-on's own in late machines, 4 adds socket faces of add-on port
-blocks).
+blocks, 5 adds add-on upgrade items in the upgrade slots of Voltex's machines).
 
 This is the NeoForge 1.21.1 edition. The Forge 1.20.1 build of Voltex has the same API with the 1.20.1 calls.
 
@@ -402,8 +402,9 @@ PortFaces.register(
 ```
 
 - The renderer takes the face registered for the block's full id first, then the machine's live data for the block,
-  then the face of its role. Exception: in the add-on's own machines (live data in the same namespace as the port
-  block) a face the export already drew for that port stays, so registering for Voltex's machines does not change them.
+  then the face of its role. Exception: in the add-on's own machines (live data whose texture is in the port block's
+  namespace) a face the export already drew for that port stays, so registering for Voltex's machines does not change
+  them.
 - The face is a 16 x 16 texture on the block atlas (anything under the add-on's `textures/block/` is there by itself).
   Its inner 14 x 14 texels fill the socket's 14 x 14 recess texel for texel, upright as seen from outside, in the cell's
   light with the face shade; the outer ring is under the socket's frame, so the port block's own texture serves as it
@@ -424,6 +425,50 @@ itself for any armour with the item energy capability (`Capabilities.EnergyStora
 **Shared upgrades.** `VoltexUpgrades.allow(UpgradeTargets.Shared.ACCELERATOR, MyBlocks.PRESS)`: the machine's upgrade
 slots check `UpgradeTargets.works`, the machine applies the effect itself (for example with `MachineUpgrades.scan`),
 and the upgrade tooltip lists the machine.
+
+**Add-on upgrades in Voltex's machines (API 5).** An item of the add-on that implements `api.AddonUpgrade` goes into
+the upgrade slots of every Voltex machine it names, and the machine reads it there with its own upgrades. Nothing has to
+be registered.
+
+```java
+public class WaterCardItem extends Item implements AddonUpgrade {
+    public static final ResourceLocation PURITY = ResourceLocation.fromNamespaceAndPath("mymod", "purity");
+
+    @Override
+    public boolean worksIn(Block machine) {                       // which machines take it
+        return machine == ModBlocks.ORE_WASHER.get() || machine == MyBlocks.WASHER.get();
+    }
+
+    @Override
+    public void apply(ItemStack stack, UpgradeEffects effects) {  // what one stack gives
+        effects.endlessFluid(Fluids.WATER)                        // input tanks that take water stay full
+               .multiplyEnergy(1.1f)                              // as an accelerator does; also multiplyTime, parallel
+               .add(PURITY, stack.getCount());                    // a value of the add-on's own
+    }
+
+    @Override
+    public void tick(ItemStack stack, ServerLevel level, BlockPos pos, BlockEntity machine) {
+        // anything else, on the machine's server tick
+    }
+}
+```
+
+- The machines with upgrade slots take it: the processing machines, the electric furnace, the phase splitter, the rod
+  fabricator, the capsule filler, the fluid enricher, the liquefier, the crystallizer, the ore washer, the cultivators,
+  the stone generator, the bioreactor, the blast furnace, the fluid generators and the miner core. The restructors and
+  the matter fabricator have no such slots.
+- Speed, energy and parallels add to Voltex's own: time and energy multiply, of the parallels the most is taken.
+  `apply` is called once per stack (also on the client for the window); read `stack.getCount()` for a stack that adds up.
+- An endless fluid keeps every input tank of the machine that takes it full: the ore washer, the cultivators and the
+  bioreactor (water), the stone generator (water and lava), the capsule filler, the fluid enricher and the crystallizer
+  (their input tank), the miner core (drilling fluid). An endless tank never feeds a pipe: these tanks only take fluid
+  in, and the crystallizer, whose tank pipes can drain, shuts it to them while it holds an endless fluid.
+- Values of the add-on's own are summed over the stacks; Voltex's machines read none of them. An add-on machine that
+  takes its snapshot with `MachineUpgrades.scan` reads them with `value(id)`, checks `endless(fluid)`, and calls
+  `keepFull(tank)` and `tickAddons(level, pos, this)` itself; a machine with its own slot rules asks
+  `UpgradeTargets.addon(block, stack)`.
+- `tick` runs every server tick of the machine, working or not, for every stack in its slots. The tooltip is the
+  add-on's.
 
 **Wind turbine rotors.** Voltex has one rotor; any item can become another. It goes into the nacelle the same way, gets
 a tooltip with its numbers and is drawn on the turbine with the Voltex blades, so no model is needed.

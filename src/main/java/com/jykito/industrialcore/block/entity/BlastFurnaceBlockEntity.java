@@ -1,4 +1,5 @@
 package com.jykito.industrialcore.block.entity;
+import com.jykito.industrialcore.item.upgrade.UpgradeTargets;
 import net.minecraft.core.HolderLookup;
 import java.util.Optional;
 import com.jykito.industrialcore.capability.Caps;
@@ -42,6 +43,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements Caps.Provide
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             if (slot == 2) return false;
             if (slot >= 3 && slot <= 6) {
+                if (UpgradeTargets.addon(getBlockState().getBlock(), stack)) return true;
 
                 if (stack.getItem() instanceof DirectionalUpgradeItem dir)
                     return dir.getMode() == DirectionalUpgradeItem.Mode.ITEM_PULL
@@ -205,6 +207,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements Caps.Provide
         }
 
         MachineUpgrades upg = MachineUpgrades.scan(itemHandler, 3, 6);
+        upg.tickAddons(level, pos, this); // add-on upgrades (API 5): their own tick
         if (upg.itemPull() != null) MachineIO.pullItems(level, pos, upg.itemPull(), itemHandler, 0, 1);
         if (upg.itemPush() != null) MachineIO.pushItems(level, pos, upg.itemPush(), itemHandler, 2);
 
